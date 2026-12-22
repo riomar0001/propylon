@@ -11,7 +11,7 @@ import { promisify } from 'node:util';
 const SNIPPETS = new URL('../docs/snippets/', import.meta.url);
 const EXAMPLES = new URL('examples/', SNIPPETS);
 
-// Each file throws when a step of the documentation fails. `http` and `postgres` need a server, so they are only compiled.
+// Each file throws when a step of the documentation fails. `http`, `postgres` and `mongodb` need a server, so they are only compiled.
 for (const name of ['start', 'admin', 'tenants', 'client', 'jobs', 'config', 'testing']) {
   test(`the documentation sample "${name}" runs`, async () => {
     await import(new URL(`${name}.ts`, SNIPPETS).href);

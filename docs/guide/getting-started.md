@@ -35,5 +35,5 @@ You ask `checkOperation(person, what)`. You get `allowed: true` or `allowed: fal
 <!--@include: ../parts/frameworks.md-->
 
 ::: info The data is gone when the program stops
-`createMemoryAdapter` is for trying things out. For a real app, [store the data in PostgreSQL](/guide/postgres).
+`createMemoryAdapter` is for trying things out. For a real app, store the data in [PostgreSQL](/guide/postgres) or [MongoDB](/guide/mongodb).
 :::

@@ -1,6 +1,6 @@
 # Store data in PostgreSQL
 
-The memory storage forgets everything when your app stops. For a real app, use PostgreSQL.
+The memory storage forgets everything when your app stops. For a real app, use PostgreSQL or [MongoDB](/guide/mongodb).
 
 ## Step 1: Create the tables
 

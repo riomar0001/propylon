@@ -21,6 +21,7 @@ const toolGroups = [
     title: 'Where Propylon keeps its data',
     tools: [
       { name: 'PostgreSQL', note: 'Built in', logo: 'postgresql', link: '/guide/postgres' },
+      { name: 'MongoDB', note: 'Built in', logo: 'mongodb', link: '/guide/mongodb' },
       { name: 'Other database', note: 'Write your own', logo: 'database', link: '/guide/custom-store' },
     ],
   },

@@ -38,4 +38,4 @@ node server.js
 
 - [Add users and roles](/guide/administration)
 - [More about guards](/guide/http)
-- [Store the data in PostgreSQL](/guide/postgres)
+- Store the data in [PostgreSQL](/guide/postgres) or [MongoDB](/guide/mongodb)

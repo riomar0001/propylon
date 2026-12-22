@@ -13,7 +13,7 @@ Only the first four are required. This example sets a few more:
 | `tenancy` | `'single'` for one organization, `'multi'` for [several customers](/guide/tenants) |
 | `catalog` | Your features, from `defineCatalog` |
 | `operations` | What your server can do, from `defineOperations` |
-| `storage` | Where the data is kept: `createMemoryAdapter`, `createPostgresAdapter` or [your own](/guide/custom-store) |
+| `storage` | Where the data is kept: `createMemoryAdapter`, `createPostgresAdapter`, `createMongoAdapter` or [your own](/guide/custom-store) |
 
 ## Optional
 

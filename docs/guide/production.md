@@ -8,7 +8,7 @@ Go through this list once before real people use your app.
 
 - `seed` runs at each deployment.
 - No route can reach the functions of `propylon/setup`.
-- The app's database user [cannot change the audit log](/guide/postgres#step-4-limit-what-the-app-can-do).
+- The app's database user cannot change the audit log ([PostgreSQL](/guide/postgres#step-4-limit-what-the-app-can-do), [MongoDB](/guide/mongodb#step-4-limit-what-the-app-can-do)).
 - `onError` sends errors to the place where you look at them.
 
 **Tests**

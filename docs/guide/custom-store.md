@@ -1,8 +1,8 @@
 # Use another database
 
-Propylon comes with storage for [PostgreSQL](/guide/postgres). To use another database, you write a **storage adapter**: an object with a few methods that read and write records.
+Propylon comes with storage for [PostgreSQL](/guide/postgres) and [MongoDB](/guide/mongodb). To use another database, you write a **storage adapter**: an object with a few methods that read and write records.
 
-This page is for advanced use. If you can use PostgreSQL, you do not need it. You can also keep your own data in MongoDB, MySQL or SQLite, and give Propylon a small PostgreSQL database.
+This page is for advanced use. If you can use PostgreSQL or MongoDB, you do not need it. You can also keep your own data in MySQL or SQLite, and give Propylon a small database of its own.
 
 ## What you have to write
 
@@ -26,7 +26,7 @@ A **scope** is the area that a record belongs to: your app, your platform, or on
 
 For several customers, implement `MultiTenantStorageAdapter`. It has four more methods: `createTenantAtomically`, `createSupportSession`, `createInvitation` and `consumeInvitation`.
 
-Import both types from `propylon`. The adapter for PostgreSQL in `src/postgres` is a good example to start from.
+Import both types from `propylon`. The adapters in `src/postgres` and `src/mongodb` are good examples to start from.
 
 ## Check that it works
 

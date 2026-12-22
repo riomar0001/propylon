@@ -2,7 +2,7 @@
 
 Propylon comes with storage for [PostgreSQL](/guide/postgres). To use another database, you write a **storage adapter**: an object with a few methods that read and write records.
 
-This page is for advanced use. If you can use PostgreSQL, you do not need it.
+This page is for advanced use. If you can use PostgreSQL, you do not need it. You can also keep your own data in MongoDB, MySQL or SQLite, and give Propylon a small PostgreSQL database.
 
 ## What you have to write
 

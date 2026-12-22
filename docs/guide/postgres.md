@@ -36,7 +36,7 @@ This example is for several customers. For one organization, leave out `tenancy`
 
 Keep both time limits. Without them, a slow database can block a request for ever.
 
-Everything else stays the same. Do you use [Prisma, Drizzle or TypeORM](/guide/orm)? Then read that page before your next migration.
+Everything else stays the same. Do you use [Prisma](/orms/prisma), [Drizzle](/orms/drizzle) or [TypeORM](/orms/typeorm)? Then read its page before your next migration.
 
 ## Step 3: Prepare the data
 

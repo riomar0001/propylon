@@ -19,7 +19,7 @@ export default defineConfig({
     search: { provider: 'local' },
     outline: { level: [2, 3] },
     nav: [
-      { text: 'Guide', link: '/guide/installation', activeMatch: '^/guide/' },
+      { text: 'Guide', link: '/guide/installation', activeMatch: '^/(guide|orms)/' },
       { text: 'Frameworks', link: '/frameworks/express', activeMatch: '^/frameworks/' },
       { text: 'Reference', link: '/reference/configuration', activeMatch: '^/reference/' },
     ],
@@ -44,6 +44,14 @@ export default defineConfig({
         ],
       },
       {
+        text: 'Your ORM',
+        items: [
+          { text: 'Prisma', link: '/orms/prisma' },
+          { text: 'Drizzle', link: '/orms/drizzle' },
+          { text: 'TypeORM', link: '/orms/typeorm' },
+        ],
+      },
+      {
         text: 'Learn more',
         items: [
           { text: 'The basic words', link: '/guide/introduction' },
@@ -59,7 +67,6 @@ export default defineConfig({
         text: 'Go live',
         items: [
           { text: 'Store data in PostgreSQL', link: '/guide/postgres' },
-          { text: 'Prisma, Drizzle and TypeORM', link: '/guide/orm' },
           { text: 'Test your access rules', link: '/guide/testing' },
           { text: 'Before you go live', link: '/guide/production' },
           { text: 'Use another database', link: '/guide/custom-store' },

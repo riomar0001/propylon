@@ -59,6 +59,7 @@ export default defineConfig({
         text: 'Go live',
         items: [
           { text: 'Store data in PostgreSQL', link: '/guide/postgres' },
+          { text: 'Prisma, Drizzle and TypeORM', link: '/guide/orm' },
           { text: 'Test your access rules', link: '/guide/testing' },
           { text: 'Before you go live', link: '/guide/production' },
           { text: 'Use another database', link: '/guide/custom-store' },

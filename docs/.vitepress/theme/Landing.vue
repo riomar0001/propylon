@@ -16,6 +16,14 @@ function follow({ clientX, clientY, pointerType }: PointerEvent): void {
   tilt.value = { '--x': (clientX / innerWidth) * 2 - 1, '--y': (clientY / innerHeight) * 2 - 1 };
 }
 
+const tools = [
+  { name: 'PostgreSQL', note: 'Built in', logo: 'postgresql', link: '/guide/postgres' },
+  { name: 'Prisma', note: 'Same PostgreSQL', logo: 'prisma', link: '/guide/orm#prisma' },
+  { name: 'Drizzle', note: 'Same PostgreSQL', logo: 'drizzle', link: '/guide/orm#drizzle' },
+  { name: 'TypeORM', note: 'Same PostgreSQL', logo: 'typeorm', link: '/guide/orm#typeorm' },
+  { name: 'Other database', note: 'You write the storage', logo: 'database', link: '/guide/custom-store' },
+];
+
 const periods = [
   { name: 'Viewer role', note: 'no end', from: 0, to: 100 },
   { name: 'Editor role', note: 'ends 18 June', from: 10, to: 58 },
@@ -48,6 +56,19 @@ const log = [
         <a class="plain" :href="withBase('/guide/getting-started')">Quick start</a>
       </div>
       <AccessDemo class="hero-demo" />
+    </section>
+
+    <section class="tools" aria-labelledby="tools-title">
+      <h2 id="tools-title">Works with the database tools you have</h2>
+      <ul>
+        <li v-for="tool in tools" :key="tool.name">
+          <a :href="withBase(tool.link)">
+            <img :src="withBase(`/logos/${tool.logo}.svg`)" alt="" width="32" height="32" />
+            <span>{{ tool.name }}</span>
+            <small>{{ tool.note }}</small>
+          </a>
+        </li>
+      </ul>
     </section>
 
     <div class="grid">
@@ -202,7 +223,8 @@ const log = [
 
 /* A star behind small text looks like a stray mark. */
 .landing > :not(.hero) :is(.lead, .points),
-:is(.code, .compare, .start) h2,
+:is(.tools, .code, .compare, .start) h2,
+.tools :is(span, small),
 .start p {
   background: var(--page);
 }
@@ -432,6 +454,56 @@ h2 {
 .column.right {
   left: calc(50% + 250px);
   transform: scaleX(-1);
+}
+
+.tools {
+  position: relative;
+  padding: 0 16px 72px;
+  text-align: center;
+}
+
+.tools h2 {
+  max-width: none;
+  margin-bottom: 24px;
+  color: var(--soft);
+  font-size: 1.125rem;
+  letter-spacing: 0;
+}
+
+.tools ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tools li {
+  flex: 1 1 140px;
+  max-width: 200px;
+}
+
+.tools a {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  height: 100%;
+  padding: 20px 12px;
+  color: var(--text);
+}
+
+.tools a:hover {
+  background: var(--raised);
+}
+
+.tools img {
+  margin-bottom: 10px;
+}
+
+.tools small {
+  color: var(--soft);
+  font-size: 0.875rem;
 }
 
 .grid {

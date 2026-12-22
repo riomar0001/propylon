@@ -3,6 +3,7 @@ import { useData, withBase } from 'vitepress';
 import { ref } from 'vue';
 import AccessDemo from './AccessDemo.vue';
 import AppWindow from './AppWindow.vue';
+import Comparison from './Comparison.vue';
 import RoleDemo from './RoleDemo.vue';
 import Scene3d from './Scene3d.vue';
 
@@ -130,6 +131,19 @@ const log = [
         </AppWindow>
       </div>
     </div>
+
+    <section class="compare" aria-labelledby="compare-title">
+      <p class="tag">Comparison</p>
+      <h2 id="compare-title">The best fit for SaaS on a TypeScript server</h2>
+      <p class="lead">
+        Your customers get their own roles, features and log, and you do not write the rules for that.
+      </p>
+      <Comparison />
+      <p class="lead">
+        Propylon is new, and it does not check single records.
+        <a class="plain" :href="withBase('/guide/comparison')">See when another library fits better</a>
+      </p>
+    </section>
 
     <section class="start" aria-labelledby="start-title">
       <h2 id="start-title">Try it with two small files</h2>
@@ -407,12 +421,24 @@ h2 {
   font-weight: 450;
 }
 
-.code {
+.code,
+.compare {
   display: flex;
   flex-direction: column;
   align-items: center;
   padding-top: 88px;
   text-align: center;
+}
+
+.compare {
+  padding-right: 16px;
+  padding-bottom: 88px;
+  padding-left: 16px;
+}
+
+.comparison {
+  width: 100%;
+  margin-top: 48px;
 }
 
 .band {
@@ -674,7 +700,8 @@ h2 {
     left: 100%;
   }
 
-  .code {
+  .code,
+  .compare {
     padding-top: 128px;
   }
 

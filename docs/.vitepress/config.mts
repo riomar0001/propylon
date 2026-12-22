@@ -29,6 +29,7 @@ export default defineConfig({
         items: [
           { text: 'Installation', link: '/guide/installation' },
           { text: 'Quick start', link: '/guide/getting-started' },
+          { text: 'Compare with other libraries', link: '/guide/comparison' },
         ],
       },
       {

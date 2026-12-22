@@ -143,4 +143,5 @@ npm run docs:dev
 | `npm run format` | Formats the code with Prettier. `npm run format:check` only reports |
 
 `npm test` builds the package, checks the types and runs every test. The PostgreSQL tests start a real temporary server.
+The MongoDB tests do the same with Docker, and are skipped when Docker is not running.
 The code examples are files in `docs/snippets`, and the tests run them too, except the ones for Next.js and NestJS.

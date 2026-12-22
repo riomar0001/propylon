@@ -185,8 +185,8 @@ await rbac.checkOperation(tenant.data, 'user-1', 'listInvoices');
 - Here `seed` and `bootstrapAdmin` set up the platform team, and `createTenant` sets up a tenant.
 - A product feature is open in a tenant when the platform state, the entitlement and the state of the tenant all allow it.
   In the platform state, `internal` means "only the preview tenants".
-- Staff see a tenant only through `platform.requestSupportSession`: read access, at most 8 hours, and approved by a Tenant
-  Admin.
+- Staff enter a tenant only through `platform.requestSupportSession`: the permissions of one tenant role, at most 8 hours,
+  and approved by a Tenant Admin. For access control itself, a session gives only `view`.
 - `invitations.create` returns the secret once. The store keeps only its hash.
 
 ## Your own store

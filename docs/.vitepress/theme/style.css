@@ -1,59 +1,183 @@
+/* Colours of the home page, which is always dark, and of the dark documentation pages. */
+.dark,
+:root:has(.landing) {
+  color-scheme: dark;
+
+  --page: #0b0b0b;
+  --panel: #111;
+  --raised: #1a1a1a;
+  --line: #2a2a2a;
+  --line-strong: #444;
+  --text: #f2f2f2;
+  --soft: #a8a8a8;
+  --green: #7fe0bd;
+  --green-dim: #0f2f27;
+  --green-line: #245c4b;
+  --red: #ff9d9d;
+  --red-dim: #391416;
+  --red-line: #7a3034;
+  --blue: #b4c1ff;
+  --blue-dim: #19224d;
+  --blue-line: #35458f;
+
+  --vp-c-brand-1: var(--text);
+  --vp-c-brand-2: #fff;
+  --vp-c-brand-3: #e4e4e4;
+  --vp-c-brand-soft: #ffffff1a;
+  --vp-c-bg: var(--page);
+  --vp-c-bg-alt: var(--panel);
+  --vp-c-bg-elv: #161616;
+  --vp-c-bg-soft: #161616;
+  --vp-c-text-1: var(--text);
+  --vp-c-text-2: var(--soft);
+  --vp-c-text-3: #8c8c8c;
+  --vp-c-divider: var(--line);
+  --vp-c-border: var(--line-strong);
+  --vp-c-gutter: var(--line);
+  --vp-c-default-soft: #ffffff14;
+}
+
 :root {
-  --propylon-blue: #1c3f94;
-  --propylon-blue-deep: #142e70;
-  --propylon-gold: #f2bc3d;
-  --propylon-marble: #f4f6f9;
-  --propylon-ink: #14213d;
-
-  --vp-font-family-base: 'Commissioner Variable', 'Segoe UI', system-ui, sans-serif;
+  --vp-font-family-base: 'Spline Sans Variable', 'Segoe UI', system-ui, sans-serif;
   --vp-font-family-mono: 'Spline Sans Mono Variable', ui-monospace, Consolas, monospace;
-
-  --vp-c-brand-1: var(--propylon-blue);
-  --vp-c-brand-2: #274fb0;
-  --vp-c-brand-3: var(--propylon-blue);
-  --vp-c-brand-soft: #1c3f9417;
-  --vp-c-text-1: var(--propylon-ink);
-  --vp-c-text-2: #47536e;
-  --vp-c-text-3: #636e87;
-  --vp-c-bg-alt: var(--propylon-marble);
-  --vp-c-divider: #d9dfe9;
-  --vp-c-gutter: #d9dfe9;
 }
 
-.dark {
-  --vp-c-brand-1: #93b2ff;
-  --vp-c-brand-2: #c3d3fa;
-  --vp-c-brand-3: #3b63c9;
-  --vp-c-brand-soft: #93b2ff21;
-  --vp-c-bg: #101a33;
-  --vp-c-bg-alt: #0c142a;
-  --vp-c-bg-elv: #17233f;
-  --vp-c-bg-soft: #17233f;
-  --vp-c-text-1: #e8edf8;
-  --vp-c-text-2: #b0bbd4;
-  --vp-c-text-3: #8e9ab6;
-  --vp-c-divider: #2a3857;
-  --vp-c-gutter: #060b19;
+:root:not(.dark, :has(.landing)) {
+  --vp-c-brand-1: #111;
+  --vp-c-brand-2: #444;
+  --vp-c-brand-3: #111;
+  --vp-c-brand-soft: #00000012;
+  --vp-c-text-1: #111;
+  --vp-c-text-2: #505050;
+  --vp-c-text-3: #6b6b6b;
+  --vp-c-bg-alt: #f5f5f5;
+  --vp-c-divider: #dcdcdc;
+  --vp-c-gutter: #dcdcdc;
 }
 
-/* The flared terminals of Commissioner, as in letters cut in stone. Body text keeps the plain form. */
-.vp-doc :is(h1, h2, h3),
-.VPNavBarTitle .title,
-.hero-title {
-  font-variation-settings: 'FLAR' 100, 'VOLM' 40;
+.chip {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 14px;
+  color: var(--ink);
+  background: var(--fill);
+  border: 1px solid var(--edge);
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.8125rem;
+  font-weight: 450;
+}
+
+.chip.green {
+  --ink: var(--green);
+  --fill: var(--green-dim);
+  --edge: var(--green-line);
+}
+
+.chip.red {
+  --ink: var(--red);
+  --fill: var(--red-dim);
+  --edge: var(--red-line);
+}
+
+.chip.blue {
+  --ink: var(--blue);
+  --fill: var(--blue-dim);
+  --edge: var(--blue-line);
+}
+
+.chip.violet {
+  --ink: #d0bcff;
+  --fill: #251a3e;
+  --edge: #4d3a7c;
+}
+
+.chip.orange {
+  --ink: #ffc48f;
+  --fill: #39210f;
+  --edge: #744722;
+}
+
+.chip.teal {
+  --ink: #92e0e3;
+  --fill: #0e2f32;
+  --edge: #255b60;
+}
+
+/* The home page ignores the light theme, so its switch and its code colours do too. */
+:root:has(.landing) :is(.VPNavBarAppearance, .VPNavScreenAppearance) {
+  display: none;
+}
+
+:root:has(.landing) .landing .vp-code span {
+  color: var(--shiki-dark, inherit);
+}
+
+.landing .vp-doc div[class*='language-'],
+.landing .vp-doc .vp-code-group .tabs {
+  margin: 0;
+  background: none;
+  border-radius: 0;
+}
+
+.landing .vp-doc .vp-code-group {
+  margin: 0;
+}
+
+.landing .vp-doc .lang {
+  display: none;
+}
+
+.landing .vp-doc pre {
+  max-height: 460px;
+}
+
+.VPHome:has(.landing) {
+  margin-bottom: 0;
+}
+
+/* Square corners and dashed lines, as on the home page. */
+.vp-doc div[class*='language-'],
+.vp-doc .vp-code-group .tabs,
+.vp-doc .custom-block,
+.vp-doc :not(pre) > code,
+.DocSearch-Button,
+.VPNavBarSearchButton,
+.pager-link {
+  border-radius: 0 !important;
+}
+
+.vp-doc div[class*='language-'] {
+  border: 1px solid var(--vp-c-divider);
+}
+
+.landing .vp-doc div[class*='language-'] {
+  border: 0;
+}
+
+.vp-doc h2 {
+  border-top-style: dashed;
+  border-top-color: var(--vp-c-border);
+}
+
+.VPSidebarItem.level-0 > .item > .text {
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
 .vp-doc h1 {
   font-size: 2.25rem;
   line-height: 1.15;
-  font-weight: 680;
+  font-weight: 400;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
 .vp-doc h2 {
   font-size: 1.5rem;
-  font-weight: 640;
+  font-weight: 450;
 }
 
 .vp-doc p,
@@ -72,12 +196,7 @@
 
 .VPSidebarItem.is-link.is-active > .item .text {
   color: var(--vp-c-brand-1);
-  font-weight: 700;
-}
-
-.VPHome .vp-doc h2:first-of-type {
-  margin-top: 0;
-  border-top: 0;
+  font-weight: 600;
 }
 
 :focus-visible {
@@ -112,14 +231,11 @@
   height: 32px;
   color: var(--vp-c-bg);
   background: var(--vp-c-brand-1);
-  border-radius: 50%;
   font-weight: 650;
 }
 
 .vp-doc ol.path li:last-child::before {
   content: '✓' / '';
-  color: var(--propylon-ink);
-  background: var(--propylon-gold);
 }
 
 .vp-doc ol.path li:not(:last-child)::after {

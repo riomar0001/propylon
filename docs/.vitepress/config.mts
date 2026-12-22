@@ -3,13 +3,15 @@ import { defineConfig } from 'vitepress';
 export default defineConfig({
   lang: 'en',
   title: 'Propylon',
+  appearance: 'dark',
+  markdown: { theme: { light: 'github-light', dark: 'github-dark-default' } },
   srcExclude: ['parts/**'],
   description: 'A TypeScript library that decides who may do what on your server.',
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
-    ['meta', { name: 'theme-color', content: '#1c3f94' }],
+    ['meta', { name: 'theme-color', content: '#0b0b0b' }],
   ],
-  // The gate on the home page runs the source of `propylon/core`, which is next to this folder.
+  // The demos on the home page run the source of the library, which is next to this folder.
   vite: { server: { fs: { allow: ['..'] } } },
   themeConfig: {
     logo: '/favicon.svg',

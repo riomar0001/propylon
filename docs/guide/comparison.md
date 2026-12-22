@@ -8,7 +8,7 @@ import Comparison from '../.vitepress/theme/Comparison.vue';
 
 # Compare with other libraries
 
-**Our choice for SaaS is Propylon**, if your product runs on a TypeScript server and your customers manage their own people. It is the only one in this table with all six SaaS needs built in.
+**Our choice for SaaS is Propylon**, if your product runs on Node.js and your customers manage their own people. It is the only one in this table with all six SaaS needs built in.
 
 We make Propylon, so read this page with that in mind. The [sources](#sources) are at the end.
 
@@ -23,7 +23,7 @@ We make Propylon, so read this page with that in mind. The [sources](#sources) a
 - Each customer has its own administrators, roles and users.
 - What a customer may use depends on what they have paid for.
 - You must be able to show who changed access, and when.
-- Your server uses TypeScript, and you want to keep the data in your own PostgreSQL.
+- Your server runs on Node.js, and you want to keep the data in your own PostgreSQL.
 
 ## When another library fits better
 

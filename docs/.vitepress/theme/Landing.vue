@@ -137,7 +137,7 @@ const log = [
     <section class="compare" aria-labelledby="compare-title">
       <div class="laurels" aria-hidden="true" />
       <p class="tag">Comparison</p>
-      <h2 id="compare-title">The best fit for SaaS on a TypeScript server</h2>
+      <h2 id="compare-title">The best fit for SaaS on Node.js</h2>
       <p class="lead">
         Your customers get their own roles, features and log, and you do not write the rules for that.
       </p>

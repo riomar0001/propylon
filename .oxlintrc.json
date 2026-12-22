@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "error" },
+  "ignorePatterns": ["dist/", "docs/.vitepress/cache/", "docs/.vitepress/dist/"],
+  "rules": {
+    // The copies are on purpose: the loops delete from the collection that they copy.
+    "unicorn/no-useless-spread": "off"
+  }
+}

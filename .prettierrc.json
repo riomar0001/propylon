@@ -1,0 +1,14 @@
+{
+  "singleQuote": true,
+  "printWidth": 120,
+  "overrides": [
+    {
+      "files": "docs/snippets/**",
+      "options": { "printWidth": 80 }
+    },
+    {
+      "files": "docs/snippets/examples/**",
+      "options": { "printWidth": 72 }
+    }
+  ]
+}

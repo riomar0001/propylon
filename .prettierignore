@@ -1,0 +1,8 @@
+# VitePress containers (`:::`) do not survive the formatter.
+*.md
+
+dist/
+docs/public/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+package-lock.json

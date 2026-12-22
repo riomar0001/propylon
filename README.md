@@ -214,6 +214,15 @@ Without `test`, it returns `{ ok, results }`. `createFakeClock` from the same en
 - Suspending an account can leave a tenant without an active administrator. `platform.recoverTenantAdmin` restores one,
   and needs two different staff members.
 
+## Documentation website
+
+```powershell
+npm run docs:dev
+```
+
+`npm run docs:build` writes the static site to `docs/.vitepress/dist`. The code samples are files in `docs/snippets`:
+`npm test` compiles them and runs those that need no server.
+
 ## Development
 
 ```powershell

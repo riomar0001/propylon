@@ -1,0 +1,85 @@
+:root {
+  --propylon-blue: #1c3f94;
+  --propylon-blue-deep: #142e70;
+  --propylon-gold: #f2bc3d;
+  --propylon-marble: #f4f6f9;
+  --propylon-ink: #14213d;
+
+  --vp-font-family-base: 'Commissioner Variable', 'Segoe UI', system-ui, sans-serif;
+  --vp-font-family-mono: 'Spline Sans Mono Variable', ui-monospace, Consolas, monospace;
+
+  --vp-c-brand-1: var(--propylon-blue);
+  --vp-c-brand-2: #274fb0;
+  --vp-c-brand-3: var(--propylon-blue);
+  --vp-c-brand-soft: #1c3f9417;
+  --vp-c-text-1: var(--propylon-ink);
+  --vp-c-text-2: #47536e;
+  --vp-c-text-3: #636e87;
+  --vp-c-bg-alt: var(--propylon-marble);
+  --vp-c-divider: #d9dfe9;
+  --vp-c-gutter: #d9dfe9;
+}
+
+.dark {
+  --vp-c-brand-1: #93b2ff;
+  --vp-c-brand-2: #c3d3fa;
+  --vp-c-brand-3: #3b63c9;
+  --vp-c-brand-soft: #93b2ff21;
+  --vp-c-bg: #101a33;
+  --vp-c-bg-alt: #0c142a;
+  --vp-c-bg-elv: #17233f;
+  --vp-c-bg-soft: #17233f;
+  --vp-c-text-1: #e8edf8;
+  --vp-c-text-2: #b0bbd4;
+  --vp-c-text-3: #8e9ab6;
+  --vp-c-divider: #2a3857;
+  --vp-c-gutter: #060b19;
+}
+
+/* The flared terminals of Commissioner, as in letters cut in stone. Body text keeps the plain form. */
+.vp-doc :is(h1, h2, h3),
+.VPNavBarTitle .title,
+.hero-title {
+  font-variation-settings: 'FLAR' 100, 'VOLM' 40;
+}
+
+.vp-doc h1 {
+  font-size: 2.25rem;
+  line-height: 1.15;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.vp-doc h2 {
+  font-size: 1.5rem;
+  font-weight: 640;
+}
+
+.vp-doc p,
+.vp-doc li {
+  max-width: 72ch;
+}
+
+.vp-doc :not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
+.vp-doc td code {
+  overflow-wrap: normal;
+}
+
+.VPSidebarItem.is-link.is-active > .item .text {
+  color: var(--vp-c-brand-1);
+  font-weight: 700;
+}
+
+.VPHome .vp-doc h2:first-of-type {
+  margin-top: 0;
+  border-top: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}

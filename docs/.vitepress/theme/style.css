@@ -55,6 +55,13 @@
   --vp-c-gutter: #dcdcdc;
 }
 
+/* A 3D scene across the top of a window. */
+.strip {
+  height: 240px;
+  background: var(--page);
+  border-bottom: 1px solid var(--line);
+}
+
 .chip {
   display: inline-flex;
   white-space: nowrap;

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { describeRole, togglePermission, type PermissionSet } from '../../../src/client/index.ts';
 import AppWindow from './AppWindow.vue';
+import Scene3d from './Scene3d.vue';
 
 const features = [
   { key: 'invoices', name: 'Invoices', supportedActions: ['view', 'create', 'edit', 'delete'] },
@@ -17,6 +18,8 @@ const ben = {
 const permissions = ref<PermissionSet>({ invoices: ['view', 'create'] });
 const role = computed(() => describeRole({ permissions: permissions.value, unusedPermissions: {} }, features, ben));
 
+const mostBenCanGive = Object.values(ben.permissions).flat().length;
+
 function toggle(feature: string, action: string): void {
   permissions.value = togglePermission(permissions.value, feature, action);
 }
@@ -24,6 +27,7 @@ function toggle(feature: string, action: string): void {
 
 <template>
   <AppWindow title="Ben edits the role “Clerk”">
+    <Scene3d class="strip" name="scale" :value="role.selectedCount / mostBenCanGive" />
     <form class="body" @submit.prevent>
       <fieldset v-for="feature in role.features" :key="feature.key">
         <legend>{{ feature.name }}</legend>

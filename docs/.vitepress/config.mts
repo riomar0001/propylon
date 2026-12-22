@@ -12,7 +12,8 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#0b0b0b' }],
   ],
   // The demos on the home page run the source of the library, which is next to this folder.
-  vite: { server: { fs: { allow: ['..'] } } },
+  // three.js is one large file. Only the home page loads it, after the text is on the screen.
+  vite: { server: { fs: { allow: ['..'] } }, build: { chunkSizeWarningLimit: 700 } },
   themeConfig: {
     logo: '/favicon.svg',
     search: { provider: 'local' },

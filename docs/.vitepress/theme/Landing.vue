@@ -1,10 +1,19 @@
 <script setup lang="ts">
 import { useData, withBase } from 'vitepress';
+import { ref } from 'vue';
 import AccessDemo from './AccessDemo.vue';
 import AppWindow from './AppWindow.vue';
 import RoleDemo from './RoleDemo.vue';
+import Scene3d from './Scene3d.vue';
 
 const { theme } = useData();
+
+const tilt = ref({});
+
+function follow({ clientX, clientY, pointerType }: PointerEvent): void {
+  if (pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  tilt.value = { '--x': (clientX / innerWidth) * 2 - 1, '--y': (clientY / innerHeight) * 2 - 1 };
+}
 
 const periods = [
   { name: 'Viewer role', note: 'no end', from: 0, to: 100 },
@@ -22,9 +31,11 @@ const log = [
 
 <template>
   <div class="landing">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="column left" aria-hidden="true" />
-      <div class="column right" aria-hidden="true" />
+    <section class="hero" aria-labelledby="hero-title" :style="tilt" @pointermove="follow">
+      <Scene3d class="hall" name="hall" :dot-size="2">
+        <div class="column left" />
+        <div class="column right" />
+      </Scene3d>
       <p class="tag">Access control for TypeScript</p>
       <h1 id="hero-title">Decide who can do what in your app</h1>
       <p class="lead">
@@ -49,6 +60,7 @@ const log = [
       </section>
       <div class="cell">
         <AppWindow title="Ben deletes an invoice">
+          <Scene3d class="strip" name="checks" />
           <ol class="flow">
             <li><span class="chip violet">DELETE /invoices/1</span></li>
             <li><span class="chip blue">Is Ben's account active?</span></li>
@@ -81,6 +93,7 @@ const log = [
       <h2 id="code-title">Add it to the server you have</h2>
       <p class="lead">These are complete files. Each framework page shows you how to run them.</p>
       <div class="band">
+        <Scene3d class="drums" name="drums" :dot-size="2" />
         <AppWindow title="Protected routes">
           <slot name="code" />
         </AppWindow>
@@ -99,6 +112,7 @@ const log = [
       </section>
       <div class="cell">
         <AppWindow title="Example: Ben's access in June">
+          <Scene3d class="strip" name="hourglass" />
           <div class="june">
             <ul class="periods">
               <li v-for="period in periods" :key="period.name">
@@ -119,6 +133,7 @@ const log = [
 
     <section class="start" aria-labelledby="start-title">
       <h2 id="start-title">Try it with two small files</h2>
+      <Scene3d class="key" name="key" />
       <div>
         <p>You need Node.js 20 or later. You do not need a database.</p>
         <a class="bracket" :href="withBase('/guide/installation')">Install</a>
@@ -261,7 +276,7 @@ h2 {
   text-align: center;
 }
 
-.hero > :not(.column) {
+.hero > :not(.hall) {
   position: relative;
 }
 
@@ -270,6 +285,16 @@ h2 {
   max-width: 880px;
   margin-top: 64px;
   text-align: left;
+}
+
+.hall {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1000px;
+  /* The second mask keeps the dots away from the headline. */
+  mask-image:
+    linear-gradient(#000 65%, transparent), radial-gradient(min(430px, 50vw) 330px at 50% 270px, #0002 55%, #000);
+  mask-composite: intersect;
 }
 
 .column {
@@ -391,6 +416,7 @@ h2 {
 }
 
 .band {
+  position: relative;
   width: 100%;
   margin-top: 48px;
   padding: 0 16px;
@@ -400,7 +426,19 @@ h2 {
   border-width: 1px 0;
 }
 
+.drums {
+  position: absolute;
+  inset: 0;
+}
+
+@media (max-width: 1239px) {
+  .drums {
+    display: none;
+  }
+}
+
 .band > .window {
+  position: relative;
   max-width: 880px;
   margin: 0 auto;
   border-width: 0 1px;
@@ -475,6 +513,10 @@ h2 {
   padding: 72px 16px;
 }
 
+.key {
+  height: 300px;
+}
+
 .start p {
   max-width: 34ch;
   margin-bottom: 20px;
@@ -544,6 +586,10 @@ h2 {
 }
 
 @media (max-width: 859px) {
+  .hall {
+    mask-image: linear-gradient(#000 65%, transparent), linear-gradient(#0005, #0005);
+  }
+
   .column {
     top: -40px;
     opacity: 0.22;
@@ -638,9 +684,9 @@ h2 {
   }
 
   .start {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr minmax(260px, 340px) auto;
     align-items: center;
-    padding: 72px 48px 112px;
+    padding: 48px 48px 88px;
   }
 
   .foot {

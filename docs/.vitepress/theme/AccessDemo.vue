@@ -3,6 +3,7 @@ import { withBase } from 'vitepress';
 import { computed, ref } from 'vue';
 import { checkDecision, type AccessState, type GateState } from '../../../src/core/index.ts';
 import AppWindow from './AppWindow.vue';
+import Scene3d from './Scene3d.vue';
 
 // A fixed time keeps the server-rendered page equal to the page in the browser.
 const NOW = new Date('2030-06-01T12:00:00Z');
@@ -100,20 +101,28 @@ const json = computed(() => JSON.stringify(decision.value).replace(/([:,])/g, '$
             </div>
           </dl>
 
-          <div class="scene" :class="{ open: decision.allowed }" aria-hidden="true">
-            <img class="closed" :src="withBase('/art/gate-closed.png')" width="520" height="300" alt="" />
-            <img class="opened" :src="withBase('/art/gate-open.png')" width="520" height="300" alt="" />
-          </div>
+          <Scene3d class="scene" name="gate" :value="decision.allowed ? 1 : 0">
+            <img :src="withBase(`/art/gate-${decision.allowed ? 'open' : 'closed'}.png`)" width="520" height="300" alt="" />
+          </Scene3d>
 
           <pre class="answer" tabindex="0" aria-label="The answer of Propylon"><code>{{ json }}</code></pre>
         </div>
       </form>
     </AppWindow>
+    <div class="float question" aria-hidden="true">
+      <span>{{ person.name }}</span>
+      <code>wants to edit a report</code>
+    </div>
+    <div class="float reply" aria-hidden="true">
+      <span>Propylon answers</span>
+      <code :class="{ denied: !decision.allowed }">{{ decision.allowed ? 'allowed: true' : decision.code }}</code>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .demo {
+  position: relative;
   padding: 10px;
   background: var(--page);
   border: 1px dashed var(--line-strong);
@@ -242,35 +251,73 @@ dd {
 }
 
 .scene {
-  position: relative;
-  display: grid;
-  justify-content: center;
+  height: 300px;
   overflow: hidden;
   background: var(--page);
   border: 1px solid var(--line);
 }
 
+.scene :deep(canvas) {
+  touch-action: pan-y;
+}
+
 .scene img {
-  grid-area: 1 / 1;
-  max-width: none;
+  width: 100%;
+  object-fit: none;
   image-rendering: pixelated;
 }
 
-.opened {
-  opacity: 0;
+/* Small windows in front of the big one. The hero sets --x and --y from the pointer. */
+.float {
+  display: none;
 }
 
-.open .opened {
-  opacity: 1;
-}
+@media (min-width: 1240px) {
+  .float {
+    position: absolute;
+    display: grid;
+    gap: 6px;
+    width: 230px;
+    padding: 14px 16px;
+    color: var(--text);
+    background: var(--raised);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 24px 48px #000c;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    pointer-events: none;
+  }
 
-.open .closed {
-  opacity: 0;
-}
+  .float span {
+    color: var(--soft);
+  }
 
-@media (prefers-reduced-motion: no-preference) {
-  .scene img {
-    transition: opacity 280ms ease-out;
+  .float code {
+    color: var(--green);
+    font-family: var(--vp-font-family-mono);
+    font-size: 0.8125rem;
+  }
+
+  .float code.denied {
+    color: var(--red);
+  }
+
+  .question {
+    top: 170px;
+    right: calc(100% - 14px);
+    transform: perspective(900px) translate3d(calc(var(--x, 0) * -22px), calc(var(--y, 0) * -14px), 60px)
+      rotateY(calc(24deg + var(--x, 0) * 14deg)) rotateX(calc(6deg - var(--y, 0) * 10deg)) rotateZ(-5deg);
+  }
+
+  .question code {
+    color: var(--text);
+  }
+
+  .reply {
+    top: 330px;
+    left: calc(100% - 28px);
+    transform: perspective(900px) translate3d(calc(var(--x, 0) * -34px), calc(var(--y, 0) * -20px), 90px)
+      rotateY(calc(-24deg + var(--x, 0) * 14deg)) rotateX(calc(6deg - var(--y, 0) * 10deg)) rotateZ(5deg);
   }
 }
 

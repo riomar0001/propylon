@@ -136,5 +136,11 @@ npm run docs:dev
 
 ## Work on Propylon
 
+| Command | What it does |
+|---|---|
+| `npm run typecheck` | Builds the package and checks the types, also of the tests |
+| `npm run lint` | Finds likely mistakes with oxlint |
+| `npm run format` | Formats the code with Prettier. `npm run format:check` only reports |
+
 `npm test` builds the package, checks the types and runs every test. The PostgreSQL tests start a real temporary server.
 The code examples are files in `docs/snippets`, and the tests run them too, except the ones for Next.js and NestJS.

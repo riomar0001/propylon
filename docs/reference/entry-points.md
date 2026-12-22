@@ -1,17 +1,19 @@
-# Entry points
+# What to import from where
 
-Import only what you use. Propylon has no runtime dependencies, and `pg` is needed only for `propylon/postgres`.
+Propylon is split into parts, so that you load only what you need.
 
-| Import | Main exports | Runs in |
+| Import | What you get | Where to use it |
 |---|---|---|
-| `propylon` | `createRbac`, `defineCatalog`, `defineOperations`, `parseTenantId`, `parsePeriod`, `parsePermissionSet`, `RbacDeniedError`, all types | Server |
-| `propylon/http` | `protect`, `protectAction`, `expressGuard`, `fastifyGuard`, `honoGuard`, `accessOf`, `toErrorBody`, `assertAllRoutesDeclared` | Server |
-| `propylon/client` | `createAccessView`, `describeRole`, `togglePermission` | Browser, server |
-| `propylon/setup` | `seed`, `bootstrapAdmin`, `recoverAdmin` | Scripts only |
-| `propylon/postgres` | `createPostgresAdapter` | Server |
-| `propylon/memory` | `createMemoryAdapter` | Tests, development |
+| `propylon` | `createRbac`, `defineCatalog`, `defineOperations`, `parseTenantId`, `parsePeriod`, `parsePermissionSet`, `RbacDeniedError` and the types | Your server |
+| `propylon/http` | `expressGuard`, `fastifyGuard`, `honoGuard`, `protect`, `protectAction`, `accessOf`, `toErrorBody`, `assertAllRoutesDeclared` | Your server |
+| `propylon/client` | `createAccessView`, `describeRole`, `togglePermission` | The browser |
+| `propylon/postgres` | `createPostgresAdapter` | Your server. Needs the package `pg` |
+| `propylon/setup` | `seed`, `bootstrapAdmin`, `recoverAdmin` | Scripts that you start yourself |
+| `propylon/memory` | `createMemoryAdapter` | Tests and first steps |
 | `propylon/testing` | `createFakeClock`, `runConformanceSuite` | Tests |
-| `propylon/core` | `checkDecision`, `evaluateAccess`, `heldUntil`, `checkDelegation`, `evaluateTenantGate` | Anywhere |
-| `propylon/migrations/*` | SQL files | Migration tool |
+| `propylon/core` | `checkDecision`, `evaluateAccess`, `heldUntil`, `checkDelegation`, `evaluateTenantGate` | Special cases |
+| `propylon/migrations/*` | SQL files | Your migration tool |
 
-`propylon/core` holds the pure rules: no clock, no store, no global state. The gate on the [home page](/) runs its `checkDecision` in your browser.
+Propylon does not install any other packages.
+
+`propylon/core` contains only the rules, as plain functions without storage. Most apps never need it. The demo on the [home page](/) uses it to run in your browser.

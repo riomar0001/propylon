@@ -1,31 +1,54 @@
 # Result codes
 
-A denied check has a `code` and an `httpStatus`. A failed method of `rbac.admin` or `rbac.platform` has the same two fields, and sometimes `details`.
+When Propylon says no, it gives you a `code` with the reason and an `httpStatus` that your server can send.
 
-A check gives only four of these codes: `UNAUTHENTICATED`, `ACCOUNT_SUSPENDED`, `MISSING_PERMISSIONS` and `INTERNAL_ERROR`.
+## When you check access
 
-| Code | Status | Meaning |
+`checkOperation` and the guards use only these four codes:
+
+| Code | Status | What it means | What to do |
+|---|---|---|---|
+| `UNAUTHENTICATED` | 401 | Nobody is signed in | Send the person to the sign-in page |
+| `ACCOUNT_SUSPENDED` | 403 | The account is blocked | An administrator can reactivate it |
+| `MISSING_PERMISSIONS` | 403 | A permission is missing, the feature is closed, or the person is not a member | Use [`explain`](/guide/decisions#find-out-why) to find the reason |
+| `INTERNAL_ERROR` | 500 | Something broke, for example the database | Look at the error in [`onError`](/reference/configuration) |
+
+## When you change access
+
+The methods of `rbac.admin` and `rbac.platform` can also return the codes below. Some results have `details` with more information.
+
+**Not allowed**
+
+| Code | Status | What it means |
 |---|---|---|
-| `UNAUTHENTICATED` | 401 | No user ID |
-| `ACCOUNT_SUSPENDED` | 403 | The account is suspended |
-| `MISSING_PERMISSIONS` | 403 | A permission is missing, or the person does not belong to the tenant |
-| `OUTLASTS_GIVER` | 403 | The new access would last longer than the access of the giver |
+| `SELF_MODIFICATION` | 403 | You cannot change your own access |
+| `OWN_ROLE` | 403 | You cannot edit a role that you have yourself |
+| `OUTLASTS_GIVER` | 403 | You cannot give access that lasts longer than your own |
 | `SYSTEM_ROLE_RESTRICTED` | 403 | Only a System Admin can do this |
-| `SELF_MODIFICATION` | 403 | People cannot change their own access |
-| `OWN_ROLE` | 403 | People cannot edit a role that they hold |
-| `NOT_FOUND` | 404 | The record does not exist, or this person may not know about it |
-| `LAST_ADMIN` | 409 | The last permanent System Admin must stay |
-| `OWNER_PROTECTED` | 409 | The `ownerPolicy` protects the owner |
-| `CORE_FEATURE_LOCKED` | 409 | A core feature must stay on |
-| `SYSTEM_ROLE_READ_ONLY` | 409 | Nobody can edit or delete the system role |
-| `ROLE_IN_USE` | 409 | People still hold the role |
-| `DEFAULT_ROLE` | 409 | You cannot delete the default role |
-| `VERSION_CONFLICT` | 409 | Somebody saved first. Load the record again |
-| `CONFLICT` | 409 | Too many changes at the same moment. Try again |
-| `ALREADY_EXISTS` | 409 | The record exists, for example the same sign-in name |
-| `INVALID_PERMISSIONS` | 422 | The permission set has an unknown feature or action |
-| `INVALID_PERIOD` | 422 | An instant is wrong, or the end is not after the start |
-| `INVALID_INPUT` | 422 | A field is missing, wrong or unknown |
-| `INTERNAL_ERROR` | 500 | The store or the library failed. The cause is in `onError` |
+| `OWNER_PROTECTED` | 409 | The owner is protected. See [Owner policies](/reference/configuration#owner-policies) |
+| `LAST_ADMIN` | 409 | This would remove the last System Admin without an end date |
+| `SYSTEM_ROLE_READ_ONLY` | 409 | Nobody can edit or delete the System Admin role |
+| `CORE_FEATURE_LOCKED` | 409 | The features for managing access must stay `on` |
 
-`details` is for your server. Before you send a failure to a client, pass it through `toErrorBody`. It keeps the code, a safe message and the missing permissions.
+**Something is in the way**
+
+| Code | Status | What it means | What to do |
+|---|---|---|---|
+| `VERSION_CONFLICT` | 409 | Somebody else saved first | [Load it again](/guide/administration#when-two-people-edit-the-same-thing) |
+| `CONFLICT` | 409 | Too many changes at the same moment | Try again |
+| `ALREADY_EXISTS` | 409 | There is one already, such as a user with this sign-in name | Use another name, or change the existing one |
+| `ROLE_IN_USE` | 409 | People still have this role | Take it away from them first |
+| `DEFAULT_ROLE` | 409 | The default role cannot be deleted | Make another role the default first |
+| `NOT_FOUND` | 404 | It does not exist, or the person may not know about it | Check the ID |
+
+**The input is wrong**
+
+| Code | Status | What it means |
+|---|---|---|
+| `INVALID_INPUT` | 422 | A field is missing, wrong or unknown |
+| `INVALID_PERMISSIONS` | 422 | The permissions contain an unknown feature or action |
+| `INVALID_PERIOD` | 422 | A time is wrong or has no time zone, or the end is not after the start |
+
+::: warning Do not send `details` to the browser
+They are for your server only. Pass the result through [`toErrorBody`](/guide/http#routes-that-change-access) first. It keeps what is safe to show.
+:::

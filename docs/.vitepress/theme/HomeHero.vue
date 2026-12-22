@@ -9,7 +9,7 @@ const REQUIRED = { reports: ['view', 'edit'] };
 
 const gates: readonly { value: GateState; label: string }[] = [
   { value: 'off', label: 'Off' },
-  { value: 'internal', label: 'Internal' },
+  { value: 'internal', label: 'Admins only' },
   { value: 'on', label: 'On' },
 ];
 
@@ -50,7 +50,7 @@ const reason = computed(() => {
       ? 'A System Admin holds every permission of a feature that is not off.'
       : 'The feature is on, and the role holds both permissions.';
   }
-  if (gate.value === 'internal') return 'The feature is internal: only a System Admin gets in.';
+  if (gate.value === 'internal') return 'The feature is open to System Admins only. Propylon calls this state “internal”.';
   return person.value.id === 'expired'
     ? 'The role ended yesterday. No cleanup job had to run.'
     : 'The role can view reports, but not edit them.';
@@ -61,14 +61,14 @@ const reason = computed(() => {
   <section class="hero" aria-labelledby="hero-title">
     <div class="inner">
       <div class="intro">
-        <h1 id="hero-title" class="hero-title">Access control that starts at the gate</h1>
+        <h1 id="hero-title" class="hero-title">Decide who can do what in your app</h1>
         <p class="lead">
-          Propylon is role-based access control for TypeScript apps. A permission counts only while its feature is
-          open, the role is still valid and the account is active.
+          Propylon is a TypeScript library for your server. Before your app does something for a person, it asks
+          Propylon: may this person do this, right now?
         </p>
         <div class="actions">
-          <a class="primary" :href="withBase('/guide/getting-started')">Get started</a>
-          <a class="secondary" :href="withBase('/guide/decisions')">How a decision is made</a>
+          <a class="primary" :href="withBase('/guide/introduction')">What is Propylon?</a>
+          <a class="secondary" :href="withBase('/guide/getting-started')">Try your first check</a>
         </div>
       </div>
 
@@ -99,9 +99,10 @@ const reason = computed(() => {
           </g>
         </svg>
 
+        <p class="try">Try it: change the feature or the person, and see who gets through.</p>
         <form class="controls" @submit.prevent>
           <fieldset>
-            <legend>Reports feature</legend>
+            <legend>The reports feature is</legend>
             <div class="segments">
               <label v-for="option in gates" :key="option.value">
                 <input v-model="gate" type="radio" name="gate" :value="option.value" />
@@ -279,7 +280,12 @@ const reason = computed(() => {
 .controls {
   display: grid;
   gap: 16px;
-  margin-top: 24px;
+  margin-top: 16px;
+}
+
+.try {
+  margin-top: 28px;
+  line-height: 1.6;
 }
 
 fieldset {
@@ -300,7 +306,7 @@ legend,
 
 .segments {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr auto 1fr;
   border: 1px solid var(--line);
   border-radius: 6px;
 }
@@ -321,7 +327,9 @@ legend,
   display: grid;
   place-items: center;
   min-height: 44px;
+  padding: 0 14px;
   border-radius: 5px;
+  white-space: nowrap;
   font-weight: 560;
 }
 

@@ -65,8 +65,9 @@
   overflow-wrap: anywhere;
 }
 
+/* A wide table scrolls by itself. */
 .vp-doc td code {
-  overflow-wrap: normal;
+  white-space: nowrap;
 }
 
 .VPSidebarItem.is-link.is-active > .item .text {
@@ -82,4 +83,57 @@
 :focus-visible {
   outline: 2px solid var(--vp-c-brand-1);
   outline-offset: 2px;
+}
+
+/* The questions of a check, in order. The line joins the numbers, so it reads from top to bottom. */
+.vp-doc ol.path {
+  margin: 24px 0 32px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.vp-doc ol.path li {
+  position: relative;
+  margin: 0;
+  padding: 2px 0 24px 52px;
+  counter-increment: step;
+}
+
+.vp-doc ol.path li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--vp-c-bg);
+  background: var(--vp-c-brand-1);
+  border-radius: 50%;
+  font-weight: 650;
+}
+
+.vp-doc ol.path li:last-child::before {
+  content: '✓' / '';
+  color: var(--propylon-ink);
+  background: var(--propylon-gold);
+}
+
+.vp-doc ol.path li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 32px;
+  bottom: 0;
+  left: 15px;
+  width: 2px;
+  background: var(--vp-c-divider);
+}
+
+.vp-doc ol.path span {
+  display: block;
+  margin-top: 4px;
+  color: var(--vp-c-text-2);
 }

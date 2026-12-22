@@ -1,31 +1,39 @@
 ---
 layout: home
-title: Feature-gated access control for TypeScript
+title: Decide who can do what in your TypeScript app
 titleTemplate: Propylon
 ---
 
-## Declare once, check everywhere
+## One question, one line
 
-You name each feature and each operation in one place. The compiler rejects a feature, an action or an operation that does not exist.
+A request reaches your server: Ben wants to edit an invoice. Should it go through?
 
-<<< @/snippets/start.ts#declare{ts}
+```ts
+const decision = await rbac.checkOperation('ben', 'editInvoice');
+```
 
-Then you ask one question at every entry to your server.
+To answer, Propylon looks at three things:
 
-<<< @/snippets/start.ts#check{ts}
+1. **Is Ben's account active?** A suspended person can do nothing.
+2. **Is the invoices feature switched on?** You can switch off a whole feature without touching anybody's role.
+3. **Does one of Ben's roles allow editing?** If the role was only for this week, it stops working when the week is over.
 
-## What it refuses
+Three times yes, and Ben may edit. Otherwise the answer says what is missing.
 
-- **More access than your own.** People can give only the permissions that they hold, and for no longer than they hold them.
-- **Changes to your own access.** Nobody can edit a role that they hold or give themselves another one.
-- **The removal of the last administrator.** One permanent System Admin always remains, also when two changes race.
-- **Access after a failure.** When the store or a check fails, the answer is "no".
-- **A look into another tenant.** A tenant that you do not belong to and a tenant that does not exist give the same answer.
+## Where to start
 
-## Find your way
+| You want to | Read |
+|---|---|
+| Understand what this is and whether you need it | [What is Propylon?](/guide/introduction) |
+| See it work in ten minutes, without a database | [Your first check](/guide/getting-started) |
+| Protect an Express, Fastify, Hono or Next.js app | [Protect your routes](/guide/http) |
+| Give each of your customers their own users and roles | [Several customers in one app](/guide/tenants) |
 
-- [Get started](/guide/getting-started) with a working check in one file.
-- [Guard routes](/guide/http) in Express, Fastify, Hono, Next.js or any handler with a web `Request`.
-- [Serve many tenants](/guide/tenants) with plans, support access and invitations.
-- [Store the records in PostgreSQL](/guide/postgres), or [write your own store](/guide/custom-store).
-- [Read the list for production](/guide/production) before you go live.
+## What it protects you from
+
+Access control often breaks in the same few ways. Propylon prevents these for you:
+
+- **Giving away too much.** Nobody can hand out a permission that they do not have themselves.
+- **Promoting yourself.** Nobody can change their own roles.
+- **Locking everybody out.** The last administrator cannot be removed.
+- **Letting people in by accident.** If the database is down or a check fails, the answer is no.

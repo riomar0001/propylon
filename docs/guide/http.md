@@ -1,14 +1,24 @@
-# Guard routes
+# Protect your routes
 
-A guard checks one operation before your handler runs. It answers a denied request itself, with the right status and a safe message.
+You could call `checkOperation` at the start of each route. A **guard** does it for you: it checks the person before your code runs, and sends the error if the answer is no.
 
-In these samples, `userIdFromCookie` stands for your own sign-in.
+## Tell Propylon who is asking
 
-## Frameworks
+A guard needs one function from you. It gets the request and returns the ID of the signed-in user, or `null`.
+
+In the examples, that function is `userIdFromCookie`. It is only a stand-in for your own sign-in:
+
+<<< @/snippets/sign-in.ts#sign-in{ts}
+
+::: danger Use only an ID that your sign-in has proven
+Never read the ID from something that the client can write freely, such as a form field or a plain header. Anybody could then pretend to be Ada.
+:::
+
+## Add a guard
+
+Choose your framework. The second argument, `'listInvoices'`, is the operation that the route performs.
 
 ::: code-group
-
-<<< @/snippets/http.ts#web{ts} [Web and Next.js]
 
 <<< @/snippets/http.ts#express{ts} [Express]
 
@@ -16,31 +26,17 @@ In these samples, `userIdFromCookie` stands for your own sign-in.
 
 <<< @/snippets/http.ts#hono{ts} [Hono]
 
+<<< @/snippets/http.ts#web{ts} [Next.js and web Request]
+
 :::
 
-`protect` works with every runtime that uses the web `Request` and `Response`, and with Next.js route handlers. The other guards store what they found, and `accessOf` reads it.
+If the person may not list invoices, your handler never runs. If they may, `accessOf` gives you the user ID that the guard has checked. With `protect`, you get it as the second argument of your handler.
 
-A public route needs a guard too, for an operation with `access: 'public'`. The guard then lets everybody in, and [the route test](#find-routes-without-a-guard) knows that the route is open on purpose.
+Give public routes a guard too, with an operation that has `access: 'public'`. It lets everybody in, and it shows that the route is open on purpose.
 
-## Next.js server actions
+## What the client gets
 
-A server action is a public endpoint, so each one needs its own guard.
-
-<<< @/snippets/http.ts#action{ts}
-
-The result is `{ ok: true, data }` or `{ ok: false, error }`.
-
-## Permissions that depend on the input
-
-Declare them as `conditionalRequire`. Then check them in the handler with `extra`, when the input needs them.
-
-<<< @/snippets/http.ts#conditional{ts}
-
-`protect` and `protectAction` also turn the `RbacDeniedError` from `assertAllowed` into an answer. In Express, Fastify and Hono, use `toErrorBody` in your error handler.
-
-## Errors for the client
-
-The body of a denied request holds a code, a message and the missing permissions:
+When the guard says no, it sends the right status and a body like this one:
 
 ```json
 {
@@ -50,24 +46,61 @@ The body of a denied request holds a code, a message and the missing permissions
 }
 ```
 
-`toErrorBody` builds the same body from a failed result of `rbac.admin`:
+The body is safe to show. It never holds details of an internal error. [Result codes](/reference/codes) lists every code.
+
+## Next.js server actions
+
+A server action can be called by anybody who finds its address, so protect each one:
+
+<<< @/snippets/http.ts#action{ts}
+
+The page gets `{ ok: true, data }` or `{ ok: false, error }`.
+
+## When the request decides what is needed
+
+Sometimes you know only from the request which permissions are needed. In this example, everybody who can view invoices may export them. To include the reports in the export, a person must also be allowed to view reports.
+
+Declare the extra permission as `conditionalRequire`:
+
+<<< @/snippets/start.ts#conditional{ts}
+
+The guard checks only `require`. Check the extra permission yourself, with `extra`:
+
+<<< @/snippets/http.ts#conditional{ts}
+
+`assertAllowed` works like `checkOperation`, but it throws an error when the answer is no. `protect` and `protectAction` turn that error into the correct response. In Express, Fastify and Hono, do it in your error handler with `toErrorBody(error)`. It returns the status and the body, or `null` for an error that is not from Propylon.
+
+## Routes that change access
+
+The methods of `rbac.admin` check the person themselves. So the guard of such a route only has to know who is signed in: its operation has `access: 'signed-in'`. Use `toErrorBody` to turn a refused change into a response:
 
 <<< @/snippets/http.ts#admin-errors{ts}
 
-You can pass the request body on as it is. Every method parses its input and refuses unknown fields.
+You can pass on the request body as it is. Propylon refuses fields that are missing, wrong or unknown.
 
-## Find routes without a guard
+## Find a route that you forgot
 
-Call this in one test, or at the start of the app. It throws and names each route that has no guard.
+One route without a guard is enough to leak data. This function throws an error with the name of each route that has no guard:
 
 <<< @/snippets/http.ts#routes{ts}
 
-Use `honoRoutes(app)` for Hono. For Fastify, call `fastifyRoutes(app)` before you register the routes, and check the list after `app.ready()`.
+Call it in a test. As the example shows, you first turn your app into a list of routes:
 
-## Many tenants
+| Framework | How to get the list |
+|---|---|
+| Express | `expressRoutes(app)` |
+| Hono | `honoRoutes(app)` |
+| Fastify | `fastifyRoutes(app)`. Call it **before** you add your routes, and check the list after `app.ready()` |
 
-A guard of a multi-tenant app also needs `getTenantId`:
+## If you have several customers
+
+In an app with [several customers](/guide/tenants), a guard must also know which customer the request is for:
 
 <<< @/snippets/tenants.ts#guard{ts}
 
-The guard checks that the person belongs to that tenant. It also refuses a body that names another tenant. For this, mount the Express guard after the body parser. For uploads, set `bodyCheck: 'manual'` and call `assertBodyTenant` yourself.
+Here, the customer is the first part of the address: `acme` in `acme.example.com`. The guard checks that the person belongs to Acme.
+
+It also looks for `tenantId` or `tenant_id` in the request body, and refuses the request if it names another customer. This has two effects:
+
+- In Express, put the guard after the body parser.
+- For file uploads, set `bodyCheck: 'manual'` and call `assertBodyTenant` yourself.

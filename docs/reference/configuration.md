@@ -1,52 +1,68 @@
-# Configuration
+# Settings
 
-`createRbac` checks every setting and throws at once when one is wrong or unknown.
+You pass these settings to `createRbac`. It checks them at once and throws an error if one is wrong or unknown, so a typing mistake shows up when your app starts.
+
+Only the first four are required. This example sets a few more:
 
 <<< @/snippets/config.ts#config{ts}
 
-## Settings
+## Required
 
-| Setting | Values | Default |
+| Setting | What it is |
+|---|---|
+| `tenancy` | `'single'` for one organization, `'multi'` for [several customers](/guide/tenants) |
+| `catalog` | Your features, from `defineCatalog` |
+| `operations` | What your server can do, from `defineOperations` |
+| `storage` | Where the data is kept: `createMemoryAdapter`, `createPostgresAdapter` or [your own](/guide/custom-store) |
+
+## Optional
+
+| Setting | What it changes | Default |
 |---|---|---|
-| `tenancy` | `'single'`, `'multi'` | Required |
-| `catalog` | The result of `defineCatalog` | Required |
-| `operations` | The result of `defineOperations`, for the same catalog | Required |
-| `storage` | An adapter for the same tenancy | Required |
-| `removalPolicy` | `'strict'`: people take away only what they hold. `'open'`: the permission for the method is enough | `'strict'` |
-| `ownerPolicy` | `'none'`, `'protected'`, `'sole'` | `'protected'` |
-| `cacheTtlMs` | 0 to 86 400 000. `0` turns the cache off | 30 000 |
-| `cache.mode` | `'local'`, `'shared'` | `'local'` |
-| `cache.maxEntries` | 1 to 10 000 000 for each process | 10 000 |
-| `cache.store` | An external cache, only with `'shared'` | None |
-| `supportAccess` | `'consent'`, `'notify'`. Only with `'multi'` | `'consent'` |
-| `clock` | An object with `now()` and `monotonicMs()` | The system clock |
-| `onError` | Receives the cause of each internal failure | `console.error` |
+| `removalPolicy` | `'strict'`: people can take away only permissions that they have. `'open'`: it is enough that they may manage access | `'strict'` |
+| `ownerPolicy` | How strongly the owner is protected. See [below](#owner-policies) | `'protected'` |
+| `supportAccess` | `'consent'`: the customer must approve support access. `'notify'`: you only tell them. Only with `'multi'` | `'consent'` |
+| `cacheTtlMs` | How long a server remembers access data, in milliseconds. `0` means not at all. At most 86,400,000 (one day) | `30_000` |
+| `cache.mode` | `'local'` or `'shared'`. See [below](#cache-modes) | `'local'` |
+| `cache.maxEntries` | How many entries each server remembers, up to 10,000,000 | `10_000` |
+| `cache.store` | An external cache such as Redis. Only with `'shared'` | None |
+| `onError` | A function that receives internal errors, for your log | `console.error` |
+| `clock` | Another clock, for [tests](/guide/testing#test-that-access-ends) | The system clock |
 
 ## Owner policies
 
-| Policy | Meaning |
+The owner is the first administrator, until they hand over the ownership.
+
+| Value | Meaning |
 |---|---|
-| `none` | The owner has no special protection |
-| `protected` | Nobody can suspend the owner or take the system role from them |
-| `sole` | As `protected`, and nobody else can get the system role |
+| `'none'` | The owner is a System Admin like any other |
+| `'protected'` | Nobody can suspend the owner or take the System Admin role from them |
+| `'sole'` | The same, and the owner is also the only person who can be a System Admin |
 
 ## Cache modes
 
-`local` answers from the memory of the process. Removed access can work in another process until `cacheTtlMs` ends.
-
-`shared` asks the store for the current revision at each check, so a change in any process counts at once. With `cache.store` you can keep the entries in an external cache such as Redis. It needs `get`, `set` and `delete`, and it must respect the lifetime that `set` receives.
-
-## Catalog options
-
-`defineCatalog(features, options)` accepts these fields for each feature:
-
-| Field | Meaning | Default |
+| Value | How it works | Choose it if |
 |---|---|---|
-| `name` | The name for people | Required |
-| `description` | A longer text | Empty |
-| `defaultStatus` | The state when `seed` first creates the feature | `'off'` |
-| `defaultTenantStatus` | Many tenants only: the state until a tenant chooses | `'off'` |
+| `'local'` | Each server uses its own memory. After a change, another server can use old data until `cacheTtlMs` is over | You run one server, or a short delay is fine |
+| `'shared'` | Each check asks the database whether something has changed. Old data is never used | You run several servers and removed access must stop at once |
 
-A feature key uses lowercase letters, digits and hyphens, and starts with a letter.
+An external cache needs three methods: `get`, `set` and `delete`. It must delete an entry after the time that `set` receives.
 
-`options.actions` replaces the list of actions. It must contain `create`, `edit`, `delete` and the base action. `options.baseAction` names the base action, which is `'view'` by default.
+## Features
+
+`defineCatalog` takes your features. The key, such as `invoices`, can contain lowercase letters, digits and hyphens, and starts with a letter.
+
+| Field | What it is | Default |
+|---|---|---|
+| `name` | The name that people see | Required |
+| `description` | A longer explanation | Empty |
+| `defaultStatus` | The [state](/guide/decisions#the-state-of-a-feature) when `seed` creates the feature. Later, you change it with `rbac.admin` | `'off'` |
+| `defaultTenantStatus` | With several customers: the state for a customer who has not chosen one | `'off'` |
+
+The actions are `view`, `create`, `edit` and `delete`. If you need others, such as `approve`, pass the full list as the second argument:
+
+```ts
+defineCatalog(features, { actions: ['view', 'create', 'edit', 'delete', 'approve'] });
+```
+
+The list must contain `create`, `edit` and `delete`, because managing access uses them. `view` is the **base action**, which every other action needs. You can choose another one with `baseAction`.

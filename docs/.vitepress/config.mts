@@ -3,7 +3,7 @@ import { defineConfig } from 'vitepress';
 export default defineConfig({
   lang: 'en',
   title: 'Propylon',
-  description: 'Feature-gated role-based access control for TypeScript and Node.js.',
+  description: 'A TypeScript library that decides who may do what on your server.',
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     ['meta', { name: 'theme-color', content: '#1c3f94' }],
@@ -15,43 +15,44 @@ export default defineConfig({
     search: { provider: 'local' },
     outline: { level: [2, 3] },
     nav: [
-      { text: 'Guide', link: '/guide/getting-started', activeMatch: '^/guide/' },
+      { text: 'Guide', link: '/guide/introduction', activeMatch: '^/guide/' },
       { text: 'Reference', link: '/reference/configuration', activeMatch: '^/reference/' },
     ],
     sidebar: [
       {
-        text: 'Start',
+        text: 'Start here',
         items: [
-          { text: 'Get started', link: '/guide/getting-started' },
-          { text: 'How a decision is made', link: '/guide/decisions' },
+          { text: 'What is Propylon?', link: '/guide/introduction' },
+          { text: 'Your first check', link: '/guide/getting-started' },
+          { text: 'How Propylon decides', link: '/guide/decisions' },
         ],
       },
       {
-        text: 'Use it in your app',
+        text: 'Build your app',
         items: [
-          { text: 'Guard routes', link: '/guide/http' },
-          { text: 'Manage access', link: '/guide/administration' },
-          { text: 'User interface', link: '/guide/client' },
-          { text: 'Jobs and live connections', link: '/guide/jobs' },
-          { text: 'Many tenants', link: '/guide/tenants' },
+          { text: 'Protect your routes', link: '/guide/http' },
+          { text: 'Manage users and roles', link: '/guide/administration' },
+          { text: 'Show and hide buttons', link: '/guide/client' },
+          { text: 'Background jobs and WebSockets', link: '/guide/jobs' },
+          { text: 'Several customers in one app', link: '/guide/tenants' },
         ],
       },
       {
-        text: 'Run it',
+        text: 'Go live',
         items: [
-          { text: 'PostgreSQL', link: '/guide/postgres' },
-          { text: 'Testing', link: '/guide/testing' },
-          { text: 'Your own store', link: '/guide/custom-store' },
-          { text: 'Before production', link: '/guide/production' },
+          { text: 'Store data in PostgreSQL', link: '/guide/postgres' },
+          { text: 'Test your access rules', link: '/guide/testing' },
+          { text: 'Before you go live', link: '/guide/production' },
+          { text: 'Use another database', link: '/guide/custom-store' },
         ],
       },
       {
         text: 'Reference',
         items: [
-          { text: 'Configuration', link: '/reference/configuration' },
+          { text: 'Settings', link: '/reference/configuration' },
           { text: 'Administration methods', link: '/reference/administration' },
           { text: 'Result codes', link: '/reference/codes' },
-          { text: 'Entry points', link: '/reference/entry-points' },
+          { text: 'What to import from where', link: '/reference/entry-points' },
         ],
       },
     ],

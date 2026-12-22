@@ -1,49 +1,87 @@
-# PostgreSQL
+# Store data in PostgreSQL
 
-`propylon/postgres` keeps all records in your own database. Install the `pg` package next to Propylon. The adapter is tested with PostgreSQL 17.
+The memory storage forgets everything when your app stops. For a real app, keep the data in your own PostgreSQL database.
 
-## Run the migrations
+## Step 1: Create the tables
 
-The package holds plain SQL files. Run them with your migration tool or with `psql`. You can run each file again without a change.
+Propylon comes with SQL files in `node_modules/propylon/migrations`. Run the ones that fit your app, in this order:
 
-| App | Files in `propylon/migrations`, in this order |
+| Your app | Files |
 |---|---|
-| One app | `single/001_init.sql` |
-| Many tenants | `multi/001_init.sql` |
-| Many tenants with row security | `multi/001_init.sql`, then `multi-rls/001_row_security.sql` |
+| One organization | `single/001_init.sql` |
+| [Several customers](/guide/tenants) | `multi/001_init.sql` |
+| Several customers, with [row security](#optional-row-security) | `multi/001_init.sql`, then `multi-rls/001_row_security.sql` |
 
-## Create the adapter
+Use your own migration tool, or `psql`:
+
+```sh
+psql my_database -f node_modules/propylon/migrations/single/001_init.sql
+```
+
+It is safe to run a file twice. All tables have names that start with `propylon_`, so they do not get in the way of your own tables.
+
+## Step 2: Connect
+
+Install the PostgreSQL driver:
+
+```sh
+npm install pg
+```
+
+Then use this storage in place of `createMemoryAdapter`:
 
 <<< @/snippets/postgres.ts#adapter{ts}
 
-For one app, leave `tenancy` out. Set `connectionTimeoutMillis` on the pool: the statement timeout does not cover the wait for a connection.
+This example is for several customers. For one organization, leave out `tenancy`.
 
-## Give the app few rights
+The two time limits make sure that a slow database gives an error instead of a request that never ends. Keep both: `statementTimeoutMs` does not cover the wait for a free connection.
 
-Connect the app as a role that does not own the tables:
+Everything else stays the same. Pass `storage` to `seed`, `bootstrapAdmin` and `createRbac` as before.
 
-- `SELECT`, `INSERT`, `UPDATE` and `DELETE` on the tables that start with `propylon_`
-- only `SELECT` and `INSERT` on `propylon_audit_log`
+## Step 3: Prepare the data
 
-Use the owner role only for the migrations.
+`seed` and `bootstrapAdmin` belong in scripts that you start yourself, not in your app. They do not check who calls them, so no route may ever reach them.
 
-## Row security
+- Run **`seed` at each deployment**. It adds what is missing, such as a new feature, and does not change your roles.
+- Run **`bootstrapAdmin` once**, to create the first administrator. Later, it refuses to run when somebody else is a System Admin.
 
-Row security is a second barrier between tenants, inside the database. It is optional.
+## Step 4: Limit what the app can do
 
-- It has no effect for a superuser or for a role with `BYPASSRLS`.
-- It does not cover `propylon_accounts` and `propylon_platform_features`. These tables belong to the whole platform.
+Your app should connect with a database user that does not own the tables. If somebody breaks into the app, they then cannot rewrite the audit log.
 
-## Several processes
+| Tables | Rights for the app |
+|---|---|
+| `propylon_audit_log` | `SELECT`, `INSERT` |
+| All other `propylon_` tables | `SELECT`, `INSERT`, `UPDATE`, `DELETE` |
 
-Each process keeps its own cache. When you remove access in one process, another one can still allow it until `cacheTtlMs` ends, which is 30 seconds by default.
+Use the owner of the tables only for the migrations.
 
-To close that gap, set `cache: { mode: 'shared' }`. Each check then compares a revision number with the database. To turn the cache off, set `cacheTtlMs: 0`.
+## If you run more than one server
 
-## Changes at the same time
+To be fast, each server remembers the access data for up to 30 seconds. When you take away Ben's role on one server, another one may still let Ben in until that time is over.
 
-When two changes meet, one wins and the other runs again on the new data. After three tries, the result is `CONFLICT`, and the person can try again.
+You have three choices:
 
-## Locale
+| Setting | Effect |
+|---|---|
+| Keep the default | Fast. Removed access can still work for up to 30 seconds on other servers |
+| `cache: { mode: 'shared' }` | Each check first asks the database whether something has changed. A change counts everywhere at once |
+| `cacheTtlMs: 0` | No memory at all. Each check reads everything from the database |
 
-Use a UTF-8 locale. With the locale `C`, PostgreSQL ignores the case of names only for ASCII letters.
+If 30 seconds is too long for you, choose `shared`.
+
+## If you see `CONFLICT`
+
+When two changes happen at the same moment, one of them has to run again. After three tries, Propylon gives up and returns `CONFLICT`. Nothing was changed, so the person can simply try again.
+
+## Optional: row security
+
+Propylon already keeps your customers apart in every query. With the row security file, the database itself checks this a second time.
+
+- It has no effect if the app connects as a superuser or as a user with `BYPASSRLS`.
+- It does not cover `propylon_accounts` and `propylon_platform_features`, because these tables belong to your whole platform.
+
+## Versions and language settings
+
+- Propylon is tested with PostgreSQL 17.
+- Use a UTF-8 locale for the database. With the locale `C`, PostgreSQL treats `É` and `é` as different letters when it compares names.

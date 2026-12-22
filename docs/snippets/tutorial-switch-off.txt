@@ -1,0 +1,7 @@
+Can Ben edit an invoice while the feature is off?
+{
+  allowed: false,
+  code: 'MISSING_PERMISSIONS',
+  missing: { invoices: [ 'view', 'edit' ] },
+  httpStatus: 403
+}

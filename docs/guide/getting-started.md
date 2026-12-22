@@ -1,71 +1,101 @@
-# Get started
+# Your first check
 
-This page takes you from an empty file to a first access check. It uses the memory store, so you need no database.
+In about ten minutes you will have a small program with two people, one role and one feature. You will ask whether Ben may do something, and then switch the feature off and ask again.
 
-## Requirements
+You need Node.js 20 or later. You do not need a database.
 
-- Node.js 20 or later
-- ES modules
-- TypeScript 5.4 or later, with `strict` and `exactOptionalPropertyTypes`
+## Set up a project
 
-## Install
+Propylon is not on npm yet, so you first build the package yourself. Run this in the Propylon folder. It creates the file `propylon-0.1.0.tgz`:
 
-Propylon is not in the npm registry yet. Build a package from the repository:
-
-```powershell
+```sh
 npm pack
 ```
 
-Then install the file that this command creates in your app:
+Now create an empty folder next to it for your project. Run these commands in the new folder:
 
-```powershell
+```sh
+npm init -y
+npm pkg set type=module
 npm install ../project-propylon/propylon-0.1.0.tgz
 ```
 
-## 1. Declare features and operations
+Create a file with the name `app.js`. You will add the code of each step below to the end of this file. (It also works as TypeScript. See [Use it with TypeScript](#use-it-with-typescript).)
 
-A **feature** is a part of your product that can be on or off. An **operation** is something that your server does, such as one route.
+## Step 1: Describe your app
 
-<<< @/snippets/start.ts#declare{ts}
+First, say which features your app has and what your server can do with them.
 
-Every operation has one access class:
+<<< @/snippets/tutorial.ts#describe{ts}
 
-| Access | Who may do it |
-|---|---|
-| `public` | Everybody, also without sign-in |
-| `signed-in` | Every active user |
-| `permission` | Users who hold all permissions in `require` |
-| `system-admin` | System Admins only |
+- `defineCatalog` lists the **features**. This app has one: invoices.
+- `defineOperations` lists what your **server can do**. Each operation names the permissions it needs. To edit an invoice, a person needs both `view` and `edit`.
 
-The default actions are `view`, `create`, `edit` and `delete`. `view` is the base action: every other action needs it too, so `require` always starts with `'view'`.
+`view` always comes first in the list, because nobody can work with something that they may not see.
 
-## 2. Choose a store
+## Step 2: Create the first administrator
 
-<<< @/snippets/start.ts#store{ts}
+Somebody has to give out the first role. That is Ada.
 
-The memory store loses its content when the process ends. Use it for tests and for this page. For a real app, see [PostgreSQL](/guide/postgres).
+<<< @/snippets/tutorial.ts#setup{ts}
 
-## 3. Set up the first administrator
+- `createMemoryAdapter` keeps all data in memory. It is gone when the program ends, which is fine for now.
+- `seed` prepares the empty storage.
+- `bootstrapAdmin` makes Ada the first System Admin.
+- `createRbac` gives you `rbac`, the object that you use from now on.
 
-Run these two functions in a deployment script, not in the app. They skip the guards, so no route may reach them.
+## Step 3: Add Ben
 
-<<< @/snippets/start.ts#setup{ts}
+Ada creates a role with the name "Clerk" and gives it to Ben.
 
-`seed` creates the feature records, the System Admin role and the starter roles that are missing. You can run it at every deployment: it never changes a role that exists. `bootstrapAdmin` makes one person the first System Admin and the owner.
+<<< @/snippets/tutorial.ts#ben{ts}
 
-## 4. Create the service and check
+The first argument, `'ada'`, is **the person who makes the change**. Propylon checks that Ada may do this. If you wrote `'ben'` there, the change would be refused.
 
-<<< @/snippets/start.ts#create{ts}
+These methods do not throw when a change is refused. They return `ok: false` and a `code` with the reason. That is why the example looks at `ok` each time.
 
-<<< @/snippets/start.ts#check{ts}
+## Step 4: Ask
 
-`checkOperation` never throws. When you prefer an exception, use `assertAllowed`: it throws `RbacDeniedError`.
+<<< @/snippets/tutorial.ts#ask{ts}
 
-::: warning The user ID must come from your sign-in
-Propylon starts after your app has proven who the user is. Never pass an ID that the client can choose, such as a header or a form field.
+Run the program:
+
+```sh
+node app.js
+```
+
+It prints:
+
+<<< @/snippets/tutorial-ask.txt{txt}
+
+Ben may edit, because the Clerk role says so. Ben may not delete, and the answer names the permission that is missing. `httpStatus` is the status that your server can send back.
+
+## Step 5: Switch the feature off
+
+Imagine that something is wrong with invoices, and you want to stop everybody from using them for now. You do not have to change any role. Ada switches the feature off:
+
+<<< @/snippets/tutorial.ts#switch-off{ts}
+
+Run the program again. At the end, it now also prints:
+
+<<< @/snippets/tutorial-switch-off.txt{txt}
+
+Ben is still a Clerk, but the role gives him nothing while the feature is off. When Ada switches it back on, everybody can work as before.
+
+`expectedVersion` protects you when two people change the same thing at the same time. [Manage users and roles](/guide/administration#when-two-people-edit-the-same-thing) explains it.
+
+::: details The complete file
+<<< @/snippets/tutorial.ts{ts}
 :::
 
-## Next steps
+## Use it with TypeScript
 
-- [How a decision is made](/guide/decisions) explains gates, roles, grants and periods.
-- [Guard routes](/guide/http) replaces the manual check with one line for each route.
+In a TypeScript project, a wrong name is an error in your editor. Try to change `'editInvoice'` to `'editInvoce'`.
+
+You need TypeScript 5.4 or later. Switch on `strict` and `exactOptionalPropertyTypes` in your `tsconfig.json`.
+
+## What next?
+
+- [How Propylon decides](/guide/decisions) explains what happens behind `checkOperation`.
+- [Protect your routes](/guide/http) puts the check in front of your web server.
+- [Store data in PostgreSQL](/guide/postgres) replaces the memory storage.

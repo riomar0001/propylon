@@ -1,31 +1,65 @@
-# Before production
+# Before you go live
 
-Propylon decides who may do an operation. The points on this page stay with your app.
+Go through this list once before real people use your app.
 
-## Decide and record
+## Checklist
 
-| Decision | Setting | Default |
+**Setup**
+
+- `seed` runs at each deployment.
+- No route can reach the functions of `propylon/setup`.
+- The app's database user [cannot change the audit log](/guide/postgres#step-4-limit-what-the-app-can-do).
+- `onError` sends errors to the place where you look at them.
+
+**Tests**
+
+- One test checks that [every route has a guard](/guide/http#find-a-route-that-you-forgot).
+- One test [notices changes to your features](/guide/testing#notice-changes-to-your-features).
+
+**Emergency**
+
+- You know what to do [when no administrator can sign in](#when-no-administrator-can-sign-in).
+
+## Questions to decide
+
+Propylon has a careful default for each of these. Check that it fits you.
+
+| Question | Default | Setting |
 |---|---|---|
-| Who may take access away | `removalPolicy` | Only people who hold that access |
-| How strong the owner is protected | `ownerPolicy` | The owner keeps the system role |
-| The role of new users | A role with `isDefault: true` | None |
-| How long removed access can still work | `cacheTtlMs` | 30 seconds |
-| Support access to a tenant | `supportAccess` | A Tenant Admin approves |
-| How long you keep the audit log | Your legal duties | You decide |
+| Who may take away a permission? | Only people who have it themselves | `removalPolicy` |
+| Can other administrators remove the owner? | No | `ownerPolicy` |
+| What may a new user do? | Nothing | A [default role](/guide/administration#give-new-users-a-role-automatically) |
+| How long can removed access still work on another server? | 30 seconds | `cacheTtlMs`, `cache.mode` |
+| May your support team enter a customer's account? | Only when the customer agrees | `supportAccess` |
 
-## Your app must do this
+[Settings](/reference/configuration) explains each one.
 
-- **Sign-in, sessions and rate limits.** End the sessions of a person after you suspend them.
-- **Rules for single records.** An example is "authors edit only their own drafts". Check them after Propylon allows the operation.
-- **Logs of denied requests and of reading.** The audit log holds changes only.
-- **Protection of the audit log against the database owner.** Propylon has no method to change an entry, but it does not sign the entries.
-- **Lists of users.** The library has no method that lists them.
-- **Data of a closed tenant.** `closed` is final and stops all access, but it deletes nothing.
+## What your app still has to do
 
-## Check before you go live
+Propylon does not do these things for you:
 
-- `seed` runs at each deployment, and no route can reach `propylon/setup`.
-- One test calls `assertAllRoutesDeclared`, and one test pins the catalog.
-- The database role of the app cannot change `propylon_audit_log`.
-- `onError` sends errors to your log.
-- You know how to use `recoverAdmin` when no administrator can sign in.
+- **Sign-in, sessions and rate limits.** When you suspend a person, also end their sessions.
+- **Rules for single records**, such as "authors edit only their own drafts". Check them after Propylon has said yes.
+- **A log of refused requests, and of who has read what.** The audit log contains only changes.
+- **Rules for how long you keep the audit log.** This depends on the laws that apply to you.
+- **Protection against your own database administrators.** Propylon does not sign the audit log, so somebody who controls the database can change it.
+- **A list of all users.** The library has no method for it. Read it from your own user table.
+- **Deleting the data of a customer who has left.** Closing a customer stops all access, but deletes nothing.
+
+## When no administrator can sign in
+
+Run `recoverAdmin` from `propylon/setup` in a script. It makes one person an active System Admin again. If that person has no account yet, also pass a `signInName`.
+
+```ts
+import { recoverAdmin } from 'propylon/setup';
+
+const { notify } = await recoverAdmin({
+  storage,
+  userId: 'ada',
+  configuredOwnerId: process.env['OWNER_ID'],
+});
+```
+
+While the owner is protected, which is the default, `userId` must be the same as `configuredOwnerId`. Keep that ID in the settings of your deployment. Then somebody who can only start the script cannot make themselves the administrator.
+
+`notify` lists the other people who manage access. Tell them what you did.

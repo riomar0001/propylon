@@ -1,0 +1,9 @@
+Can Ben edit an invoice?
+{ allowed: true }
+Can Ben delete an invoice?
+{
+  allowed: false,
+  code: 'MISSING_PERMISSIONS',
+  missing: { invoices: [ 'delete' ] },
+  httpStatus: 403
+}

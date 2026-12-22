@@ -81,8 +81,12 @@ export const exportInvoices = protect(
 // #endregion conditional
 
 // #region admin-errors
-app.post('/roles', express.json(), async (req, res) => {
-  const userId = await userIdFromCookie(req.headers.cookie);
+const isSignedIn = expressGuard(rbac, 'createRole', {
+  getUserId: (req: express.Request) => userIdFromCookie(req.headers.cookie),
+});
+
+app.post('/roles', isSignedIn, express.json(), async (req, res) => {
+  const { userId } = accessOf(req);
   const result = await rbac.admin.createRole(userId, req.body);
   if (result.ok) {
     res.status(201).json(result.data);

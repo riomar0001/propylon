@@ -1,29 +1,39 @@
-# Your own store
+# Use another database
 
-You can keep the records in another database. Implement `StorageAdapter` for one app, or `MultiTenantStorageAdapter` for many tenants. Both types come from `propylon`.
+Propylon comes with storage for [PostgreSQL](/guide/postgres). To use another database, you write a **storage adapter**: an object with a few methods that read and write records.
 
-## What a store does
+This page is for advanced use. If you can use PostgreSQL, you do not need it.
 
-All access rules are in the library. A store only keeps records, and it must do three things well:
+## What you have to write
 
-- **Uniqueness.** Two people cannot have the same sign-in name, and two roles cannot have the same name.
-- **Atomic changes.** `runAtomicScopeChange` runs the work against one consistent state. It saves all writes together with a higher revision, or nothing.
-- **Isolation.** Every query of a tenant names that tenant. Call `assertScope` before the first query.
+All access rules stay in the library. Your adapter only keeps data. It must do three things correctly:
 
-| Method | Purpose |
+1. **Refuse duplicates.** Two people cannot have the same sign-in name, and two roles cannot have the same name.
+2. **Save everything or nothing.** One change can write several records. If one write fails, none of them may stay.
+3. **Keep customers apart.** With several customers, each query must name the customer that it is for. Call `assertScope` before the first query.
+
+For one organization, implement the type `StorageAdapter`:
+
+| Method | What it does |
 |---|---|
-| `loadDecisionSnapshot` | Reads everything that a decision about one person needs |
-| `runAtomicScopeChange` | Runs one change, or returns `CONFLICT` |
-| `seedScope` | The same, and creates the scope when it does not exist |
-| `readAuditLog` | Reads audit entries, newest first |
-| `getRevisions` | Optional. The shared cache mode needs it |
+| `loadDecisionSnapshot` | Reads everything that is needed to check one person |
+| `runAtomicScopeChange` | Runs one change, and raises the revision number. Returns `CONFLICT` if another change was faster |
+| `seedScope` | Does the same, and first creates the scope if it does not exist |
+| `readAuditLog` | Reads the audit log, newest entry first |
+| `getRevisions` | Reads the revision numbers. Needed only for the [shared cache](/reference/configuration#cache-modes) |
 
-A multi-tenant store adds `createTenantAtomically`, `createSupportSession`, `createInvitation` and `consumeInvitation`.
+A **scope** is the area that a record belongs to: your app, your platform, or one customer. Its **revision** is a number that goes up with every change.
 
-## Prove it
+For several customers, implement `MultiTenantStorageAdapter`. It has four more methods: `createTenantAtomically`, `createSupportSession`, `createInvitation` and `consumeInvitation`.
 
-One call runs every check against your store: the decision vectors, races, rollbacks and the isolation of tenants.
+Import both types from `propylon`. The adapter for PostgreSQL in `src/postgres` is a good example to start from.
+
+## Check that it works
+
+You do not have to write the tests. This runs all of them against your adapter, including changes at the same moment, and failures in the middle of a change:
 
 <<< @/snippets/testing.ts#conformance{ts}
 
-`createEmptyStore` is your function. It must return an empty store each time. Without `test`, the call returns `{ ok, results }`.
+`createEmptyStore` is your own function. It must return an empty store each time.
+
+Use the adapter only when every test passes. An adapter with a mistake can let people in who should stay out.

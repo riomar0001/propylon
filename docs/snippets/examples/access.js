@@ -1,8 +1,4 @@
-import {
-  createRbac,
-  defineCatalog,
-  defineOperations,
-} from 'propylon';
+import { createRbac, defineCatalog, defineOperations } from 'propylon';
 import { createMemoryAdapter } from 'propylon/memory';
 import { bootstrapAdmin, seed } from 'propylon/setup';
 

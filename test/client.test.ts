@@ -19,7 +19,11 @@ test('can() answers from my_access only, with typed names', () => {
   assert.equal(view.can('constructor', 'view'), false);
   // @ts-expect-error unknown action
   assert.equal(view.can('docs', 'delete'), false);
-  assert.equal(createAccessView({ ...access, isSystemAdmin: true }).can('mail', 'view'), false, 'a closed feature stays closed');
+  assert.equal(
+    createAccessView({ ...access, isSystemAdmin: true }).can('mail', 'view'),
+    false,
+    'a closed feature stays closed',
+  );
 });
 
 test('it reads the JSON of the myAccess operation', async () => {

@@ -85,9 +85,7 @@ export async function createWorld(options: WorldOptions = {}) {
   };
   const addUser = async (userId: string, role?: RoleName, period: { startsAt?: string; endsAt?: string } = {}) => {
     const input = { userId, signInName: `${userId}@example.com` };
-    data(
-      await rbac.admin.createUser('root', role === undefined ? input : { ...input, roleId: roleId(role), period }),
-    );
+    data(await rbac.admin.createUser('root', role === undefined ? input : { ...input, roleId: roleId(role), period }));
   };
   await addUser('manager', 'Manager');
   return { storage, clock, errors, rbac, admin: rbac.admin, roleId, addUser };

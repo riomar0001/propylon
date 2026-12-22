@@ -100,10 +100,7 @@ test('a stranger cannot tell a tenant that exists from one that does not (MT-6)'
   const real = await rbac.checkOperation(B, 'admin-a', 'readDoc');
   assert.deepEqual(await rbac.checkOperation(tenant('ghost'), 'admin-a', 'readDoc'), real);
   assert.deepEqual(real, { allowed: false, code: 'MISSING_PERMISSIONS', httpStatus: 403 });
-  assert.deepEqual(
-    await rbac.admin.listRoles(tenant('ghost'), 'admin-a'),
-    await rbac.admin.listRoles(B, 'admin-a'),
-  );
+  assert.deepEqual(await rbac.admin.listRoles(tenant('ghost'), 'admin-a'), await rbac.admin.listRoles(B, 'admin-a'));
 });
 
 test('a record of another tenant is NOT_FOUND (MT-5, MT-6)', async () => {
@@ -124,7 +121,10 @@ test('a record of another tenant is NOT_FOUND (MT-5, MT-6)', async () => {
     await admin.revokeGrant(A, 'admin-a', { grantId: grant.id }),
     await admin.suspendUser(A, 'admin-a', { userId: 'bob' }),
   ];
-  assert.deepEqual(results.map(code), results.map(() => 'NOT_FOUND'));
+  assert.deepEqual(
+    results.map(code),
+    results.map(() => 'NOT_FOUND'),
+  );
   const log = JSON.stringify(data(await admin.readAuditLog(A, 'admin-a', { limit: 200 })));
   assert.ok(!log.includes('bob'));
 });
@@ -173,7 +173,9 @@ test('an administration error does not name such a feature either (API-8)', asyn
   await addMember(A, 'ann');
   const mixed = { docs: ['view', 'edit'], mail: ['view'], beta: ['view'] };
   const id = await roleId(A, 'Mailer');
-  await storage.runAtomicScopeChange({ kind: 'tenant', tenantId: A }, (tx) => tx.updateRole(id, { permissions: mixed }));
+  await storage.runAtomicScopeChange({ kind: 'tenant', tenantId: A }, (tx) =>
+    tx.updateRole(id, { permissions: mixed }),
+  );
   const result = await rbac.admin.assignRole(A, 'boss', { userId: 'ann', roleId: id });
   assert.equal(code(result), 'MISSING_PERMISSIONS');
   assert.deepEqual(result.ok ? null : result.details, { missing: { mail: ['view'] } });
@@ -234,7 +236,10 @@ test('a suspended tenant or account has no access anywhere (MT-17, MT-19)', asyn
   assert.equal((await rbac.checkOperation(A, 'ann', 'readDoc')).allowed, true);
 
   data(await platform.setTenantStatus('platform-root', { tenantId: B, status: 'closed' }));
-  assert.equal(code(await platform.setTenantStatus('platform-root', { tenantId: B, status: 'active' })), 'INVALID_INPUT');
+  assert.equal(
+    code(await platform.setTenantStatus('platform-root', { tenantId: B, status: 'active' })),
+    'INVALID_INPUT',
+  );
 });
 
 test('suspending the account of platform staff passes the guards of the platform scope', async () => {
@@ -271,7 +276,11 @@ test('createTenant makes everything in one change, and starter roles are copies 
   assert.equal(data(await rbac.admin.myAccess(C, 'cat')).isSystemAdmin, true);
   assert.equal(code(await platform.createTenant('platform-root', input)), 'ALREADY_EXISTS');
   data(
-    await rbac.admin.updateRole(A, 'admin-a', { roleId: await roleId(A, 'Reader'), expectedVersion: 1, permissions: {} }),
+    await rbac.admin.updateRole(A, 'admin-a', {
+      roleId: await roleId(A, 'Reader'),
+      expectedVersion: 1,
+      permissions: {},
+    }),
   );
   const reader = data(await rbac.admin.getRole(B, 'admin-b', { roleId: await roleId(B, 'Reader') }));
   assert.deepEqual(reader.permissions, { docs: ['view'] });
@@ -400,7 +409,10 @@ test('a member may leave, but not the owner or the last administrator (ADM-10, A
   assert.equal((await rbac.checkOperation(A, 'ann', 'profile')).allowed, false);
   assert.equal(code(await rbac.leaveTenant(A, 'admin-a')), 'OWNER_PROTECTED');
   await addMember(A, 'ann', 'Reader');
-  assert.equal(code(await rbac.admin.assignRole(A, 'admin-a', { userId: 'ann', roleId: await roleId(A, 'Mailer') })), 'OK');
+  assert.equal(
+    code(await rbac.admin.assignRole(A, 'admin-a', { userId: 'ann', roleId: await roleId(A, 'Mailer') })),
+    'OK',
+  );
 });
 
 test('two staff members restore a Tenant Admin together (MT-33)', async () => {
@@ -434,7 +446,10 @@ test('explain shows the levels of the tenant gate', async () => {
     [trace.tenantStatus, beta?.gate, beta?.platformStatus, beta?.entitled, beta?.granted],
     ['active', 'off', 'internal', true, false],
   );
-  assert.equal(code(await rbac.explain(A, 'admin-a', 'readBeta', { requestedBy: 'admin-b' })), 'SYSTEM_ROLE_RESTRICTED');
+  assert.equal(
+    code(await rbac.explain(A, 'admin-a', 'readBeta', { requestedBy: 'admin-b' })),
+    'SYSTEM_ROLE_RESTRICTED',
+  );
 });
 
 test('a staff member who is also a Tenant Admin cannot approve their own support session (ADM-10, MT-20)', async () => {

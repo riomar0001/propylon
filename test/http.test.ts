@@ -168,7 +168,11 @@ test('a tenant ID in the body must be the active tenant (MT-3)', async () => {
   const urlencoded = 'application/x-www-form-urlencoded';
 
   const same = await handler(post('{"tenantId":"acme","a":1}', json));
-  assert.deepEqual([same.status, await same.text()], [200, '{"tenantId":"acme","a":1}'], 'the handler can still read it');
+  assert.deepEqual(
+    [same.status, await same.text()],
+    [200, '{"tenantId":"acme","a":1}'],
+    'the handler can still read it',
+  );
   assert.equal(await status(post('{"tenantId":"other"}', json)), 422);
   assert.equal(await status(post('{"tenant_id":7}', json)), 422);
   assert.equal(await status(post('[{"a":1},{"tenantId":"other"}]', json)), 422);
@@ -192,10 +196,15 @@ test('assertBodyTenant is available for bodies that the app parses itself', asyn
 test('protectAction returns a result instead of throwing', async () => {
   const { rbac, tenantId } = await createMulti();
   let userId: string | null = 'ann';
-  const rename = protectAction(rbac, 'readDoc', async (access, form: { name: string; tenantId?: string }) => `${access.userId}:${form.name}`, {
-    getUserId: () => userId,
-    getTenantId: () => tenantId,
-  });
+  const rename = protectAction(
+    rbac,
+    'readDoc',
+    async (access, form: { name: string; tenantId?: string }) => `${access.userId}:${form.name}`,
+    {
+      getUserId: () => userId,
+      getTenantId: () => tenantId,
+    },
+  );
   assert.deepEqual(await rename({ name: 'x' }), { ok: true, data: 'ann:x' });
   assert.deepEqual(await rename({ name: 'x', tenantId: 'other' }), {
     ok: false,
@@ -242,10 +251,22 @@ test('the Express guard protects a real server', async (t) => {
   };
   app.post('/unparsed', expressGuard(rbac, 'readDoc', options), (_request, response) => void response.send('no'));
   app.use(express.json());
-  app.post('/docs', expressGuard(rbac, 'readDoc', options), (request, response) => void response.json(accessOf(request)));
+  app.post(
+    '/docs',
+    expressGuard(rbac, 'readDoc', options),
+    (request, response) => void response.json(accessOf(request)),
+  );
   const base = await listen(t, app);
-  const send = async (path: string, body: object, headers: Record<string, string> = { 'x-user': 'ann', 'x-tenant': 'acme' }) => {
-    const init = { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify(body) };
+  const send = async (
+    path: string,
+    body: object,
+    headers: Record<string, string> = { 'x-user': 'ann', 'x-tenant': 'acme' },
+  ) => {
+    const init = {
+      method: 'POST',
+      headers: { ...headers, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    };
     const response = await fetch(base + path, init);
     return [response.status, await response.json()];
   };
@@ -290,7 +311,10 @@ test('the Hono guard protects a real app', async () => {
       body,
     });
   const ok = await send('{"a":1}');
-  assert.deepEqual([ok.status, await ok.json()], [200, { access: { userId: 'ann', tenantId: 'acme' }, body: { a: 1 } }]);
+  assert.deepEqual(
+    [ok.status, await ok.json()],
+    [200, { access: { userId: 'ann', tenantId: 'acme' }, body: { a: 1 } }],
+  );
   assert.equal((await send('{"tenantId":"other"}')).status, 422);
   assert.equal((await send('{}', 'staff')).status, 403);
 });
@@ -347,8 +371,13 @@ test('every route needs a declared access class (DEC-8, LIB-15)', async () => {
 
 test('the tenant type stays branded in the handler', async () => {
   const { rbac } = await createMulti();
-  protect(rbac, 'readDoc', (_request, access) => {
-    const tenantId: TenantId | null = access.tenantId;
-    return new Response(tenantId);
-  }, { getUserId: userOf, getTenantId: tenantOf });
+  protect(
+    rbac,
+    'readDoc',
+    (_request, access) => {
+      const tenantId: TenantId | null = access.tenantId;
+      return new Response(tenantId);
+    },
+    { getUserId: userOf, getTenantId: tenantOf },
+  );
 });

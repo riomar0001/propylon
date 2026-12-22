@@ -47,7 +47,10 @@ test('ADM-1 and ADM-2: nobody gives more, or for longer, than they hold', async 
   const { admin, addUser, roleId } = await createWorld();
   await addUser('temp', 'Manager', { endsAt: FEB });
   await addUser('ann');
-  assert.equal(code(await admin.assignRole('manager', { userId: 'ann', roleId: roleId('Mailer') })), 'MISSING_PERMISSIONS');
+  assert.equal(
+    code(await admin.assignRole('manager', { userId: 'ann', roleId: roleId('Mailer') })),
+    'MISSING_PERMISSIONS',
+  );
   assert.equal(code(await admin.assignRole('temp', { userId: 'ann', roleId: roleId('Reader') })), 'OUTLASTS_GIVER');
   const until = (endsAt: string) => ({ userId: 'ann', roleId: roleId('Reader'), period: { endsAt } });
   assert.equal(code(await admin.assignRole('temp', until(MAR))), 'OUTLASTS_GIVER');
@@ -120,7 +123,10 @@ test('ADM-7: with strict removal a lower role cannot strip or suspend a higher o
 test('ADM-7: strict removal also protects a role that starts later', async () => {
   const { admin, addUser, roleId } = await createWorld();
   await addUser('ann', 'Mailer', { startsAt: FEB });
-  assert.equal(code(await admin.revokeRole('manager', { userId: 'ann', roleId: roleId('Mailer') })), 'MISSING_PERMISSIONS');
+  assert.equal(
+    code(await admin.revokeRole('manager', { userId: 'ann', roleId: roleId('Mailer') })),
+    'MISSING_PERMISSIONS',
+  );
 });
 
 test('ADM-7: removing a role is allowed when the target keeps the same access elsewhere', async () => {
@@ -147,10 +153,15 @@ test('ADM-8: a role that people hold, or will hold, and the default role cannot 
 test('ADM-10: nobody changes their own access or a role they hold', async () => {
   const { admin, roleId } = await createWorld();
   const manager = roleId('Manager');
-  assert.equal(code(await admin.assignRole('manager', { userId: 'manager', roleId: roleId('Reader') })), 'SELF_MODIFICATION');
+  assert.equal(
+    code(await admin.assignRole('manager', { userId: 'manager', roleId: roleId('Reader') })),
+    'SELF_MODIFICATION',
+  );
   assert.equal(code(await admin.revokeRole('manager', { userId: 'manager', roleId: manager })), 'SELF_MODIFICATION');
   assert.equal(
-    code(await admin.changeAssignmentPeriod('manager', { userId: 'manager', roleId: manager, period: { endsAt: FEB } })),
+    code(
+      await admin.changeAssignmentPeriod('manager', { userId: 'manager', roleId: manager, period: { endsAt: FEB } }),
+    ),
     'SELF_MODIFICATION',
   );
   assert.equal(
@@ -158,7 +169,10 @@ test('ADM-10: nobody changes their own access or a role they hold', async () => 
     'SELF_MODIFICATION',
   );
   assert.equal(code(await admin.suspendUser('manager', { userId: 'manager' })), 'SELF_MODIFICATION');
-  assert.equal(code(await admin.updateRole('manager', { roleId: manager, expectedVersion: 1, permissions: {} })), 'OWN_ROLE');
+  assert.equal(
+    code(await admin.updateRole('manager', { roleId: manager, expectedVersion: 1, permissions: {} })),
+    'OWN_ROLE',
+  );
   assert.equal(code(await admin.deleteRole('manager', { roleId: manager })), 'OWN_ROLE');
 });
 
@@ -213,7 +227,8 @@ test('ADM-12: the owner changes only when the owner starts and the new owner acc
 
 test('ADM-13: an actor who is not a System Admin cannot widen a feature to gain access', async () => {
   const { admin, addUser, roleId } = await createWorld();
-  const version = async (key: string) => data(await admin.listFeatures('root')).find((f) => f.key === key)?.version ?? -1;
+  const version = async (key: string) =>
+    data(await admin.listFeatures('root')).find((f) => f.key === key)?.version ?? -1;
   data(await admin.assignRole('root', { userId: 'manager', roleId: roleId('Tester'), period: { startsAt: FEB } }));
   const widen = async (key: 'beta' | 'old') =>
     code(await admin.setFeatureStatus('manager', { key, status: 'on', expectedVersion: await version(key) }));
@@ -226,10 +241,17 @@ test('ADM-13: an actor who is not a System Admin cannot widen a feature to gain 
 
 test('MOD-6: a core feature stays on, and an old form is refused', async () => {
   const { admin } = await createWorld();
-  assert.equal(code(await admin.setFeatureStatus('root', { key: 'roles', status: 'off', expectedVersion: 1 })), 'CORE_FEATURE_LOCKED');
+  assert.equal(
+    code(await admin.setFeatureStatus('root', { key: 'roles', status: 'off', expectedVersion: 1 })),
+    'CORE_FEATURE_LOCKED',
+  );
   // @ts-expect-error unknown feature
-  assert.equal(code(await admin.setFeatureStatus('root', { key: 'nope', status: 'off', expectedVersion: 1 })), 'NOT_FOUND');
-  assert.equal(code(await admin.setFeatureStatus('root', { key: 'docs', status: 'off', expectedVersion: 9 })), 'VERSION_CONFLICT');
+  const unknown = await admin.setFeatureStatus('root', { key: 'nope', status: 'off', expectedVersion: 1 });
+  assert.equal(code(unknown), 'NOT_FOUND');
+  assert.equal(
+    code(await admin.setFeatureStatus('root', { key: 'docs', status: 'off', expectedVersion: 9 })),
+    'VERSION_CONFLICT',
+  );
   assert.equal(
     code(await admin.setFeatureStatus('root', { key: 'docs', status: 'maybe' as 'on', expectedVersion: 1 })),
     'INVALID_INPUT',
@@ -239,7 +261,9 @@ test('MOD-6: a core feature stays on, and an old form is refused', async () => {
 test('updateRole needs permissions and the current version, and writes only given fields (API-3, STO-5, STO-6)', async () => {
   const { admin, roleId } = await createWorld();
   const id = roleId('Reader');
-  const noPermissions = { roleId: id, expectedVersion: 1, name: 'X' } as unknown as Parameters<typeof admin.updateRole>[1];
+  const noPermissions = { roleId: id, expectedVersion: 1, name: 'X' } as unknown as Parameters<
+    typeof admin.updateRole
+  >[1];
   assert.equal(code(await admin.updateRole('root', noPermissions)), 'INVALID_PERMISSIONS');
   const permissions = { docs: ['view'] } as const;
   const renamed = data(await admin.updateRole('root', { roleId: id, expectedVersion: 1, name: 'Viewer', permissions }));
@@ -255,7 +279,9 @@ test('updateRole needs permissions and the current version, and writes only give
     code(await admin.updateRole('root', { roleId: roleId('System Admin'), expectedVersion: 1, permissions })),
     'SYSTEM_ROLE_READ_ONLY',
   );
-  const extra = { roleId: id, expectedVersion: 2, permissions, isSystem: true } as Parameters<typeof admin.updateRole>[1];
+  const extra = { roleId: id, expectedVersion: 2, permissions, isSystem: true } as Parameters<
+    typeof admin.updateRole
+  >[1];
   assert.equal(code(await admin.updateRole('root', extra)), 'INVALID_INPUT');
 });
 
@@ -347,7 +373,10 @@ test('suspending returns the live access that the person gave, for review', asyn
   await addUser('ann');
   const given = data(await admin.assignRole('manager', { userId: 'ann', roleId: roleId('Reader') }));
   const { givenAccess } = data(await admin.suspendUser('root', { userId: 'manager' }));
-  assert.deepEqual(givenAccess.assignments.map((assignment) => assignment.id), [given.id]);
+  assert.deepEqual(
+    givenAccess.assignments.map((assignment) => assignment.id),
+    [given.id],
+  );
 });
 
 test('createUser with a role passes the same guards as assignRole (API-6)', async () => {
@@ -392,7 +421,10 @@ test('a new default role replaces the old one, with an audit entry for both (ADM
   data(await admin.createRole('root', { name: 'Two', permissions: {}, isDefault: true }));
   assert.equal(data(await admin.getRole('root', { roleId: first.id })).isDefault, false);
   const log = data(await admin.readAuditLog('root', { targetId: first.id }));
-  assert.deepEqual(log.entries.map((entry) => entry.operation), ['clear_default_role', 'create_role']);
+  assert.deepEqual(
+    log.entries.map((entry) => entry.operation),
+    ['clear_default_role', 'create_role'],
+  );
 });
 
 test('every change writes one structured entry, and a failed audit write saves nothing (ADM-14, ADM-15)', async () => {
@@ -468,8 +500,14 @@ test('a job records who started it, and the guards apply to that person (DEC-11)
   const { admin, rbac, addUser, roleId } = await createWorld();
   await addUser('ann');
   const job = rbac.asJob({ actorId: 'worker', onBehalfOf: 'manager' });
-  assert.equal(code(await admin.assignRole(job.actor, { userId: 'ann', roleId: roleId('Mailer') })), 'MISSING_PERMISSIONS');
-  assert.equal(code(await admin.assignRole(job.actor, { userId: 'manager', roleId: roleId('Reader') })), 'SELF_MODIFICATION');
+  assert.equal(
+    code(await admin.assignRole(job.actor, { userId: 'ann', roleId: roleId('Mailer') })),
+    'MISSING_PERMISSIONS',
+  );
+  assert.equal(
+    code(await admin.assignRole(job.actor, { userId: 'manager', roleId: roleId('Reader') })),
+    'SELF_MODIFICATION',
+  );
   data(await admin.assignRole(job.actor, { userId: 'ann', roleId: roleId('Reader') }));
   const [entry] = data(await admin.readAuditLog('root', { limit: 1 })).entries;
   assert.deepEqual([entry?.actorId, entry?.actorKind, entry?.onBehalfOf], ['worker', 'job', 'manager']);

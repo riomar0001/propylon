@@ -165,7 +165,11 @@ const CASES: Readonly<Record<string, (world: World) => Promise<void>>> = {
     expectEqual(caught === stop, true, 'the error passes through unchanged');
     expectEqual(await world.storage.loadDecisionSnapshot(world.scope, 'ann'), before, 'the access');
     expectEqual(await world.storage.readAuditLog(world.scope, { limit: 200 }), log, 'the audit log');
-    expectEqual((await listRoles(world)).some((role) => role.name === 'Half'), false, 'the new role');
+    expectEqual(
+      (await listRoles(world)).some((role) => role.name === 'Half'),
+      false,
+      'the new role',
+    );
   },
 
   'a change reads its own writes': async (world) => {
@@ -196,8 +200,16 @@ const CASES: Readonly<Record<string, (world: World) => Promise<void>>> = {
     });
     saved(saving, 'the records');
     const snapshot = await world.storage.loadDecisionSnapshot(world.scope, 'ann');
-    expectEqual(snapshot.roles.find((r) => r.id === role.id), role, 'the role');
-    expectEqual(snapshot.assignments.find((a) => a.id === assignment.id), assignment, 'the assignment');
+    expectEqual(
+      snapshot.roles.find((r) => r.id === role.id),
+      role,
+      'the role',
+    );
+    expectEqual(
+      snapshot.assignments.find((a) => a.id === assignment.id),
+      assignment,
+      'the assignment',
+    );
     expectEqual(snapshot.grants, [grant], 'the grant');
   },
 
@@ -229,8 +241,16 @@ const CASES: Readonly<Record<string, (world: World) => Promise<void>>> = {
     const sequences = found.map((entry) => entry.sequence);
     const isFalling = sequences.every((value, index) => index === 0 || value < (sequences[index - 1] ?? 0));
     expectEqual(isFalling, true, 'the order');
-    expectEqual((await read({ beforeSequence: sequences[0] })).map((e) => e.target.id), ['two', 'one'], 'the next page');
-    expectEqual((await read({ limit: 1 })).map((e) => e.target.id), ['three'], 'the limit');
+    expectEqual(
+      (await read({ beforeSequence: sequences[0] })).map((e) => e.target.id),
+      ['two', 'one'],
+      'the next page',
+    );
+    expectEqual(
+      (await read({ limit: 1 })).map((e) => e.target.id),
+      ['three'],
+      'the limit',
+    );
     expectEqual((await read({ targetId: 'one' })).length, 1, 'by target');
     expectEqual((await read({ actorId: 'nobody' })).length, 0, 'by actor');
   },

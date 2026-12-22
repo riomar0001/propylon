@@ -97,12 +97,19 @@ const json = computed(() => JSON.stringify(decision.value).replace(/([:,])/g, '$
             <div v-for="check in checks" :key="check.label">
               <dt>{{ check.label }}</dt>
               <dd class="value">{{ check.value }}</dd>
-              <dd class="verdict" :class="{ fails: !check.passes }">{{ check.passes ? '✓ passes' : '✕ stops here' }}</dd>
+              <dd class="verdict" :class="{ fails: !check.passes }">
+                {{ check.passes ? '✓ passes' : '✕ stops here' }}
+              </dd>
             </div>
           </dl>
 
           <Scene3d class="scene" name="gate" :value="decision.allowed ? 1 : 0">
-            <img :src="withBase(`/art/gate-${decision.allowed ? 'open' : 'closed'}.png`)" width="520" height="300" alt="" />
+            <img
+              :src="withBase(`/art/gate-${decision.allowed ? 'open' : 'closed'}.png`)"
+              width="520"
+              height="300"
+              alt=""
+            />
           </Scene3d>
 
           <pre class="answer" tabindex="0" aria-label="The answer of Propylon"><code>{{ json }}</code></pre>

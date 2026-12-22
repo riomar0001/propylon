@@ -5,9 +5,7 @@ export type Tenancy = 'single' | 'multi';
 
 /** The boundary that access lives in: the app, one tenant, or the platform team of a multi-tenant app. */
 export type Scope =
-  | { readonly kind: 'app' }
-  | { readonly kind: 'platform' }
-  | { readonly kind: 'tenant'; readonly tenantId: string };
+  { readonly kind: 'app' } | { readonly kind: 'platform' } | { readonly kind: 'tenant'; readonly tenantId: string };
 
 export const APP_SCOPE: Scope = Object.freeze({ kind: 'app' });
 export const PLATFORM_SCOPE: Scope = Object.freeze({ kind: 'platform' });
@@ -222,7 +220,10 @@ export interface ScopeTx {
   /** Also removes revoked and ended records that point to the role. Fails while a live one does. */
   deleteRole(roleId: string, now: Instant): Promise<void>;
   insertAssignment(assignment: AssignmentRecord): Promise<void>;
-  updateAssignmentPeriod(assignmentId: string, period: { startsAt: Instant | null; endsAt: Instant | null }): Promise<void>;
+  updateAssignmentPeriod(
+    assignmentId: string,
+    period: { startsAt: Instant | null; endsAt: Instant | null },
+  ): Promise<void>;
   revokeAssignment(assignmentId: string, at: Instant, by: string): Promise<void>;
   insertGrant(grant: GrantRecord): Promise<void>;
   revokeGrant(grantId: string, at: Instant, by: string): Promise<void>;
@@ -255,7 +256,8 @@ export interface PlatformTx {
 }
 
 /** `CONFLICT`: another change came first, or the store refused a duplicate or a broken reference. Nothing was saved. */
-export type AtomicResult<T> = { readonly ok: true; readonly data: T } | { readonly ok: false; readonly code: 'CONFLICT' };
+export type AtomicResult<T> =
+  { readonly ok: true; readonly data: T } | { readonly ok: false; readonly code: 'CONFLICT' };
 
 /**
  * What a store must offer.

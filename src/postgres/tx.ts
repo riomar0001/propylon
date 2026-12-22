@@ -71,7 +71,9 @@ function snapshotQuery(tenancy: Tenancy, isTenant: boolean): string {
   const revision = (id: string) => `coalesce(${one('access_revision', `propylon_scopes WHERE ${s} = ${id}`)}, 0)`;
   const sessions = `propylon_support_sessions WHERE tenant_id = $1 AND staff_id = $2 AND status = 'approved'
     AND EXISTS (SELECT FROM propylon_members WHERE tenant_id = '${PLATFORM_ID}' AND user_id = $2 AND status = 'active')`;
-  const roleIds = [live('assignments'), ...(isMulti ? [sessions] : [])].map((source) => `SELECT role_id FROM ${source}`);
+  const roleIds = [live('assignments'), ...(isMulti ? [sessions] : [])].map(
+    (source) => `SELECT role_id FROM ${source}`,
+  );
   const none = `'[]'::json`;
   const fields = {
     scopeRevision: revision('$1'),
@@ -259,9 +261,17 @@ export class PostgresTx implements ScopeTx, PlatformTx {
     const at = toInstant(now);
     const ofRole = `WHERE ${this.#s} = $1 AND role_id = $2`;
     const hasEnded = 'ends_at <= $3::timestamptz';
-    await this.#write(`DELETE FROM propylon_assignments ${ofRole} AND (revoked_at IS NOT NULL OR ${hasEnded})`, roleId, at);
+    await this.#write(
+      `DELETE FROM propylon_assignments ${ofRole} AND (revoked_at IS NOT NULL OR ${hasEnded})`,
+      roleId,
+      at,
+    );
     if (this.scope.kind !== 'app') {
-      await this.#write(`DELETE FROM propylon_support_sessions ${ofRole} AND (status = 'ended' OR ${hasEnded})`, roleId, at);
+      await this.#write(
+        `DELETE FROM propylon_support_sessions ${ofRole} AND (status = 'ended' OR ${hasEnded})`,
+        roleId,
+        at,
+      );
       await this.#write(`DELETE FROM propylon_invitations ${ofRole}`, roleId);
     }
     await this.#write(`DELETE FROM propylon_roles WHERE ${this.#s} = $1 AND id = $2`, roleId);

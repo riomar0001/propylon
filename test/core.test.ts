@@ -115,7 +115,10 @@ test('an ended entitlement closes the gate at its end instant', () => {
 });
 
 test('a user without a record has nothing', () => {
-  assert.deepEqual(evaluateAccess(state([{ role: 'admin' }], [], null), now), { isSystemAdmin: false, permissions: {} });
+  assert.deepEqual(evaluateAccess(state([{ role: 'admin' }], [], null), now), {
+    isSystemAdmin: false,
+    permissions: {},
+  });
   assert.deepEqual(evaluateAccess(state([{ role: 'admin' }], [], 'weird'), now).permissions, {});
 });
 

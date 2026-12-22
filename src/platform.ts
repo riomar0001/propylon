@@ -186,7 +186,12 @@ export function createPlatform(
   const { settings } = engine;
   const { catalog } = appRegistry;
 
-  async function open(tx: ScopeTx, now: Date, actor: ParsedActor, operation: PlatformOperation): Promise<PlatformChange> {
+  async function open(
+    tx: ScopeTx,
+    now: Date,
+    actor: ParsedActor,
+    operation: PlatformOperation,
+  ): Promise<PlatformChange> {
     const { platform } = tx;
     if (platform === null) throw new Error('propylon: the store gave no platform access');
     const change = await Change.open(tx, PLATFORM_REGISTRY, settings, now, actor);
@@ -302,7 +307,8 @@ export function createPlatform(
 
         const isFree = await storage.runAtomicScopeChange(PLATFORM_SCOPE, async (tx) => {
           const { platform } = await open(tx, now, parsed, 'createTenant');
-          if ((await platform.getTenant(tenant.id)) !== null) throw new Rejection('ALREADY_EXISTS', { field: 'tenantId' });
+          if ((await platform.getTenant(tenant.id)) !== null)
+            throw new Rejection('ALREADY_EXISTS', { field: 'tenantId' });
         });
         if (!isFree.ok) return isFree;
 
@@ -333,7 +339,8 @@ export function createPlatform(
         const tenant = await platform.getTenant(tenantId);
         if (tenant === null) throw new Rejection('NOT_FOUND');
         if (tenant.status === status) return tenant;
-        if (tenant.status === 'closed') throw new Rejection('INVALID_INPUT', { field: 'status', problem: 'closed is final' });
+        if (tenant.status === 'closed')
+          throw new Rejection('INVALID_INPUT', { field: 'status', problem: 'closed is final' });
         await platform.setTenantStatus(tenantId, status);
         await auditBoth(change, tenantTx, {
           operation: 'set_tenant_status',
@@ -345,8 +352,7 @@ export function createPlatform(
         return { ...tenant, status };
       }),
 
-    listPlatformFeatures: (actor) =>
-      read(actor, 'listPlatformFeatures', ({ platform }) => featureViews(platform)),
+    listPlatformFeatures: (actor) => read(actor, 'listPlatformFeatures', ({ platform }) => featureViews(platform)),
 
     updatePlatformFeature: (actor, rawInput) =>
       write(actor, 'updatePlatformFeature', async ({ change, platform }) => {
@@ -414,7 +420,8 @@ export function createPlatform(
 
         const feature = Object.hasOwn(catalog.features, featureKey) ? catalog.features[featureKey] : undefined;
         if (feature === undefined) throw new Rejection('NOT_FOUND');
-        if (feature.isCore) throw new Rejection('INVALID_INPUT', { field: 'feature', problem: 'core features need none' });
+        if (feature.isCore)
+          throw new Rejection('INVALID_INPUT', { field: 'feature', problem: 'core features need none' });
         const tenantTx = await mustGetTenantTx(platform, tenantId);
         const same = (await platform.listEntitlements(tenantId)).find(
           (e) => e.featureKey === featureKey && e.origin === origin && e.startsAt === startsAt && e.endsAt === endsAt,

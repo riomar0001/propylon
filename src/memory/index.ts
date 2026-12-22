@@ -186,8 +186,12 @@ function readSnapshot(db: Database, scope: Scope, tenancy: Tenancy, userId: stri
   const user = readUser(db, state, userId);
   const accountStatus = tenancy === 'multi' ? (db.accounts.get(userId)?.status ?? null) : null;
 
-  const own = <T extends { readonly userId: string; readonly revokedAt: string | null }>(records: Map<string, T>): T[] =>
-    user === null ? [] : [...records.values()].filter((record) => record.userId === userId && record.revokedAt === null);
+  const own = <T extends { readonly userId: string; readonly revokedAt: string | null }>(
+    records: Map<string, T>,
+  ): T[] =>
+    user === null
+      ? []
+      : [...records.values()].filter((record) => record.userId === userId && record.revokedAt === null);
   const assignments = own(state.assignments);
   const isActiveStaff = platform?.members.get(userId)?.status === 'active';
   const supportSessions = isActiveStaff
@@ -474,7 +478,8 @@ class MemoryTx implements ScopeTx, PlatformTx {
     return structuredClone(
       [...this.#state().supportSessions.values()].filter(
         (s) =>
-          (filter.id === undefined || s.id === filter.id) && (filter.roleId === undefined || s.roleId === filter.roleId),
+          (filter.id === undefined || s.id === filter.id) &&
+          (filter.roleId === undefined || s.roleId === filter.roleId),
       ),
     );
   }
@@ -722,7 +727,9 @@ class MemoryStore implements Omit<MultiTenantStorageAdapter, 'tenancy'> {
         throw new ConstraintViolation('account');
       }
     }
-    const committed = [...change.scopes].map(([key, state]) => [key, { ...state, revision: state.revision + 1 }] as const);
+    const committed = [...change.scopes].map(
+      ([key, state]) => [key, { ...state, revision: state.revision + 1 }] as const,
+    );
     this.#db = {
       scopes: new Map([...current.scopes, ...committed]),
       accounts: new Map([...current.accounts, ...change.accounts]),
@@ -738,6 +745,8 @@ class MemoryStore implements Omit<MultiTenantStorageAdapter, 'tenancy'> {
 /** An in-memory store for tests and local development. Its data ends with the process. */
 export function createMemoryAdapter(options?: { readonly tenancy?: 'single' }): MemoryAdapter;
 export function createMemoryAdapter(options: { readonly tenancy: 'multi' }): MultiTenantMemoryAdapter;
-export function createMemoryAdapter(options: { readonly tenancy?: Tenancy } = {}): MemoryAdapter | MultiTenantMemoryAdapter {
+export function createMemoryAdapter(
+  options: { readonly tenancy?: Tenancy } = {},
+): MemoryAdapter | MultiTenantMemoryAdapter {
   return new MemoryStore(options.tenancy ?? 'single') as unknown as MemoryAdapter | MultiTenantMemoryAdapter;
 }

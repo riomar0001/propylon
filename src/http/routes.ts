@@ -22,7 +22,8 @@ function isGuard(handler: unknown): boolean {
  * (DEC-8). Declare open routes too, with an operation of the access class `public`.
  */
 export function assertAllRoutesDeclared(routes: readonly RouteInfo[]): void {
-  if (routes.length === 0) throw new Error('propylon: no routes were found. Collect them after the app has registered them');
+  if (routes.length === 0)
+    throw new Error('propylon: no routes were found. Collect them after the app has registered them');
   const undeclared = routes.filter((route) => !route.handlers.some(isGuard));
   if (undeclared.length === 0) return;
   const list = undeclared.map(({ method, path }) => `${method.toUpperCase()} ${path}`).join(', ');

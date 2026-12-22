@@ -54,7 +54,11 @@ export interface RoleOption {
 }
 
 export interface RoleDescription {
-  readonly features: readonly { readonly key: string; readonly name: string; readonly options: readonly RoleOption[] }[];
+  readonly features: readonly {
+    readonly key: string;
+    readonly name: string;
+    readonly options: readonly RoleOption[];
+  }[];
   /** Saved permissions that the app does not check. Show them apart from the options (UI-6). */
   readonly unused: readonly { readonly feature: string; readonly action: string }[];
   /** Does not count `unused`. */

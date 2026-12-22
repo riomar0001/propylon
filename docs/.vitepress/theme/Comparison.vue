@@ -48,12 +48,26 @@ const groups: { name: string; rows: { need: string; cells: Cell[] }[] }[] = [
       { need: 'Rules for single records', cells: [build, builtIn, builtIn, builtIn, builtIn, builtIn] },
       {
         need: 'Languages other than JavaScript',
-        cells: [['no', 'No'], ['no', 'No'], ['yes', 'Yes'], ['no', 'No'], ['yes', 'Yes'], ['yes', 'Yes']],
+        cells: [
+          ['no', 'No'],
+          ['no', 'No'],
+          ['yes', 'Yes'],
+          ['no', 'No'],
+          ['yes', 'Yes'],
+          ['yes', 'Yes'],
+        ],
       },
       { need: 'Where it runs', cells: [inApp, inApp, inApp, inApp, server, server] },
       {
         need: 'On npm',
-        cells: [['no', 'Not yet'], ['yes', 'Yes'], ['yes', 'Yes'], ['yes', 'Yes'], ['yes', 'Client'], ['yes', 'Client']],
+        cells: [
+          ['no', 'Not yet'],
+          ['yes', 'Yes'],
+          ['yes', 'Yes'],
+          ['yes', 'Yes'],
+          ['yes', 'Client'],
+          ['yes', 'Client'],
+        ],
       },
     ],
   },
@@ -74,7 +88,9 @@ const groups: { name: string; rows: { need: string; cells: Cell[] }[] }[] = [
       </thead>
       <tbody v-for="group in groups" :key="group.name">
         <tr class="group">
-          <th scope="rowgroup"><span>{{ group.name }}</span></th>
+          <th scope="rowgroup">
+            <span>{{ group.name }}</span>
+          </th>
           <td v-for="(library, i) in libraries" :key="library" :class="{ pick: i === 0 }" />
         </tr>
         <tr v-for="row in group.rows" :key="row.need">

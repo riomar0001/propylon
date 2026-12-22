@@ -38,11 +38,7 @@ npm install ./propylon-0.1.0.tgz
 **1.** Create `access.js`:
 
 ```js
-import {
-  createRbac,
-  defineCatalog,
-  defineOperations,
-} from 'propylon';
+import { createRbac, defineCatalog, defineOperations } from 'propylon';
 import { createMemoryAdapter } from 'propylon/memory';
 import { bootstrapAdmin, seed } from 'propylon/setup';
 

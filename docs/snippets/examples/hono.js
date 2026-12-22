@@ -10,8 +10,7 @@ const sessions = new Map([
 ]);
 const getUserId = (c) => sessions.get(c.req.header('session'));
 
-const guard = (operation) =>
-  honoGuard(rbac, operation, { getUserId });
+const guard = (operation) => honoGuard(rbac, operation, { getUserId });
 
 const app = new Hono();
 

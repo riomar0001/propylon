@@ -100,7 +100,8 @@ export class Engine {
   /** Read once per operation (DEC-3). */
   now(): Date {
     const now = this.settings.clock.now();
-    if (!(now instanceof Date) || Number.isNaN(now.getTime())) throw new TypeError('propylon: the clock is not readable');
+    if (!(now instanceof Date) || Number.isNaN(now.getTime()))
+      throw new TypeError('propylon: the clock is not readable');
     return now;
   }
 
@@ -363,7 +364,12 @@ function explainSources(
   action: string,
   now: Date,
 ): readonly ExplainedSource[] {
-  const describe = (type: ExplainedSource['type'], id: string, name: string, period: StoredPeriod): ExplainedSource => ({
+  const describe = (
+    type: ExplainedSource['type'],
+    id: string,
+    name: string,
+    period: StoredPeriod,
+  ): ExplainedSource => ({
     type,
     id,
     name,
@@ -382,7 +388,9 @@ function explainSources(
     ...snapshot.grants
       .filter((grant) => grant.featureKey === feature && grant.action === action)
       .map((grant) => describe('grant', grant.id, `${feature}:${action}`, grant)),
-    ...snapshot.supportSessions.flatMap((s) => fromRole(s.roleId, (name) => describe('support-session', s.id, name, s))),
+    ...snapshot.supportSessions.flatMap((s) =>
+      fromRole(s.roleId, (name) => describe('support-session', s.id, name, s)),
+    ),
   ];
 }
 

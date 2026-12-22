@@ -75,7 +75,8 @@ function definitionError(name: string, message: string): Error {
 
 function parseRequirement(catalog: Catalog, name: string, requirement: PermissionSet): PermissionSet {
   for (const [feature, actions] of Object.entries(requirement)) {
-    if (!Object.hasOwn(catalog.features, feature)) throw definitionError(name, `names the unknown feature "${feature}"`);
+    if (!Object.hasOwn(catalog.features, feature))
+      throw definitionError(name, `names the unknown feature "${feature}"`);
     if (!Array.isArray(actions)) throw definitionError(name, `needs a list of actions for "${feature}"`);
     for (const action of actions as readonly string[]) {
       if (!catalog.actions.includes(action)) throw definitionError(name, `names the unknown action "${action}"`);

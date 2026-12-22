@@ -64,7 +64,10 @@ if (!opened.ok) throw new Error(opened.code);
 // #region remove
 const revoked = await rbac.admin.revokeRole('ada', { userId: 'ben', roleId: auditor.data.id });
 
-const suspended = await rbac.admin.suspendUser('ada', { userId: 'ben', reason: 'Left the company' });
+const suspended = await rbac.admin.suspendUser('ada', {
+  userId: 'ben',
+  reason: 'Left the company',
+});
 // #endregion remove
 if (!revoked.ok) throw new Error(revoked.code);
 if (!suspended.ok) throw new Error(suspended.code);
@@ -77,7 +80,8 @@ for (const entry of page.data.entries) {
   console.log(entry.at, entry.actorId, entry.operation, entry.reason);
 }
 // #endregion audit
-if (page.data.entries[0]?.operation !== 'suspend_user') throw new Error('The newest entry must come first');
+if (page.data.entries[0]?.operation !== 'suspend_user')
+  throw new Error('The newest entry must come first');
 
 // #region audit-next
 if (page.data.nextBeforeSequence !== null) {
@@ -97,7 +101,10 @@ await rbac.admin.createRole('ada', {
 });
 // #endregion default-role
 
-const carla = await rbac.admin.createUser('ada', { userId: 'carla', signInName: 'carla@example.com' });
+const carla = await rbac.admin.createUser('ada', {
+  userId: 'carla',
+  signInName: 'carla@example.com',
+});
 if (!carla.ok) throw new Error(carla.code);
 
 // #region sign-in

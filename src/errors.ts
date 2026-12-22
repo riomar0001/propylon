@@ -62,9 +62,7 @@ export function publicMessageOf(code: RbacErrorCode): string {
 
 export function deny(code: DenialCode, missing?: PermissionSet): Decision {
   const httpStatus = ERRORS[code][0];
-  return missing === undefined
-    ? { allowed: false, code, httpStatus }
-    : { allowed: false, code, missing, httpStatus };
+  return missing === undefined ? { allowed: false, code, httpStatus } : { allowed: false, code, missing, httpStatus };
 }
 
 export function fail(code: RbacErrorCode, details?: Readonly<Record<string, unknown>>): Failure {

@@ -47,14 +47,16 @@ interface CommonConfig<N extends string, F extends string, A extends string> {
   readonly onError?: (error: unknown, context: ErrorContext) => void;
 }
 
-export interface SingleTenantConfig<N extends string, F extends string, A extends string>
-  extends CommonConfig<N, F, A> {
+export interface SingleTenantConfig<N extends string, F extends string, A extends string> extends CommonConfig<
+  N,
+  F,
+  A
+> {
   readonly tenancy: 'single';
   readonly storage: StorageAdapter;
 }
 
-export interface MultiTenantConfig<N extends string, F extends string, A extends string>
-  extends CommonConfig<N, F, A> {
+export interface MultiTenantConfig<N extends string, F extends string, A extends string> extends CommonConfig<N, F, A> {
   readonly tenancy: 'multi';
   readonly storage: MultiTenantStorageAdapter;
   /** `consent` (default): a Tenant Admin approves each session. `notify`: the session starts at once (MT-20). */
@@ -114,9 +116,7 @@ function integerBetween(field: string, value: number, min: number, max: number):
 
 /** Checks every setting before the first use (RES-11). */
 export function parseConfig(
-  config:
-    | SingleTenantConfig<string, string, string>
-    | MultiTenantConfig<string, string, string>,
+  config: SingleTenantConfig<string, string, string> | MultiTenantConfig<string, string, string>,
 ): Settings {
   const unknown = Object.keys(config).find((field) => !CONFIG_FIELDS.includes(field));
   if (unknown !== undefined) throw invalid(`unknown setting "${unknown}"`);

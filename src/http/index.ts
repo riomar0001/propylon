@@ -164,8 +164,7 @@ export function protect<R extends AnyRbac, C = unknown>(
 }
 
 export type ActionResult<T> =
-  | { readonly ok: true; readonly data: T }
-  | { readonly ok: false; readonly error: PublicError };
+  { readonly ok: true; readonly data: T } | { readonly ok: false; readonly error: PublicError };
 
 /**
  * Guards a Next.js server action, or any other remote function without a `Request`. An action is a public endpoint, so
@@ -229,16 +228,18 @@ export function expressGuard<R extends AnyRbac, Req extends ParsedRequest>(
 ): (request: Req, response: ExpressResponseLike, next: (error?: unknown) => void) => void {
   const authorize = createAuthorizer<readonly [Req]>(rbac, operation, options);
   return markGuard((request: Req, response: ExpressResponseLike, next: (error?: unknown) => void): void => {
-    authorize([request], (tenantId) => assertParsedTenant(request, tenantId)).then((verdict) => {
-      if (verdict.ok) {
-        checkedRequests.set(request, verdict.access);
-        next();
-        return;
-      }
-      response.status(verdict.status);
-      response.set(JSON_HEADERS);
-      response.send(JSON.stringify(verdict.body));
-    }).catch(next);
+    authorize([request], (tenantId) => assertParsedTenant(request, tenantId))
+      .then((verdict) => {
+        if (verdict.ok) {
+          checkedRequests.set(request, verdict.access);
+          next();
+          return;
+        }
+        response.status(verdict.status);
+        response.set(JSON_HEADERS);
+        response.send(JSON.stringify(verdict.body));
+      })
+      .catch(next);
   });
 }
 
@@ -280,9 +281,7 @@ export function honoGuard<R extends AnyRbac, C extends HonoContextLike>(
 ): (context: C, next: () => Promise<void>) => Promise<Response | void> {
   const authorize = createAuthorizer<readonly [C]>(rbac, operation, options);
   return markGuard(async (context: C, next: () => Promise<void>) => {
-    const verdict = await authorize([context], (tenantId, max) =>
-      assertRequestTenant(context.req.raw, tenantId, max),
-    );
+    const verdict = await authorize([context], (tenantId, max) => assertRequestTenant(context.req.raw, tenantId, max));
     if (!verdict.ok) return toResponse(verdict);
     checkedRequests.set(context, verdict.access);
     return next();

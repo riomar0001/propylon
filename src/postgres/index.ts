@@ -187,7 +187,8 @@ class PostgresStore implements Omit<MultiTenantStorageAdapter, 'tenancy'> {
   }
 
   async #requireOneRow(rows: Promise<number>): Promise<void> {
-    if ((await rows) !== 1) throw new Error('propylon: a scope row is missing or hidden. Check the setup and the policies');
+    if ((await rows) !== 1)
+      throw new Error('propylon: a scope row is missing or hidden. Check the setup and the policies');
   }
 }
 
@@ -203,7 +204,9 @@ export function createPostgresAdapter(
 export function createPostgresAdapter(
   options: PostgresAdapterOptions & { readonly tenancy: 'multi' },
 ): MultiTenantStorageAdapter;
-export function createPostgresAdapter(options: PostgresAdapterOptions & { readonly tenancy?: Tenancy }): StorageAdapter {
+export function createPostgresAdapter(
+  options: PostgresAdapterOptions & { readonly tenancy?: Tenancy },
+): StorageAdapter {
   const { pool, tenancy = 'single', statementTimeoutMs = DEFAULT_TIMEOUT_MS } = options;
   assertPool(pool);
   if (tenancy !== 'single' && tenancy !== 'multi') throw new TypeError('propylon: tenancy must be "single" or "multi"');

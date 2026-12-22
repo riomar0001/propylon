@@ -22,7 +22,9 @@ async function handle(req, res) {
   }
   if (req.method === 'DELETE' && req.url.startsWith('/invoices/')) {
     await rbac.assertAllowed(userId, 'deleteInvoice');
-    return send(res, 200, { deleted: req.url.slice('/invoices/'.length) });
+    return send(res, 200, {
+      deleted: req.url.slice('/invoices/'.length),
+    });
   }
   return send(res, 404, { code: 'NOT_FOUND' });
 }

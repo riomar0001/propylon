@@ -22,7 +22,8 @@ export function createFakeClock(initialIso: string): FakeClock {
     now: () => new Date(wallMs),
     monotonicMs: () => steadyMs,
     advanceBy(ms) {
-      if (!Number.isFinite(ms) || ms < 0) throw new RangeError('propylon: a clock advances by zero or more milliseconds');
+      if (!Number.isFinite(ms) || ms < 0)
+        throw new RangeError('propylon: a clock advances by zero or more milliseconds');
       wallMs += ms;
       steadyMs += ms;
     },

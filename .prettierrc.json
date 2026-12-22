@@ -4,7 +4,7 @@
   "overrides": [
     {
       "files": "docs/snippets/**",
-      "options": { "printWidth": 80 }
+      "options": { "printWidth": 100 }
     },
     {
       "files": "docs/snippets/examples/**",

@@ -153,7 +153,8 @@ export async function createWorld(createAdapter: CreateAdapter, tenancy: Tenancy
     roleId,
     addUser: async (userId, role, period) => {
       const input = { userId, signInName: `${userId}@a.test` };
-      const given = role === undefined ? {} : { roleId: await roleId(role), ...(period === undefined ? {} : { period }) };
+      const given =
+        role === undefined ? {} : { roleId: await roleId(role), ...(period === undefined ? {} : { period }) };
       dataOf(await admin.createUser('root', { ...input, ...given }));
     },
     through: (other) => connect(other, clock),

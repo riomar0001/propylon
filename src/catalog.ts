@@ -93,7 +93,9 @@ function parseActions(actions: readonly string[], baseAction: string): readonly 
 
 function parseFeature(key: string, definition: FeatureDefinition): CatalogFeature {
   if (!FEATURE_KEY.test(key) || key.length > MAX_KEY_LENGTH) {
-    throw configError(`feature key "${key}" must match ${FEATURE_KEY.source}, with at most ${MAX_KEY_LENGTH} characters`);
+    throw configError(
+      `feature key "${key}" must match ${FEATURE_KEY.source}, with at most ${MAX_KEY_LENGTH} characters`,
+    );
   }
   // Every plain object already has such a key, so a permission set could not tell whether it is there.
   if (key in {}) throw configError(`feature key "${key}" is reserved by JavaScript`);

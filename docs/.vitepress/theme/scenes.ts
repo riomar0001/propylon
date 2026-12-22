@@ -326,7 +326,13 @@ function scale(): World {
       .rotateY((i * Math.PI * 2) / 3 + 0.5),
   );
   const dish = new LatheGeometry(
-    [new Vector2(0, -2.2), new Vector2(0.6, -2.15), new Vector2(1, -1.92), new Vector2(0.94, -1.92), new Vector2(0, -2.08)],
+    [
+      new Vector2(0, -2.2),
+      new Vector2(0.6, -2.15),
+      new Vector2(1, -1.92),
+      new Vector2(0.94, -1.92),
+      new Vector2(0, -2.08),
+    ],
     64,
   );
   const pan = mergeGeometries([...chains, dish]);

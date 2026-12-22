@@ -116,16 +116,12 @@ export function heldUntil(state: AccessState, permission: Permission | 'system-r
     permission !== 'system-role' &&
     state.features.some((feature) => feature.key === permission.feature && feature.gate === 'on');
   const givesPermission = (role: RoleState): boolean =>
-    role.isSystem ||
-    (isOpen && hasPermission(role.permissions, permission.feature, permission.action));
+    role.isSystem || (isOpen && hasPermission(role.permissions, permission.feature, permission.action));
 
   const sources = [
     ...state.assignments.filter((assignment) => rolesOf(state, assignment).some(givesPermission)),
     ...state.grants.filter(
-      (grant) =>
-        isOpen &&
-        grant.featureKey === permission.feature &&
-        grant.action === permission.action,
+      (grant) => isOpen && grant.featureKey === permission.feature && grant.action === permission.action,
     ),
   ]
     .filter((source) => source.revokedAt === null)

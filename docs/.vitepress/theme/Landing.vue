@@ -58,9 +58,7 @@ const log = [
       </Scene3d>
       <p class="tag">Access control for Node.js</p>
       <h1 id="hero-title">Decide who can do what in your app</h1>
-      <p class="lead">
-        Your server asks Propylon before it does something for a person. Propylon answers yes or no.
-      </p>
+      <p class="lead">Your server asks Propylon before it does something for a person. Propylon answers yes or no.</p>
       <div class="actions">
         <a class="bracket" :href="withBase('/guide/installation')">Install</a>
         <a class="plain" :href="withBase('/guide/getting-started')">Quick start</a>
@@ -142,7 +140,9 @@ const log = [
         <h2 id="time-title">Know who changed what, and when it ends</h2>
         <ul class="points">
           <li><strong>Access that ends by itself</strong>Give a role for two weeks. No cleanup job has to run.</li>
-          <li><strong>A log of every change</strong>It records the person, the time and the values before and after.</li>
+          <li>
+            <strong>A log of every change</strong>It records the person, the time and the values before and after.
+          </li>
           <li><strong>Several customers in one app</strong>Each customer has separate users, roles and features.</li>
         </ul>
       </section>
@@ -159,7 +159,8 @@ const log = [
             <h3>Audit log</h3>
             <ul class="log">
               <li v-for="entry in log" :key="entry.did">
-                <span>{{ entry.who }}</span><code>{{ entry.did }}</code><span>{{ entry.to }}</span>
+                <span>{{ entry.who }}</span><code>{{ entry.did }}</code
+                ><span>{{ entry.to }}</span>
               </li>
             </ul>
           </div>
@@ -171,9 +172,7 @@ const log = [
       <div class="laurels" aria-hidden="true" />
       <p class="tag">Comparison</p>
       <h2 id="compare-title">The best fit for SaaS on Node.js</h2>
-      <p class="lead">
-        Your customers get their own roles, features and log, and you do not write the rules for that.
-      </p>
+      <p class="lead">Your customers get their own roles, features and log, and you do not write the rules for that.</p>
       <Comparison />
       <p class="lead">
         Propylon is new, and it does not check single records.

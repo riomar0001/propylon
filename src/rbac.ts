@@ -1,9 +1,4 @@
-import {
-  bindFirstArgument,
-  createAdministration,
-  type AdminApi,
-  type ScopedAdministration,
-} from './administration.js';
+import { bindFirstArgument, createAdministration, type AdminApi, type ScopedAdministration } from './administration.js';
 import { parseActor, type ActorContext } from './change.js';
 import { parseConfig, type MultiTenantConfig, type Settings, type SingleTenantConfig } from './config.js';
 import { Engine, type Explanation } from './engine.js';
@@ -64,7 +59,11 @@ export interface SingleTenantRbac<N extends string = string, F extends string = 
   readonly operations: Operations<N, F, A>;
   readonly admin: AdminApi<F, A>;
   /** Never throws. `userId` is the signed-in user, or `null`. */
-  checkOperation(userId: UserId, operation: N, options?: OperationOptions<F, A>): Promise<Decision<PermissionSet<F, A>>>;
+  checkOperation(
+    userId: UserId,
+    operation: N,
+    options?: OperationOptions<F, A>,
+  ): Promise<Decision<PermissionSet<F, A>>>;
   /** As `checkOperation`, but throws `RbacDeniedError`. */
   assertAllowed(userId: UserId, operation: N, options?: OperationOptions<F, A>): Promise<void>;
   explain(userId: string, operation: N, options?: ExplainOptions<F, A>): Promise<MutationResult<Explanation>>;
@@ -83,8 +82,11 @@ export type TenantAdminApi<F extends string = string, A extends string = string>
     : never;
 };
 
-export interface MultiTenantRbac<N extends string = string, F extends string = string, A extends string = string>
-  extends TenantMembershipApi {
+export interface MultiTenantRbac<
+  N extends string = string,
+  F extends string = string,
+  A extends string = string,
+> extends TenantMembershipApi {
   readonly tenancy: 'multi';
   readonly operations: Operations<N, F, A>;
   readonly admin: TenantAdminApi<F, A>;
@@ -113,7 +115,8 @@ function assertDecision(decision: Decision): void {
 }
 
 function jobActor({ actorId, onBehalfOf }: JobInput): ActorContext {
-  const actor: ActorContext = onBehalfOf === undefined ? { actorId, kind: 'job' } : { actorId, onBehalfOf, kind: 'job' };
+  const actor: ActorContext =
+    onBehalfOf === undefined ? { actorId, kind: 'job' } : { actorId, onBehalfOf, kind: 'job' };
   try {
     parseActor(actor);
   } catch (error) {
@@ -205,7 +208,10 @@ function createSingle(settings: Settings, registry: Registry): SingleTenantRbac 
   return Object.freeze({
     tenancy: 'single',
     operations: registry.operations,
-    admin: bindFirstArgument(createAdministration(engine, () => registry), APP_SCOPE),
+    admin: bindFirstArgument(
+      createAdministration(engine, () => registry),
+      APP_SCOPE,
+    ),
     checkOperation: (userId, operation, options) => facade.check(APP_SCOPE, userId, operation, options),
     assertAllowed: async (userId, operation, options) =>
       assertDecision(await facade.check(APP_SCOPE, userId, operation, options)),

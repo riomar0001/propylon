@@ -69,9 +69,7 @@ export function resolveState(
   now: Date,
   { isTenant, withSupport }: ResolveOptions,
 ): AccessState {
-  const sessions = withSupport
-    ? snapshot.supportSessions.filter((session) => isActiveAt(session, now.getTime()))
-    : [];
+  const sessions = withSupport ? snapshot.supportSessions.filter((session) => isActiveAt(session, now.getTime())) : [];
   const sessionRoles = sessions.flatMap((session) =>
     snapshot.roles
       .filter((role) => role.id === session.roleId && !role.isSystem)

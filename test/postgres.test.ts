@@ -66,11 +66,14 @@ async function runCases(t: TestContext, server: TestServer): Promise<void> {
     const storage = await emptyMulti(owner, pool);
     await storage.seedScope(PLATFORM, (tx) => tx.insertUser(member('staff')));
     for (const id of ['a', 'b']) {
-      const created = await storage.createTenantAtomically({ id, name: id, status: 'active' }, async (_platform, tx) => {
-        await tx.insertUser(member(`user-${id}`));
-        const base = { description: '', isSystem: false, isDefault: false, permissions: {}, version: 1 };
-        await tx.insertRole({ id: `role-${id}`, name: 'Reader', ...base });
-      });
+      const created = await storage.createTenantAtomically(
+        { id, name: id, status: 'active' },
+        async (_platform, tx) => {
+          await tx.insertUser(member(`user-${id}`));
+          const base = { description: '', isSystem: false, isDefault: false, permissions: {}, version: 1 };
+          await tx.insertRole({ id: `role-${id}`, name: 'Reader', ...base });
+        },
+      );
       assert.equal(created.ok, true);
     }
     return storage;
@@ -160,21 +163,24 @@ async function runCases(t: TestContext, server: TestServer): Promise<void> {
     assert.equal((await storage.loadDecisionSnapshot(APP, `' OR 1=1 --`)).user, null);
   });
 
-  await t.test('a lost connection during a change fails the call and saves nothing, and the pool recovers', async () => {
-    const storage = await emptySingle();
-    await storage.seedScope(APP, (tx) => tx.insertUser(member('ann')));
-    const change = storage.runAtomicScopeChange(APP, async (tx) => {
-      await tx.setFeatureStatus('docs', 'on');
-      await single.query(
-        `SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE state = 'idle in transaction' AND pid <> pg_backend_pid()`,
-      );
-      await new Promise((resolve) => setTimeout(resolve, 100));
-      await tx.setFeatureStatus('mail', 'on');
-    });
-    await assert.rejects(change);
-    assert.deepEqual((await storage.loadDecisionSnapshot(APP, 'ann')).features, []);
-    assert.equal(single.totalCount - single.idleCount, 0);
-  });
+  await t.test(
+    'a lost connection during a change fails the call and saves nothing, and the pool recovers',
+    async () => {
+      const storage = await emptySingle();
+      await storage.seedScope(APP, (tx) => tx.insertUser(member('ann')));
+      const change = storage.runAtomicScopeChange(APP, async (tx) => {
+        await tx.setFeatureStatus('docs', 'on');
+        await single.query(
+          `SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE state = 'idle in transaction' AND pid <> pg_backend_pid()`,
+        );
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        await tx.setFeatureStatus('mail', 'on');
+      });
+      await assert.rejects(change);
+      assert.deepEqual((await storage.loadDecisionSnapshot(APP, 'ann')).features, []);
+      assert.equal(single.totalCount - single.idleCount, 0);
+    },
+  );
 
   await t.test('a refused write is a conflict also when the change hides the error', async () => {
     const storage = await emptySingle();

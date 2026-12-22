@@ -80,9 +80,17 @@ const CASES: Readonly<Record<string, (world: TenantWorld) => Promise<void>>> = {
     await addToB(world, 'bob', 'Reader');
     dataOf(await adminB.createRole('root-b', { name: 'Secret of B', permissions: {} }));
     const roles = dataOf(await world.admin.listRoles('root'));
-    expectEqual(roles.some((role) => role.name === 'Secret of B'), false, 'the roles');
+    expectEqual(
+      roles.some((role) => role.name === 'Secret of B'),
+      false,
+      'the roles',
+    );
     const { entries } = dataOf(await world.admin.readAuditLog('root', { limit: 200 }));
-    expectEqual(entries.every((entry) => entry.tenantId === TENANT_A), true, 'the audit log');
+    expectEqual(
+      entries.every((entry) => entry.tenantId === TENANT_A),
+      true,
+      'the audit log',
+    );
     expectEqual(JSON.stringify([roles, entries]).includes('bob'), false, 'the people');
   },
 
@@ -241,7 +249,11 @@ const CASES: Readonly<Record<string, (world: TenantWorld) => Promise<void>>> = {
     const created = await world.admin.createUser(STAFF, { userId: 'eve', signInName: 'eve' });
     expectEqual(codeOf(created), 'MISSING_PERMISSIONS', 'changing access');
     const { entries } = dataOf(await world.admin.readAuditLog('root', { operation: 'request_support_session' }));
-    expectEqual(entries.map((entry) => [entry.actorId, entry.actorKind]), [[STAFF, 'support']], 'the audit log');
+    expectEqual(
+      entries.map((entry) => [entry.actorId, entry.actorKind]),
+      [[STAFF, 'support']],
+      'the audit log',
+    );
     world.clock.advanceBy(HOUR);
     expectEqual(await may(), false, 'after the session');
   },
@@ -283,7 +295,8 @@ const CASES: Readonly<Record<string, (world: TenantWorld) => Promise<void>>> = {
   'MT-24: an invitation used twice at the same time works once': async (world) => {
     const { invitations } = world.multi;
     const { secret } = dataOf(await invitations.create(TENANT_A, 'root', { signInName: 'new@a.test' }));
-    const accept = (userId: string) => invitations.accept(TENANT_A, { secret, userId, verifiedSignInName: 'new@a.test' });
+    const accept = (userId: string) =>
+      invitations.accept(TENANT_A, { secret, userId, verifiedSignInName: 'new@a.test' });
     const codes = (await Promise.all([accept('new-1'), accept('new-2')])).map(codeOf).sort();
     expectEqual(codes, ['NOT_FOUND', 'OK'], 'the answers');
   },

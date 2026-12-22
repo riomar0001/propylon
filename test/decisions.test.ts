@@ -235,7 +235,10 @@ test('explain shows why, to System Admins and in local development only (LIB-22)
   assert.equal(trace.userStatus, 'active');
   const [view, edit] = trace.permissions;
   assert.deepEqual([view?.action, view?.granted, view?.gate], ['view', false, 'on']);
-  assert.deepEqual(view?.sources.map((s) => [s.type, s.name, s.state]), [['role', 'Reader', 'scheduled']]);
+  assert.deepEqual(
+    view?.sources.map((s) => [s.type, s.name, s.state]),
+    [['role', 'Reader', 'scheduled']],
+  );
   assert.deepEqual([edit?.action, edit?.granted], ['edit', true]);
 
   process.env['NODE_ENV'] = 'development';

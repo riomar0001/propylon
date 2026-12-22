@@ -49,7 +49,10 @@ test('starter roles are checked before anything is saved', async () => {
 test('bootstrapAdmin works once, for one person (ST-2)', async () => {
   const { storage, clock } = await createWorld();
   await bootstrapAdmin({ storage, userId: 'root', signInName: 'root@example.com', clock });
-  await assert.rejects(bootstrapAdmin({ storage, userId: 'eve', signInName: 'eve@example.com', clock }), /recoverAdmin/);
+  await assert.rejects(
+    bootstrapAdmin({ storage, userId: 'eve', signInName: 'eve@example.com', clock }),
+    /recoverAdmin/,
+  );
 });
 
 test('bootstrapAdmin explains that the setup did not run', async () => {
@@ -89,7 +92,9 @@ test('recovery brings back a platform administrator whose account is suspended',
   const clock = createFakeClock(NOW);
   await seed({ storage, catalog, operations, clock });
   await bootstrapAdmin({ storage, userId: 'root', signInName: 'root', clock });
-  await storage.runAtomicScopeChange({ kind: 'platform' }, async (tx) => tx.platform?.setAccountStatus('root', 'suspended'));
+  await storage.runAtomicScopeChange({ kind: 'platform' }, async (tx) =>
+    tx.platform?.setAccountStatus('root', 'suspended'),
+  );
   const rbac = createRbac({ tenancy: 'multi', catalog, operations, storage, clock });
   assert.equal((await rbac.platform.checkOperation('root', 'viewTenants')).allowed, false);
   await recoverAdmin({ storage, clock, userId: 'root', configuredOwnerId: 'root' });

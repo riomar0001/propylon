@@ -93,7 +93,9 @@ const helped = await rbac.checkOperation(acme.data, 'sam', 'listInvoices');
 if (!helped.allowed) throw new Error('Sam must have access during the session');
 
 // #region invite
-const invitation = await rbac.invitations.create(acme.data, 'ada', { signInName: 'ben@acme.example' });
+const invitation = await rbac.invitations.create(acme.data, 'ada', {
+  signInName: 'ben@acme.example',
+});
 if (!invitation.ok) throw new Error(invitation.code);
 
 const { secret } = invitation.data;

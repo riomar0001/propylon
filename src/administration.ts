@@ -1,6 +1,13 @@
 import { GATE_STATES, type CatalogFeature } from './catalog.js';
 import { Change, parseActor, type Actor } from './change.js';
-import { evaluateTenantGate, heldUntil, isActiveAt, type AccessState, type GateState, type StoredPeriod } from './core/index.js';
+import {
+  evaluateTenantGate,
+  heldUntil,
+  isActiveAt,
+  type AccessState,
+  type GateState,
+  type StoredPeriod,
+} from './core/index.js';
 import type { Engine } from './engine.js';
 import { fail, Rejection, succeed, type MutationResult } from './errors.js';
 import { periodBounds } from './instants.js';
@@ -417,7 +424,8 @@ export async function ensureCanReactivate(change: Change, userId: string): Promi
 export function createAdministration(engine: Engine, registryOf: (scope: Scope) => Registry): ScopedAdministration {
   const { settings } = engine;
   const { storage } = settings;
-  const parsePermissions = (scope: Scope, input: unknown) => unwrap(parsePermissionSet(input, registryOf(scope).catalog));
+  const parsePermissions = (scope: Scope, input: unknown) =>
+    unwrap(parsePermissionSet(input, registryOf(scope).catalog));
 
   type Access = AdministrationOperation | 'signed-in';
 
@@ -490,7 +498,8 @@ export function createAdministration(engine: Engine, registryOf: (scope: Scope) 
         const user = await change.mustGetUser(change.actor.subjectId);
         if (!user.defaultRolePending) return { assigned: false };
         const role = (await tx.listRoles()).find((candidate) => candidate.isDefault);
-        const assigned = role !== undefined && (await tx.listAssignments({ userId: user.id, roleId: role.id })).length === 0;
+        const assigned =
+          role !== undefined && (await tx.listAssignments({ userId: user.id, roleId: role.id })).length === 0;
         if (assigned) {
           await change.giveRole(
             user.id,
@@ -696,7 +705,9 @@ export function createAdministration(engine: Engine, registryOf: (scope: Scope) 
         change.ensureNotSelf(userId);
         await change.mustGetUser(userId);
         const role = await change.mustGetRole(roleId);
-        const live = (await change.tx.listAssignments({ userId, roleId })).find((assignment) => change.isLive(assignment));
+        const live = (await change.tx.listAssignments({ userId, roleId })).find((assignment) =>
+          change.isLive(assignment),
+        );
         if (live !== undefined) {
           if (isSamePeriod(live, period)) return toAssignmentView(live);
           throw new Rejection('ALREADY_EXISTS', { assignment: toAssignmentView(live) });
@@ -718,7 +729,9 @@ export function createAdministration(engine: Engine, registryOf: (scope: Scope) 
         const reason = readOptionalReason(input.reason);
 
         change.ensureNotSelf(userId);
-        const assignment = (await change.tx.listAssignments({ userId, roleId })).find((record) => change.isLive(record));
+        const assignment = (await change.tx.listAssignments({ userId, roleId })).find((record) =>
+          change.isLive(record),
+        );
         if (assignment === undefined) throw new Rejection('NOT_FOUND');
         if (isSamePeriod(assignment, period)) return toAssignmentView(assignment);
         const role = await change.mustGetRole(roleId);
@@ -729,7 +742,9 @@ export function createAdministration(engine: Engine, registryOf: (scope: Scope) 
           const before = await change.stateOf(userId);
           const after = {
             ...before,
-            assignments: before.assignments.map((record) => (record.roleId === roleId ? { ...record, ...period } : record)),
+            assignments: before.assignments.map((record) =>
+              record.roleId === roleId ? { ...record, ...period } : record,
+            ),
           };
           change.ensureCanRemoveFrom(before, change.lostPermissions(before, after, role.permissions, assignment));
           if (role.isSystem) {
@@ -869,7 +884,8 @@ export function createAdministration(engine: Engine, registryOf: (scope: Scope) 
         const reason = readOptionalReason(input.reason);
         if (input.roleId === undefined && input.period !== undefined) throw invalidField('period');
 
-        const given = input.roleId === undefined ? null : await prepareRole(change, scope, input.roleId, input.period, userId);
+        const given =
+          input.roleId === undefined ? null : await prepareRole(change, scope, input.roleId, input.period, userId);
         await ensureIdentityIsFree(change, userId, signInName);
         const user = await addUser(change, { userId, signInName }, given, { operation: 'create_user', reason });
         return toUserView(user);
@@ -965,7 +981,8 @@ export function createAdministration(engine: Engine, registryOf: (scope: Scope) 
         if (!allowed.ok) return allowed;
         const input = readFields(rawFilter, ['actorId', 'operation', 'targetId', 'beforeSequence', 'limit']);
         const limit = input.limit === undefined ? 50 : input.limit;
-        if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1 || limit > 200) throw invalidField('limit');
+        if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1 || limit > 200)
+          throw invalidField('limit');
         const before = input.beforeSequence;
         if (before !== undefined && (typeof before !== 'number' || !Number.isSafeInteger(before) || before < 1)) {
           throw invalidField('beforeSequence');
@@ -1036,7 +1053,10 @@ function ensurePaired(registry: Registry, permissions: PermissionSet): void {
     (feature) => Object.hasOwn(features, feature) && !permissions[feature]?.includes(baseAction),
   );
   if (unpaired !== undefined) {
-    throw new Rejection('INVALID_PERMISSIONS', { feature: unpaired, problem: 'unused permissions need the base action' });
+    throw new Rejection('INVALID_PERMISSIONS', {
+      feature: unpaired,
+      problem: 'unused permissions need the base action',
+    });
   }
 }
 
@@ -1049,7 +1069,9 @@ function gainsFrom(change: Change, key: string, status: GateState): boolean {
   if (status !== 'on') return false;
   const own = mergePermissions(
     ...roles.map((role) => role.permissions),
-    ...actorState.grants.filter((grant) => change.isLive(grant)).map((grant) => ({ [grant.featureKey]: [grant.action] })),
+    ...actorState.grants
+      .filter((grant) => change.isLive(grant))
+      .map((grant) => ({ [grant.featureKey]: [grant.action] })),
   );
   const supported = actorState.features.find((feature) => feature.key === key)?.supportedActions ?? [];
   return listPermissions(own).some(({ feature, action }) => feature === key && supported.includes(action));

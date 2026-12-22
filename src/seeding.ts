@@ -2,15 +2,7 @@ import { addUser, ensureIdentityIsFree } from './administration.js';
 import type { Change } from './change.js';
 import type { OwnerPolicy } from './config.js';
 import { Rejection } from './errors.js';
-import {
-  parsePermissionSet,
-  readBoolean,
-  readFields,
-  readName,
-  readNote,
-  readSignInName,
-  unwrap,
-} from './parse.js';
+import { parsePermissionSet, readBoolean, readFields, readName, readNote, readSignInName, unwrap } from './parse.js';
 import { hasPermission, type PermissionSet } from './permissions.js';
 import type { Registry } from './state.js';
 import type { RoleRecord } from './storage.js';

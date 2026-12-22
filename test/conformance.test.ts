@@ -15,7 +15,11 @@ async function failuresOf(tenancy: 'single' | 'multi', createAdapter: () => Stor
 }
 
 function assertCaught(failures: readonly string[], ...rules: readonly RegExp[]): void {
-  for (const rule of rules) assert.ok(failures.some((name) => rule.test(name)), `${rule} in ${failures.join(' | ')}`);
+  for (const rule of rules)
+    assert.ok(
+      failures.some((name) => rule.test(name)),
+      `${rule} in ${failures.join(' | ')}`,
+    );
 }
 
 test('the suite finds a store that mixes tenants', async () => {
@@ -23,7 +27,10 @@ test('the suite finds a store that mixes tenants', async () => {
     const storage: MultiTenantStorageAdapter = createMemoryAdapter({ tenancy: 'multi' });
     const load = storage.loadDecisionSnapshot.bind(storage);
     storage.loadDecisionSnapshot = (scope, userId) =>
-      load(scope.kind === 'tenant' && scope.tenantId !== 't1' ? { kind: 'tenant', tenantId: 'tenant-a' } : scope, userId);
+      load(
+        scope.kind === 'tenant' && scope.tenantId !== 't1' ? { kind: 'tenant', tenantId: 'tenant-a' } : scope,
+        userId,
+      );
     return storage;
   });
   assertCaught(failures, /MT-4/, /MT-9/, /MT-28/);
@@ -33,7 +40,10 @@ test('the suite finds a store that mixes tenants', async () => {
 function withoutRevisionCheck(storage: StorageAdapter): StorageAdapter {
   type Method = (...args: unknown[]) => Promise<unknown>;
   const run = storage.runAtomicScopeChange.bind(storage);
-  storage.runAtomicScopeChange = async <T>(scope: Scope, work: (tx: ScopeTx) => Promise<T>): Promise<AtomicResult<T>> => {
+  storage.runAtomicScopeChange = async <T>(
+    scope: Scope,
+    work: (tx: ScopeTx) => Promise<T>,
+  ): Promise<AtomicResult<T>> => {
     const writes: ((tx: ScopeTx) => Promise<unknown>)[] = [];
     const results: T[] = [];
     const first = await run(scope, async (tx) => {

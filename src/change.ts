@@ -14,14 +14,7 @@ import { hasNotEnded, periodBounds } from './instants.js';
 import { filterPermissions, isEmptySet, mergePermissions, type PermissionSet } from './permissions.js';
 import { invalidField, readFields, readId, readOneOf } from './parse.js';
 import { isVisible, resolveState, type Registry } from './state.js';
-import type {
-  ActorKind,
-  AssignmentRecord,
-  AuditEntry,
-  RoleRecord,
-  ScopeTx,
-  UserRecord,
-} from './storage.js';
+import type { ActorKind, AssignmentRecord, AuditEntry, RoleRecord, ScopeTx, UserRecord } from './storage.js';
 
 /** Who makes a change. For work that runs later, pass the `actor` of `rbac.asJob(...)`. */
 export interface ActorContext {
@@ -252,7 +245,12 @@ export class Change {
    * The part of `permissions` that a person holds for a shorter time after the change. Closed features count as open,
    * so that nobody removes access that somebody prepared for later.
    */
-  lostPermissions(before: AccessState, after: AccessState, permissions: PermissionSet, period: StoredPeriod): PermissionSet {
+  lostPermissions(
+    before: AccessState,
+    after: AccessState,
+    permissions: PermissionSet,
+    period: StoredPeriod,
+  ): PermissionSet {
     const open = (state: AccessState): AccessState => ({
       ...state,
       userStatus: 'active',

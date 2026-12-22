@@ -32,6 +32,7 @@ const log = [
 
 <template>
   <div class="landing">
+    <div class="stars" aria-hidden="true" />
     <section class="hero" aria-labelledby="hero-title" :style="tilt" @pointermove="follow">
       <Scene3d class="hall" name="hall" :dot-size="2">
         <div class="column left" />
@@ -90,6 +91,7 @@ const log = [
     </div>
 
     <section class="code" aria-labelledby="code-title">
+      <div class="halo" aria-hidden="true" />
       <p class="tag">Your framework</p>
       <h2 id="code-title">Add it to the server you have</h2>
       <p class="lead">These are complete files. Each framework page shows you how to run them.</p>
@@ -102,7 +104,7 @@ const log = [
     </section>
 
     <div class="grid last">
-      <section class="cell text" aria-labelledby="time-title">
+      <section class="cell text grain" aria-labelledby="time-title">
         <p class="tag">Administration</p>
         <h2 id="time-title">Know who changed what, and when it ends</h2>
         <ul class="points">
@@ -133,6 +135,7 @@ const log = [
     </div>
 
     <section class="compare" aria-labelledby="compare-title">
+      <div class="laurels" aria-hidden="true" />
       <p class="tag">Comparison</p>
       <h2 id="compare-title">The best fit for SaaS on a TypeScript server</h2>
       <p class="lead">
@@ -146,6 +149,8 @@ const log = [
     </section>
 
     <section class="start" aria-labelledby="start-title">
+      <div class="hills far" aria-hidden="true" />
+      <div class="hills" aria-hidden="true" />
       <h2 id="start-title">Try it with two small files</h2>
       <Scene3d class="key" name="key" />
       <div>
@@ -173,11 +178,110 @@ const log = [
 
 <style scoped>
 .landing {
+  position: relative;
+  isolation: isolate;
   color: var(--text);
   overflow: clip;
 }
 
-.landing > :not(.hero) {
+/* The pictures behind the page. */
+.stars,
+.halo,
+.laurels,
+.hills {
+  position: absolute;
+  z-index: -1;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.stars {
+  inset: 1000px 0 -800px;
+  background: url('/art/stars.png') 50% 0 / 800px 800px;
+}
+
+/* A star behind small text looks like a stray mark. */
+.landing > :not(.hero) :is(.lead, .points),
+:is(.code, .compare, .start) h2,
+.start p {
+  background: var(--page);
+}
+
+.halo {
+  top: 0;
+  left: 50%;
+  width: 880px;
+  height: 440px;
+  margin-left: -440px;
+  background: url('/art/halo.png') 0 0 / 100% 100%;
+}
+
+.laurels {
+  top: 96px;
+  left: 50%;
+  width: 760px;
+  height: 340px;
+  margin-left: -380px;
+}
+
+.laurels::before,
+.laurels::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/art/laurel.png') 0 0 / 240px 340px no-repeat;
+}
+
+.laurels::after {
+  transform: scaleX(-1);
+}
+
+.hills {
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  height: 300px;
+  margin-left: -50vw;
+  background: url('/art/hills-near.png') 50% 100% / 1920px 300px repeat-x;
+}
+
+.hills.far {
+  bottom: 70px;
+  background-image: url('/art/hills-far.png');
+}
+
+/* Browsers without scroll-driven animations show the same pictures, but still. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .stars {
+      animation: drift linear both;
+      animation-timeline: scroll();
+    }
+
+    .hills {
+      animation: rise linear both;
+      animation-timeline: view();
+    }
+
+    .hills.far {
+      --from: 110px;
+    }
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateY(-800px);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(var(--from, 40px));
+  }
+}
+
+.landing > :not(.hero, .stars) {
   max-width: 1280px;
   margin-right: auto;
   margin-left: auto;
@@ -423,6 +527,7 @@ h2 {
 
 .code,
 .compare {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -534,9 +639,10 @@ h2 {
 }
 
 .start {
+  position: relative;
   display: grid;
   gap: 24px;
-  padding: 72px 16px;
+  padding: 72px 16px 320px;
 }
 
 .key {
@@ -555,6 +661,9 @@ h2 {
   padding: 0 16px 56px;
   background: var(--panel);
   border-top: 1px dashed var(--line-strong);
+  /* Paints the panel to both edges of the window. */
+  box-shadow: 0 0 0 100vmax var(--panel);
+  clip-path: inset(0 -100vmax);
 }
 
 .foot-art {
@@ -612,6 +721,10 @@ h2 {
 }
 
 @media (max-width: 859px) {
+  .laurels {
+    display: none;
+  }
+
   .hall {
     mask-image: linear-gradient(#000 65%, transparent), linear-gradient(#0005, #0005);
   }
@@ -713,7 +826,7 @@ h2 {
   .start {
     grid-template-columns: 1fr minmax(260px, 340px) auto;
     align-items: center;
-    padding: 48px 48px 88px;
+    padding: 48px 48px 320px;
   }
 
   .foot {

@@ -23,7 +23,8 @@ const operations = defineOperations(catalog, {
   },
 });
 
-// 3. A role. New users get it automatically
+// 3. The first role, for an empty database. New users get it.
+//    Later, an administrator can change it while the app runs
 const viewer = {
   name: 'Viewer',
   permissions: { invoices: ['view'] },

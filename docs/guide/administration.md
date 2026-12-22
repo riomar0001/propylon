@@ -39,6 +39,12 @@ Create the role with `isDefault: true`:
 
 A new user without a `roleId` now gets this role.
 
+To choose another default role later, call `updateRole` with `isDefault: true` for that role. Only one role can be the default.
+
+::: info `starterRoles` is only a first setup
+The roles that you pass to `seed` are created when they are missing. `seed` never changes a role that exists, so it keeps the choices of your administrators. If you delete a starter role, also remove it from `starterRoles`. Otherwise the next `seed` creates it again.
+:::
+
 Did you already have users before? Then call this each time somebody signs in. It gives the role once:
 
 <<< @/snippets/admin.ts#sign-in{ts}

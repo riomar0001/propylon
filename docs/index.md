@@ -1,7 +1,7 @@
 ---
 layout: home
 markdownStyles: false
-title: Decide who can do what in your TypeScript app
+title: Decide who can do what in your Node.js app
 titleTemplate: Propylon
 ---
 

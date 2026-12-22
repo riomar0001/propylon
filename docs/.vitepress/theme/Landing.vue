@@ -38,7 +38,7 @@ const log = [
         <div class="column left" />
         <div class="column right" />
       </Scene3d>
-      <p class="tag">Access control for TypeScript</p>
+      <p class="tag">Access control for Node.js</p>
       <h1 id="hero-title">Decide who can do what in your app</h1>
       <p class="lead">
         Your server asks Propylon before it does something for a person. Propylon answers yes or no.

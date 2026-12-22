@@ -30,7 +30,7 @@ With [several customers](/guide/tenants), the tenant ID comes first: `rbac.admin
 | `grantPermission` | Gives one permission to one user | `userId`, `feature`, `action`, `reason`, `period?` | `user-grants:create` |
 | `revokeGrant` | Takes that permission away | `grantId` | `user-grants:delete` |
 
-A `period` is `{ startsAt?, endsAt? }`. See [Access that ends](/guide/decisions#access-that-ends).
+A `period` is `{ startsAt?, endsAt? }`. See [Access that ends](/guide/decisions#access-can-end-by-itself).
 
 ## Users
 

@@ -1,91 +1,88 @@
 # Manage users and roles
 
-Everything that changes access goes through `rbac.admin`. This page shows the common tasks. The examples continue the [first check](/guide/getting-started): Ada is the System Admin.
+Use `rbac.admin` to add people, create roles and take access away.
 
-## How every method works
+The first argument is always **the person who makes the change**. Here it is Ada. Propylon checks whether this person may do it.
 
-The first argument is always the person who makes the change. In your app, that is the signed-in user. Propylon checks whether this person may do it.
-
-The result tells you what happened:
+Every method returns a result:
 
 ```ts
-const result = await rbac.admin.createRole(userId, input);
+const result = await rbac.admin.createRole('ada', input);
 
 if (result.ok) {
-  // result.data is the new role
+  // It worked. See result.data
 } else {
-  // result.code is the reason, such as 'MISSING_PERMISSIONS'
+  // It was refused. See result.code
 }
 ```
-
-So a refused change is not an exception. [Result codes](/reference/codes) lists the reasons, and [Administration methods](/reference/administration) lists every method.
 
 ## Create a role
 
 <<< @/snippets/admin.ts#role{ts}
 
-A role can hold only permissions that an operation in your app really uses. This keeps switches without an effect out of your admin page.
+A role can hold only permissions that one of your operations uses.
 
 ## Add a user
 
 <<< @/snippets/admin.ts#user{ts}
 
-- `userId` is the ID that your sign-in uses for this person.
-- `signInName` is the name that people know, such as an email address.
-- `roleId` is optional.
+- `userId` is the ID from your sign-in.
+- `signInName` is a name such as an email address.
 
-To give another role to somebody who already has an account, use `assignRole`.
+If the person already has an account, use `assignRole` in place of `createUser`.
 
 ## Give new users a role automatically
 
-Mark one role as the default role:
+Create the role with `isDefault: true`:
 
 <<< @/snippets/admin.ts#default-role{ts}
 
-From now on, a user that you add without a `roleId` gets this role. For users who were there before the default role, call this each time somebody signs in:
+A new user without a `roleId` now gets this role.
+
+Did you already have users before? Then call this each time somebody signs in. It gives the role once:
 
 <<< @/snippets/admin.ts#sign-in{ts}
 
-It gives the role once. If you later take the role away from a person, it does not come back.
+## Give one extra permission
 
-## Make an exception for one person
-
-Ben is an auditor and can only view invoices. This week, Ben also has to edit them:
+Ben can only view invoices. This week, Ben also has to edit them:
 
 <<< @/snippets/admin.ts#grant{ts}
 
-After a week the permission ends by itself. The reason is required, so that everybody can later see why the exception was made.
+After a week, the permission ends by itself. You must give a reason.
 
 ## Take access away
 
 <<< @/snippets/admin.ts#remove{ts}
 
-`revokeRole` takes one role away. `suspendUser` blocks the person completely, and `reactivateUser` undoes that.
+- `revokeRole` takes one role away.
+- `suspendUser` blocks the person. `reactivateUser` ends the block.
 
-- **Also end the person's session in your sign-in.** Propylon says no to every new check, but it does not know your sessions.
-- **Look at `givenAccess` in the result.** It lists the access that this person gave to others. That access stays, so you may want to review it.
+Also end the person's session in your own sign-in. Propylon does not know your sessions.
+
+The result has a list `givenAccess`. It shows the access that this person gave to others. That access stays, so check it.
 
 ## When two people edit the same thing
 
-Ada and Carla open the same role. Carla saves first. If Ada saves now, Carla's change must not be lost without anybody noticing.
+Ada and Carla edit the same role. Carla saves first. Ada must not delete Carla's change by accident.
 
-That is why each role has a `version`. Send back the version that you loaded:
+So each role has a `version`. Send back the version that you loaded:
 
 <<< @/snippets/admin.ts#update{ts}
 
-If somebody saved in the meantime, you get `VERSION_CONFLICT` and nothing changes. Load the role again and show the new content.
+If somebody else saved first, you get `VERSION_CONFLICT` and nothing changes.
 
-`permissions` replaces the whole list. Always send all permissions that the role should have, not only the new ones.
+`permissions` replaces the whole list. Always send all of them.
 
-## Switch a feature on
+## Switch a feature on or off
 
 <<< @/snippets/admin.ts#feature{ts}
 
-A person who is not a System Admin cannot switch on a feature that they would get access to themselves.
+`status` can be `on`, `internal` or `off`. See [the three states](/guide/decisions#a-feature-has-three-states).
 
 ## See who did what
 
-Propylon writes down every change: who made it, when, what it was before and after, and the reason. Nobody can edit or delete an entry through the library.
+Propylon writes down every change:
 
 <<< @/snippets/admin.ts#audit{ts}
 
@@ -97,27 +94,26 @@ The newest entry comes first:
 2026-12-22T20:56:38.057Z ada grant_permission Covers for Carla during the holidays
 ```
 
-To read the next page, pass on `nextBeforeSequence`:
+::: details Read the next page
+Pass on `nextBeforeSequence`:
 
 <<< @/snippets/admin.ts#audit-next{ts}
+:::
 
 ## The rules that always apply
 
-These rules hold for everybody, whatever your code does:
-
-| Rule | Why |
-|---|---|
-| You can give only permissions that you have, and not for longer than you have them | Nobody can create more power than they were given |
-| You cannot change your own access, or edit a role that you have | Nobody can promote themselves |
-| You can take away only permissions that you have | A junior manager cannot strip a senior one. `removalPolicy: 'open'` switches this rule off |
-| Only a System Admin can make or remove a System Admin | |
-| At least one System Admin without an end date must remain | You cannot lock yourselves out |
-| Nobody can suspend the owner or take their System Admin role | See below |
-
-They also hold when two changes happen at the same moment.
+- You can give only permissions that you have, and not for longer than you have them.
+- You can take away only permissions that you have.
+- You cannot change your own access.
+- You cannot edit a role that you have.
+- If you are not a System Admin, you cannot switch on a feature that would give access to yourself.
+- Only a System Admin can make or remove a System Admin.
+- One System Admin without an end date always stays.
 
 ## The owner
 
-The first administrator is also the **owner**. Other System Admins cannot remove the owner, so a stolen administrator account cannot take over your app.
+The first administrator is the **owner**. Nobody can suspend the owner or take their System Admin role.
 
-To hand over the ownership, the owner calls `startOwnerTransfer` with the ID of the new person. That person then calls `acceptOwnerTransfer`. You can change how strongly the owner is protected with [`ownerPolicy`](/reference/configuration#owner-policies).
+To choose a new owner, the owner calls `startOwnerTransfer`. The new owner then calls `acceptOwnerTransfer`.
+
+You can change this protection with [`ownerPolicy`](/reference/configuration#owner-policies).

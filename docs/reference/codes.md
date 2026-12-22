@@ -50,5 +50,5 @@ The methods of `rbac.admin` and `rbac.platform` can also return the codes below.
 | `INVALID_PERIOD` | 422 | A time is wrong or has no time zone, or the end is not after the start |
 
 ::: warning Do not send `details` to the browser
-They are for your server only. Pass the result through [`toErrorBody`](/guide/http#routes-that-change-access) first. It keeps what is safe to show.
+They are for your server only. Pass the result through [`toErrorBody`](/guide/http#let-an-administrator-change-roles) first. It keeps what is safe to show.
 :::

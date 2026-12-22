@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
+import { createServer, type AddressInfo } from 'node:net';
 import { test } from 'node:test';
+import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 const SNIPPETS = new URL('../docs/snippets/', import.meta.url);
+const EXAMPLES = new URL('examples/', SNIPPETS);
 
 // Each file throws when a step of the documentation fails. `http` and `postgres` need a server, so they are only compiled.
 for (const name of ['start', 'admin', 'tenants', 'client', 'jobs', 'config', 'testing']) {
@@ -14,12 +18,80 @@ for (const name of ['start', 'admin', 'tenants', 'client', 'jobs', 'config', 'te
   });
 }
 
-test('the tutorial prints what its page shows', async () => {
-  const { stdout } = await promisify(execFile)(process.execPath, [fileURLToPath(new URL('tutorial.ts', SNIPPETS))], {
+test('the quick start prints what its page and the README show', async () => {
+  const { stdout } = await promisify(execFile)(process.execPath, [fileURLToPath(new URL('check.js', EXAMPLES))], {
     timeout: 30_000,
   });
-  const shown = await Promise.all(
-    ['tutorial-ask.txt', 'tutorial-switch-off.txt'].map((file) => readFile(new URL(file, SNIPPETS), 'utf8')),
-  );
-  assert.equal(stdout, shown.join('').replaceAll('\r\n', '\n'));
+  const read = async (url: URL): Promise<string> => (await readFile(url, 'utf8')).replaceAll('\r\n', '\n');
+  assert.equal(stdout, await read(new URL('check.txt', EXAMPLES)));
+  const readme = await read(new URL('../README.md', import.meta.url));
+  for (const file of ['access.js', 'check.js', 'check.txt']) {
+    assert.ok(readme.includes(await read(new URL(file, EXAMPLES))), `the README shows another ${file}`);
+  }
+});
+
+async function freePort(): Promise<number> {
+  const server = createServer().listen(0);
+  await once(server, 'listening');
+  const { port } = server.address() as AddressInfo;
+  server.close();
+  await once(server, 'close');
+  return port;
+}
+
+async function fetchWhenReady(url: string): Promise<Response> {
+  const end = performance.now() + 20_000;
+  for (;;) {
+    try {
+      return await fetch(url);
+    } catch (error) {
+      if (performance.now() > end) throw error;
+      await wait(100);
+    }
+  }
+}
+
+// The examples for Next.js and NestJS need their own projects, so they are not part of this test.
+for (const name of ['express', 'hono', 'fastify', 'node']) {
+  test(`the example for ${name} answers as its page says`, async () => {
+    const port = await freePort();
+    const server = spawn(process.execPath, [fileURLToPath(new URL(`${name}.js`, EXAMPLES))], {
+      env: { ...process.env, PORT: String(port) },
+      stdio: ['ignore', 'ignore', 'inherit'],
+    });
+    const url = `http://localhost:${port}/invoices`;
+    const as = (session: string, method = 'GET') => ({ method, headers: { session } });
+    try {
+      assert.equal((await fetchWhenReady(url)).status, 401);
+
+      const list = await fetch(url, as('ben-session'));
+      assert.deepEqual([list.status, await list.json()], [200, [{ id: '1', total: 120 }]]);
+
+      const refused = await fetch(`${url}/1`, as('ben-session', 'DELETE'));
+      assert.deepEqual(
+        [refused.status, await refused.json()],
+        [
+          403,
+          {
+            code: 'MISSING_PERMISSIONS',
+            message: 'You do not have the required permission.',
+            missing: { invoices: ['delete'] },
+          },
+        ],
+      );
+
+      const deleted = await fetch(`${url}/1`, as('ada-session', 'DELETE'));
+      assert.deepEqual([deleted.status, await deleted.json()], [200, { deleted: '1' }]);
+    } finally {
+      const exit = once(server, 'exit');
+      if (server.kill()) await exit;
+    }
+  });
+}
+
+test('the example with a web Request answers as its page says', async () => {
+  const { listInvoices } = await import(new URL('web.js', EXAMPLES).href);
+  const request = (headers: Record<string, string>) => new Request('http://localhost/invoices', { headers });
+  assert.equal((await listInvoices(request({}))).status, 401);
+  assert.equal((await listInvoices(request({ session: 'ben-session' }))).status, 200);
 });

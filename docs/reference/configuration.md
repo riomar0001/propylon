@@ -56,7 +56,7 @@ An external cache needs three methods: `get`, `set` and `delete`. It must delete
 |---|---|---|
 | `name` | The name that people see | Required |
 | `description` | A longer explanation | Empty |
-| `defaultStatus` | The [state](/guide/decisions#the-state-of-a-feature) when `seed` creates the feature. Later, you change it with `rbac.admin` | `'off'` |
+| `defaultStatus` | The [state](/guide/decisions#a-feature-has-three-states) when `seed` creates the feature. Later, you change it with `rbac.admin` | `'off'` |
 | `defaultTenantStatus` | With several customers: the state for a customer who has not chosen one | `'off'` |
 
 The actions are `view`, `create`, `edit` and `delete`. If you need others, such as `approve`, pass the full list as the second argument:

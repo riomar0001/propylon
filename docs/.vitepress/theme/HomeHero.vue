@@ -63,12 +63,12 @@ const reason = computed(() => {
       <div class="intro">
         <h1 id="hero-title" class="hero-title">Decide who can do what in your app</h1>
         <p class="lead">
-          Propylon is a TypeScript library for your server. Before your app does something for a person, it asks
-          Propylon: may this person do this, right now?
+          Propylon is a TypeScript library for your server. Ask it before you do something for
+          a person, and it answers yes or no.
         </p>
         <div class="actions">
-          <a class="primary" :href="withBase('/guide/introduction')">What is Propylon?</a>
-          <a class="secondary" :href="withBase('/guide/getting-started')">Try your first check</a>
+          <a class="primary" :href="withBase('/guide/installation')">Install</a>
+          <a class="secondary" :href="withBase('/guide/getting-started')">Quick start</a>
         </div>
       </div>
 

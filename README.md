@@ -2,77 +2,117 @@
 
 Propylon is a TypeScript library that decides who may do what on your server.
 
-Before your app does something for a person, it asks one question:
-
 ```ts
-const decision = await rbac.checkOperation('ben', 'editInvoice');
+await rbac.checkOperation('ben', 'deleteInvoice');
+// { allowed: false, code: 'MISSING_PERMISSIONS', ... }
 ```
 
-The answer is yes only if Ben's account is active, the invoices feature is switched on, and one of Ben's roles allows
-editing. You can change roles and switch features on and off while the app runs. The code above stays the same.
+## Install
 
-**It also protects you from common mistakes.** Nobody can give away more access than they have, change their own access,
-or remove the last administrator. If the database is down, the answer is no.
+You need Node.js 20 or later. Propylon is not on npm yet, so you build the package yourself.
 
-**It does not sign people in.** Your own sign-in finds out who somebody is, and Propylon takes over from there.
+**1.** Create a project next to this folder:
 
-## Try it
+```sh
+mkdir my-app
+cd my-app
+npm init -y
+npm pkg set type=module
+```
 
-You need Node.js 20 or later. In TypeScript, you need version 5.4 or later, with `strict` and
-`exactOptionalPropertyTypes`. Propylon is not on npm yet: run `npm pack` in this folder, and install the file that it
-creates in your project.
+**2.** Run this **in the Propylon folder**:
 
-This program creates an administrator (Ada), a role (Clerk) and a user (Ben). Then it asks what Ben may do.
+```sh
+npm install
+npm pack --pack-destination ../my-app
+```
 
-```ts
-import { createRbac, defineCatalog, defineOperations } from 'propylon';
+**3.** Run this **in `my-app`**:
+
+```sh
+npm install ./propylon-0.1.0.tgz
+```
+
+## Quick start
+
+**1.** Create `access.js`:
+
+```js
+import {
+  createRbac,
+  defineCatalog,
+  defineOperations,
+} from 'propylon';
 import { createMemoryAdapter } from 'propylon/memory';
 import { bootstrapAdmin, seed } from 'propylon/setup';
 
+// 1. The parts of your app
 const catalog = defineCatalog({
   invoices: { name: 'Invoices', defaultStatus: 'on' },
 });
 
+// 2. What your server can do, and what a person needs for it
 const operations = defineOperations(catalog, {
-  listInvoices: { access: 'permission', require: { invoices: ['view'] } },
-  editInvoice: { access: 'permission', require: { invoices: ['view', 'edit'] } },
-  deleteInvoice: { access: 'permission', require: { invoices: ['view', 'delete'] } },
+  listInvoices: {
+    access: 'permission',
+    require: { invoices: ['view'] },
+  },
+  deleteInvoice: {
+    access: 'permission',
+    require: { invoices: ['view', 'delete'] },
+  },
 });
 
+// 3. A role. New users get it automatically
+const viewer = {
+  name: 'Viewer',
+  permissions: { invoices: ['view'] },
+  isDefault: true,
+};
+
+// 4. Two people: Ada is the administrator, Ben is a Viewer
 const storage = createMemoryAdapter();
-
-await seed({ storage, catalog, operations });
-await bootstrapAdmin({ storage, userId: 'ada', signInName: 'ada@example.com' });
-
-const rbac = createRbac({ tenancy: 'single', catalog, operations, storage });
-
-const clerk = await rbac.admin.createRole('ada', {
-  name: 'Clerk',
-  permissions: { invoices: ['view', 'edit'] },
+await seed({ storage, catalog, operations, starterRoles: [viewer] });
+await bootstrapAdmin({
+  storage,
+  userId: 'ada',
+  signInName: 'ada@example.com',
 });
-if (!clerk.ok) throw new Error(clerk.code);
 
-const ben = await rbac.admin.createUser('ada', {
+export const rbac = createRbac({
+  tenancy: 'single',
+  catalog,
+  operations,
+  storage,
+});
+
+await rbac.admin.createUser('ada', {
   userId: 'ben',
   signInName: 'ben@example.com',
-  roleId: clerk.data.id,
 });
-if (!ben.ok) throw new Error(ben.code);
-
-console.log('Can Ben edit an invoice?');
-console.log(await rbac.checkOperation('ben', 'editInvoice'));
-
-console.log('Can Ben delete an invoice?');
-console.log(await rbac.checkOperation('ben', 'deleteInvoice'));
 ```
 
-It prints:
+**2.** Create `check.js`:
+
+```js
+import { rbac } from './access.js';
+
+const view = await rbac.checkOperation('ben', 'listInvoices');
+console.log('Ben views invoices:', view);
+
+const adaDelete = await rbac.checkOperation('ada', 'deleteInvoice');
+console.log('Ada deletes an invoice:', adaDelete);
+
+const benDelete = await rbac.checkOperation('ben', 'deleteInvoice');
+console.log('Ben deletes an invoice:', benDelete);
+```
+
+**3.** Run `node check.js`. You should see:
 
 ```txt
-Can Ben edit an invoice?
-{ allowed: true }
-Can Ben delete an invoice?
-{
+Ben views invoices: { allowed: true }
+Ada deletes an invoice: { allowed: true }
+Ben deletes an invoice: {
   allowed: false,
   code: 'MISSING_PERMISSIONS',
   missing: { invoices: [ 'delete' ] },
@@ -80,27 +120,18 @@ Can Ben delete an invoice?
 }
 ```
 
-[Your first check](docs/guide/getting-started.md) explains each step.
+## Use it in your framework
 
-## Documentation
+There is a complete example for [Express](docs/frameworks/express.md), [Next.js](docs/frameworks/nextjs.md),
+[Hono](docs/frameworks/hono.md), [Fastify](docs/frameworks/fastify.md), [NestJS](docs/frameworks/nestjs.md) and
+[other frameworks](docs/frameworks/other.md).
 
-| You want to | Read |
-|---|---|
-| Understand the idea and the words | [What is Propylon?](docs/guide/introduction.md) |
-| Know how an answer is made | [How Propylon decides](docs/guide/decisions.md) |
-| Protect Express, Fastify, Hono or Next.js | [Protect your routes](docs/guide/http.md) |
-| Add users, create roles, take access away | [Manage users and roles](docs/guide/administration.md) |
-| Hide a button that a person cannot use | [Show and hide buttons](docs/guide/client.md) |
-| Check access in work that takes longer | [Background jobs and WebSockets](docs/guide/jobs.md) |
-| Give each customer their own users and roles | [Several customers in one app](docs/guide/tenants.md) |
-| Keep the data in a database | [Store data in PostgreSQL](docs/guide/postgres.md) |
-| Write tests | [Test your access rules](docs/guide/testing.md) |
-| Prepare for real users | [Before you go live](docs/guide/production.md) |
-| Look something up | [Settings](docs/reference/configuration.md), [methods](docs/reference/administration.md), [result codes](docs/reference/codes.md), [imports](docs/reference/entry-points.md) |
+## Read the documentation
 
-It is best to read these pages as a website. It has search, and it shows the code examples, which are in separate files:
+Run this in the Propylon folder. It opens a website with search, and shows the code examples:
 
 ```sh
+npm install
 npm run docs:dev
 ```
 
@@ -108,9 +139,5 @@ npm run docs:dev
 
 ## Work on Propylon
 
-```sh
-npm test
-```
-
-This builds the package, checks the types and runs every test. The PostgreSQL tests start a real temporary server. The
-code examples of the documentation are files in `docs/snippets`, and the tests check them too.
+`npm test` builds the package, checks the types and runs every test. The PostgreSQL tests start a real temporary server.
+The code examples are files in `docs/snippets`, and the tests run them too, except the ones for Next.js and NestJS.

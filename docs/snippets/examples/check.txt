@@ -1,7 +1,6 @@
-Can Ben edit an invoice?
-{ allowed: true }
-Can Ben delete an invoice?
-{
+Ben views invoices: { allowed: true }
+Ada deletes an invoice: { allowed: true }
+Ben deletes an invoice: {
   allowed: false,
   code: 'MISSING_PERMISSIONS',
   missing: { invoices: [ 'delete' ] },

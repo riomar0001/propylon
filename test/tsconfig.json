@@ -7,5 +7,6 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true
   },
-  "include": [".", "../docs/snippets"]
+  "include": [".", "../docs/snippets"],
+  "exclude": ["../docs/snippets/examples"]
 }

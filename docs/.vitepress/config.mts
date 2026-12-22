@@ -3,6 +3,7 @@ import { defineConfig } from 'vitepress';
 export default defineConfig({
   lang: 'en',
   title: 'Propylon',
+  srcExclude: ['parts/**'],
   description: 'A TypeScript library that decides who may do what on your server.',
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
@@ -15,23 +16,36 @@ export default defineConfig({
     search: { provider: 'local' },
     outline: { level: [2, 3] },
     nav: [
-      { text: 'Guide', link: '/guide/introduction', activeMatch: '^/guide/' },
+      { text: 'Guide', link: '/guide/installation', activeMatch: '^/guide/' },
+      { text: 'Frameworks', link: '/frameworks/express', activeMatch: '^/frameworks/' },
       { text: 'Reference', link: '/reference/configuration', activeMatch: '^/reference/' },
     ],
     sidebar: [
       {
         text: 'Start here',
         items: [
-          { text: 'What is Propylon?', link: '/guide/introduction' },
-          { text: 'Your first check', link: '/guide/getting-started' },
-          { text: 'How Propylon decides', link: '/guide/decisions' },
+          { text: 'Installation', link: '/guide/installation' },
+          { text: 'Quick start', link: '/guide/getting-started' },
         ],
       },
       {
-        text: 'Build your app',
+        text: 'Your framework',
         items: [
-          { text: 'Protect your routes', link: '/guide/http' },
+          { text: 'Express', link: '/frameworks/express' },
+          { text: 'Next.js', link: '/frameworks/nextjs' },
+          { text: 'Hono', link: '/frameworks/hono' },
+          { text: 'Fastify', link: '/frameworks/fastify' },
+          { text: 'NestJS', link: '/frameworks/nestjs' },
+          { text: 'Another framework', link: '/frameworks/other' },
+        ],
+      },
+      {
+        text: 'Learn more',
+        items: [
+          { text: 'The basic words', link: '/guide/introduction' },
+          { text: 'How Propylon decides', link: '/guide/decisions' },
           { text: 'Manage users and roles', link: '/guide/administration' },
+          { text: 'More about guards', link: '/guide/http' },
           { text: 'Show and hide buttons', link: '/guide/client' },
           { text: 'Background jobs and WebSockets', link: '/guide/jobs' },
           { text: 'Several customers in one app', link: '/guide/tenants' },

@@ -1,6 +1,6 @@
 # Store data in PostgreSQL
 
-The memory storage forgets everything when your app stops. For a real app, keep the data in your own PostgreSQL database.
+The memory storage forgets everything when your app stops. For a real app, use PostgreSQL.
 
 ## Step 1: Create the tables
 
@@ -18,7 +18,7 @@ Use your own migration tool, or `psql`:
 psql my_database -f node_modules/propylon/migrations/single/001_init.sql
 ```
 
-It is safe to run a file twice. All tables have names that start with `propylon_`, so they do not get in the way of your own tables.
+You can run a file twice. All table names start with `propylon_`.
 
 ## Step 2: Connect
 
@@ -34,9 +34,9 @@ Then use this storage in place of `createMemoryAdapter`:
 
 This example is for several customers. For one organization, leave out `tenancy`.
 
-The two time limits make sure that a slow database gives an error instead of a request that never ends. Keep both: `statementTimeoutMs` does not cover the wait for a free connection.
+Keep both time limits. Without them, a slow database can block a request for ever.
 
-Everything else stays the same. Pass `storage` to `seed`, `bootstrapAdmin` and `createRbac` as before.
+Everything else stays the same.
 
 ## Step 3: Prepare the data
 
@@ -47,7 +47,7 @@ Everything else stays the same. Pass `storage` to `seed`, `bootstrapAdmin` and `
 
 ## Step 4: Limit what the app can do
 
-Your app should connect with a database user that does not own the tables. If somebody breaks into the app, they then cannot rewrite the audit log.
+Connect your app with a database user that does not own the tables. Then nobody can use the app to change the audit log.
 
 | Tables | Rights for the app |
 |---|---|
@@ -58,25 +58,23 @@ Use the owner of the tables only for the migrations.
 
 ## If you run more than one server
 
-To be fast, each server remembers the access data for up to 30 seconds. When you take away Ben's role on one server, another one may still let Ben in until that time is over.
+Each server remembers access data for up to 30 seconds. So when you take away Ben's role on one server, another server may still let Ben in for that time.
 
-You have three choices:
+Is that too long? Then use `shared`:
 
 | Setting | Effect |
 |---|---|
-| Keep the default | Fast. Removed access can still work for up to 30 seconds on other servers |
-| `cache: { mode: 'shared' }` | Each check first asks the database whether something has changed. A change counts everywhere at once |
-| `cacheTtlMs: 0` | No memory at all. Each check reads everything from the database |
-
-If 30 seconds is too long for you, choose `shared`.
+| The default | Fast, but with this delay |
+| `cache: { mode: 'shared' }` | No delay. Each check asks the database whether something has changed |
+| `cacheTtlMs: 0` | No delay, but slower. Each check reads everything |
 
 ## If you see `CONFLICT`
 
-When two changes happen at the same moment, one of them has to run again. After three tries, Propylon gives up and returns `CONFLICT`. Nothing was changed, so the person can simply try again.
+Too many people changed something at the same moment. Nothing was saved. Try again.
 
 ## Optional: row security
 
-Propylon already keeps your customers apart in every query. With the row security file, the database itself checks this a second time.
+Propylon already keeps your customers apart. With row security, the database checks it a second time.
 
 - It has no effect if the app connects as a superuser or as a user with `BYPASSRLS`.
 - It does not cover `propylon_accounts` and `propylon_platform_features`, because these tables belong to your whole platform.

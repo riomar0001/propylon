@@ -1,35 +1,47 @@
 # Propylon
 
-Propylon checks permissions on your Node.js server. Your app signs the user in, passes their ID to Propylon and runs the requested operation only when allowed.
+**Role-based access control for Node.js and TypeScript.** Define what an operation requires in code. Give administrators a way to change who can perform it without redeploying your app.
+
+[GitHub](https://github.com/riomar0001/propylon) · [Quick start](#quick-start) · [Migration guide](docs/guide/migration.md) · [API reference](docs/reference/entry-points.md) · [MIT license](LICENSE)
+
+Imagine an invoicing app. A viewer can open an invoice, an editor can change it, and only a few people can delete one. Your sign-in provider identifies the account. Propylon checks the account, feature availability and permissions before your server performs the operation.
 
 ```js
-const decision = await rbac.checkOperation(userId, 'deleteInvoice');
-if (!decision.allowed) return new Response(decision.code, { status: decision.httpStatus });
-await deleteInvoice(invoiceId);
+// invoices.js — inside a route with a verified session
+const decision = await rbac.checkOperation(session.userId, 'deleteInvoice');
+if (!decision.allowed) {
+  return new Response(decision.code, { status: decision.httpStatus });
+}
+
+// The application still checks which invoices belong to this customer.
+await deleteCustomerInvoice(session.customerId, invoiceId);
 ```
 
-## Try it without a database
+## Install
 
-From the repository root, run these commands with Node.js 24 and npm.
+Use Node.js 20 or newer. In an existing project, install Propylon in the server package.
 
 ```sh
-npm ci
-npm run demo
+npm install propylon
 ```
 
-The demo builds the library and runs the two files below. The viewer can list invoices. Deleting one also requires `delete`, so the viewer gets a 403 and the administrator succeeds. No invoices are actually deleted.
-
-## Add it to your app
-
-Propylon requires Node.js 20 or newer. For a published release, run `npm install propylon`. To use this checkout before publication, run `npm pack` in the repository after `npm ci`, then install the resulting file in your app with `npm install /path/to/propylon-0.1.0.tgz`. Use the filename printed by npm.
-
-The example uses ES modules. In a new project run `npm init -y` and `npm pkg set type=module` first. See the [installation guide](docs/guide/installation.md) for the full sequence.
+If your app already has users and roles, [migrate one route at a time](docs/guide/migration.md). You can keep your sign-in flow and compare decisions before changing what users can do.
 
 ## Quick start
 
-The catalog defines features. Operations declare the permissions they require. Roles give those permissions to users. This example sets up an empty in-memory store on each run. Keep seeding and administrator setup separate from request handling in a persistent app.
+Try three permission checks in a new folder. This example uses JavaScript modules and an in-memory store. You can run it without a database, an HTTP server or a sign-in provider.
 
-**1.** Create `access.js`:
+```sh
+mkdir invoice-demo
+cd invoice-demo
+npm init -y
+npm pkg set type=module
+npm install propylon
+```
+
+### 1. Create `access.js`
+
+The **catalog** lists features. Each **operation** names the actions it needs. A **role** groups actions you can assign together. Here the Viewer role grants just enough access to list invoices.
 
 ```js
 import { createRbac, defineCatalog, defineOperations } from 'propylon';
@@ -94,7 +106,9 @@ const newUser = await rbac.admin.createUser('admin-1', {
 if (!newUser.ok) throw new Error(newUser.code);
 ```
 
-**2.** Create `check.js`:
+### 2. Create `check.js` in the same directory
+
+This file asks about the same operation with two different accounts. Neither check changes an invoice. The application decides what to do with the answer.
 
 ```js
 import { rbac } from './access.js';
@@ -121,7 +135,13 @@ const viewerDelete = await rbac.checkOperation(
 console.log('Viewer requests deletion:', viewerDelete);
 ```
 
-**3.** Run `node check.js`. You should see:
+### 3. Run the checks
+
+```sh
+node check.js
+```
+
+Expected output
 
 ```txt
 Viewer lists invoices: { allowed: true }
@@ -134,40 +154,50 @@ Viewer requests deletion: {
 }
 ```
 
-## Use it in your framework
+The last check returns 403 because deletion requires both `view` and `delete`. The viewer already has `view`, so only `delete` appears in `missing`. Try adding `'delete'` to the Viewer permissions in `access.js` and run the script again. All three checks should now pass.
 
-Import `guard` from the module for your framework. For example, a Next.js Route Handler uses `import { guard } from 'propylon/http/next'`. A Server Action uses `propylon/http/next/action`. See [all guard imports](docs/guide/http.md#choose-your-guard).
+Every run creates a fresh store. In a persistent app, changing the seed definition leaves an existing role intact. Use [`updateRole`](docs/guide/administration.md) to edit the saved role. Current members receive the change. Choosing a different default role controls future assignments.
 
-There is a complete example for [Express](docs/frameworks/express.md), [Next.js](docs/frameworks/nextjs.md),
-[Hono](docs/frameworks/hono.md), [Fastify](docs/frameworks/fastify.md), [NestJS](docs/frameworks/nestjs.md) and
-[other frameworks](docs/frameworks/other.md).
+## Connect your application
 
-## Connect a sign-in provider
+1. **Keep access data between restarts.** Connect [PostgreSQL](docs/guide/postgres.md) or [MongoDB](docs/guide/mongodb.md). Run [setup](docs/guide/setup.md) separately from the web server and use a trusted identity for the first administrator.
+2. **Resolve the current user.** Use your verified session or a helper for [Better Auth](docs/guide/better-auth.md), [Supabase Auth](docs/guide/supabase.md) or [Firebase Authentication](docs/guide/firebase.md). Register the same stable ID in Propylon.
+3. **Protect each entry point.** Map a route to an operation. A [guard](docs/guide/http.md) stops denied requests before the handler runs. For [background jobs](docs/guide/jobs.md), check again when the work starts.
+4. **Test both outcomes.** Confirm a viewer can list invoices and cannot delete one. Check that a denied request leaves the invoice untouched. Repeat after changing or removing the role.
 
-Use `getUserId` from [Supabase Auth](docs/guide/supabase.md) or [Firebase Authentication](docs/guide/firebase.md) to verify bearer tokens in your server guard. Install only the SDK you use.
+### Pick a framework
 
-## Read the documentation
+| Guide | Where to check access |
+| --- | --- |
+| [Express](docs/frameworks/express.md) | `guard` middleware from `propylon/http/express` |
+| [Fastify](docs/frameworks/fastify.md) | `preHandler` with `guard` from `propylon/http/fastify` |
+| [Hono](docs/frameworks/hono.md) | `guard` middleware from `propylon/http/hono` |
+| [Next.js](docs/frameworks/nextjs.md) | `propylon/http/next` for Route Handlers and `propylon/http/next/action` for Server Actions |
+| [NestJS](docs/frameworks/nestjs.md) | A Nest guard that calls `checkOperation` |
+| [Web Request and Node.js](docs/frameworks/other.md) | `propylon/http/web` for Web handlers or a direct check in a Node server |
 
-Run this in the Propylon folder. Open the local URL printed by VitePress.
+## Go further
 
-```sh
-npm run docs:dev
-```
-
-`npm run docs:build` writes the finished website to `docs/.vitepress/dist`.
+- **Design your policy** with [features and roles](docs/guide/introduction.md), [operation rules](docs/guide/decisions.md) and [tenant boundaries](docs/guide/tenants.md).
+- **Manage access** with [role assignments and temporary grants](docs/guide/administration.md), [audit logs](docs/guide/audit-logs.md) and [browser controls](docs/guide/client.md).
+- **Use an existing ORM** with [Prisma](docs/orms/prisma.md), [Drizzle](docs/orms/drizzle.md) or [TypeORM](docs/orms/typeorm.md).
+- **Diagnose a denial** using the [decision API](docs/reference/decisions.md), [result codes](docs/reference/codes.md) and [configuration defaults](docs/reference/configuration.md).
+- **Prepare for deployment** with [access tests](docs/guide/testing.md) and the [production and recovery guide](docs/guide/production.md).
 
 ## Work on Propylon
 
-Use Node.js 24 for development. Source code lives in `src/`. The public exports start in `index.ts`. Look in `core/` for permission rules, `runtime/` for checks and caching, `admin/` for changes, and `setup/` for initialization. Each storage adapter has its own directory.
+For contributors, use Node.js 24 in the repository root. Install dependencies and run the same example shown above.
 
-See the [release guide](RELEASING.md) for npm publishing.
+```sh
+npm ci
+npm run demo
+npm run docs:dev
+```
 
-| Command | What it does |
-|---|---|
-| `npm run typecheck` | Builds the package and checks the types, also of the tests |
-| `npm run lint` | Finds likely mistakes with oxlint |
-| `npm run format` | Formats the code with Prettier. `npm run format:check` only reports |
+Open the local address printed by VitePress. From a second terminal, run `npm test` to build the library, type-check the tests and exercise the examples. The PostgreSQL tests start a temporary database. The MongoDB tests use Docker and skip when it is unavailable.
 
-`npm test` builds the package, checks the types and runs every test. The PostgreSQL tests start a real temporary server.
-The MongoDB tests do the same with Docker, and are skipped when Docker is not running.
-The code examples are files in `docs/snippets`, and the tests run them too, except the ones for Next.js and NestJS.
+Run `npm run lint`, `npm run format:check` and `npm run docs:build` before submitting changes. See the [release guide](RELEASING.md) for the npm publishing workflow.
+
+## License
+
+Released under the [MIT License](LICENSE).

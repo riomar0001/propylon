@@ -2,6 +2,10 @@
   "name": "propylon",
   "version": "0.1.0",
   "description": "Feature-gated role-based access control for TypeScript and Node.js.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/riomar0001/propylon.git"
+  },
   "type": "module",
   "sideEffects": false,
   "engines": {

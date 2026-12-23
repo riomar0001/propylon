@@ -3,6 +3,25 @@
   "version": "0.1.0",
   "license": "MIT",
   "description": "Feature-gated role-based access control for TypeScript and Node.js.",
+  "keywords": [
+    "rbac",
+    "access-control",
+    "authorization",
+    "permissions",
+    "roles",
+    "multi-tenant",
+    "feature-flags",
+    "audit-log",
+    "typescript",
+    "express",
+    "fastify",
+    "hono",
+    "nextjs",
+    "nestjs",
+    "postgresql",
+    "mongodb"
+  ],
+  "author": "riomar0001",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/riomar0001/propylon.git"

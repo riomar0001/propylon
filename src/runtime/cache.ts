@@ -15,15 +15,9 @@ interface Entry<T> {
 export class LocalCache<T> {
   readonly #entries = new Map<string, Entry<T>>();
   readonly #maxEntries: number;
-  #generation = 0;
 
   constructor(maxEntries: number) {
     this.#maxEntries = maxEntries;
-  }
-
-  /** Changes at each eviction. A value that was loaded under an older generation must not be stored. */
-  get generation(): number {
-    return this.#generation;
   }
 
   get(key: string, monotonicMs: number): T | undefined {
@@ -35,8 +29,7 @@ export class LocalCache<T> {
     return entry.value;
   }
 
-  set(key: string, scope: string, value: T, expiresAt: number, generation: number): void {
-    if (generation !== this.#generation) return;
+  set(key: string, scope: string, value: T, expiresAt: number): void {
     this.#entries.delete(key);
     this.#entries.set(key, { scope, value, expiresAt });
     if (this.#entries.size <= this.#maxEntries) return;
@@ -44,13 +37,15 @@ export class LocalCache<T> {
     if (!oldest.done) this.#entries.delete(oldest.value);
   }
 
+  deleteIfSame(key: string, value: T): void {
+    if (this.#entries.get(key)?.value === value) this.#entries.delete(key);
+  }
+
   evictScope(scope: string): void {
-    this.#generation += 1;
-    for (const [key, entry] of [...this.#entries]) if (entry.scope === scope) this.#entries.delete(key);
+    for (const [key, entry] of this.#entries) if (entry.scope === scope) this.#entries.delete(key);
   }
 
   clear(): void {
-    this.#generation += 1;
     this.#entries.clear();
   }
 }

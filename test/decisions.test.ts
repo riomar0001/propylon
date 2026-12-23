@@ -92,6 +92,32 @@ test('assertAllowed throws a typed error with a public payload only (LIB-19)', a
   });
 });
 
+test('a rejected async error hook leaves the denial intact', async () => {
+  const storage = createMemoryAdapter();
+  const rbac = createRbac({
+    tenancy: 'single',
+    catalog,
+    operations,
+    storage,
+    onError: async () => {
+      throw new Error('logger offline');
+    },
+  });
+  storage.faults.failNextRead();
+  assert.equal((await rbac.checkOperation('root', 'readDoc')).allowed, false);
+});
+
+test('parallel checks share one read and retry after a failed load', async () => {
+  const { storage, rbac } = await createWorld();
+  const reads = countReads(storage);
+  storage.faults.failNextRead();
+  const failed = await Promise.all([rbac.checkOperation('root', 'readDoc'), rbac.checkOperation('root', 'editDoc')]);
+  assert.ok(failed.every((result) => !result.allowed && result.code === 'INTERNAL_ERROR'));
+  assert.equal(reads(), 1);
+  assert.equal((await rbac.checkOperation('root', 'readDoc')).allowed, true);
+  assert.equal(reads(), 2);
+});
+
 function countReads(storage: StorageAdapter) {
   let reads = 0;
   const load = storage.loadDecisionSnapshot.bind(storage);

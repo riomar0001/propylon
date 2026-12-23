@@ -69,6 +69,7 @@ function requirementOf(name: string, operation: Operation, extra: PermissionSet)
     if (!isEmptySet(extra)) throw new TypeError(`propylon: operation "${name}" declares no conditional permissions`);
     return {};
   }
+  if (isEmptySet(extra)) return operation.require;
   const undeclared = listPermissions(extra).find(
     ({ feature, action }) => !hasPermission(operation.conditionalRequire, feature, action),
   );
@@ -86,10 +87,9 @@ function sourceState(period: StoredPeriod, at: number): SourceState {
   return hasNotEnded(period, at) ? 'scheduled' : 'expired';
 }
 
-/** Runs decisions and changes for every scope. It never throws: a failure is a denial or an error result. */
 export class Engine {
   readonly settings: Settings;
-  readonly #cache: LocalCache<DecisionSnapshot>;
+  readonly #cache: LocalCache<Promise<DecisionSnapshot>>;
   readonly #reported = new Set<string>();
 
   constructor(settings: Settings) {
@@ -107,9 +107,9 @@ export class Engine {
 
   report(error: unknown, context: ErrorContext): void {
     try {
-      this.settings.onError(error, context);
+      void Promise.resolve(this.settings.onError(error, context)).catch(() => {});
     } catch {
-      // The hook is the last place to report to. A broken logger must not change a decision (FLT-9).
+      // Logging failures must leave the decision intact.
     }
   }
 
@@ -200,10 +200,16 @@ export class Engine {
     const startedAt = clock.monotonicMs();
     const hit = this.#cache.get(key, startedAt);
     if (hit !== undefined) return hit;
-    const { generation } = this.#cache;
-    const snapshot = this.#reportUnknown(scope, registry, await storage.loadDecisionSnapshot(scope, userId));
-    this.#cache.set(key, scopeKey(scope), snapshot, startedAt + cacheTtlMs, generation);
-    return snapshot;
+    const pending = storage
+      .loadDecisionSnapshot(scope, userId)
+      .then((snapshot) => this.#reportUnknown(scope, registry, snapshot));
+    this.#cache.set(key, scopeKey(scope), pending, startedAt + cacheTtlMs);
+    try {
+      return await pending;
+    } catch (error) {
+      this.#cache.deleteIfSame(key, pending);
+      throw error;
+    }
   }
 
   async #loadShared(scope: Scope, registry: Registry, userId: string): Promise<DecisionSnapshot> {
@@ -224,7 +230,6 @@ export class Engine {
         await cacheStore.delete(key);
       }
     } catch (error) {
-      // The store below holds the truth, so a cache that is down costs time and not correctness.
       this.report(error, context);
     }
     const snapshot = this.#reportUnknown(scope, registry, await storage.loadDecisionSnapshot(scope, userId));
@@ -232,14 +237,12 @@ export class Engine {
       try {
         await cacheStore.set(key, JSON.stringify(snapshot), cacheTtlMs);
       } catch (error) {
-        // As above: the answer does not depend on the cache.
         this.report(error, context);
       }
     }
     return snapshot;
   }
 
-  /** Tells operators once about each saved permission that the catalog does not know (STO-15). */
   #reportUnknown(scope: Scope, registry: Registry, snapshot: DecisionSnapshot): DecisionSnapshot {
     for (const permission of unknownPermissions(snapshot, registry)) {
       const key = `${scopeKey(scope)} ${permission}`;
@@ -253,7 +256,6 @@ export class Engine {
     return snapshot;
   }
 
-  /** Effective access for the person's own screens. May come from the cache. */
   async access(
     scope: Scope,
     registry: Registry,
@@ -265,7 +267,6 @@ export class Engine {
     return { snapshot, state, access: evaluateAccess(state, now), now };
   }
 
-  /** Turns rejections into results and hides the cause of everything else (FLT-1, API-7). */
   async attempt<T>(context: ErrorContext, work: () => Promise<MutationResult<T>>): Promise<MutationResult<T>> {
     try {
       return await work();

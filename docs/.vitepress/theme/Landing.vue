@@ -13,7 +13,7 @@ const invoiceAction = ref<'view' | 'delete'>('delete');
 
 const toolGroups = [
   {
-    title: 'Where Propylon keeps its data',
+    title: 'Storage adapters',
     tools: [
       { name: 'PostgreSQL', note: 'Built in', logo: 'postgresql', link: '/guide/postgres' },
       { name: 'MongoDB', note: 'Built in', logo: 'mongodb', link: '/guide/mongodb' },
@@ -23,12 +23,13 @@ const toolGroups = [
   {
     title: 'Authentication',
     tools: [
+      { name: 'Better Auth', note: 'Sessions', logo: 'betterauth', link: '/guide/better-auth' },
       { name: 'Supabase', note: 'Supabase Auth', logo: 'supabase', link: '/guide/supabase' },
       { name: 'Firebase', note: 'Firebase Auth', logo: 'firebase', link: '/guide/firebase' },
     ],
   },
   {
-    title: 'ORMs that work next to it',
+    title: 'ORM integrations',
     tools: [
       { name: 'Prisma', note: 'Setup guide', logo: 'prisma', link: '/orms/prisma' },
       { name: 'Drizzle', note: 'Setup guide', logo: 'drizzle', link: '/orms/drizzle' },
@@ -61,10 +62,13 @@ const log = [
       </Scene3d>
       <p class="tag">Access control for Node.js</p>
       <h1 id="hero-title">Decide who can do what in your app</h1>
-      <p class="lead">Your server asks Propylon before it does something for a person. Propylon answers yes or no.</p>
+      <p class="lead">
+        Define what each operation requires. Give users roles, set time limits and check access before your server
+        changes data.
+      </p>
       <div class="actions">
-        <a class="bracket" :href="withBase('/guide/installation')">Install</a>
-        <a class="plain" :href="withBase('/guide/getting-started')">Quick start</a>
+        <a class="bracket" :href="withBase('/guide/getting-started')">Quick start</a>
+        <a class="plain" href="https://github.com/riomar0001/propylon">GitHub ↗</a>
       </div>
       <AccessDemo class="hero-demo" />
     </section>
@@ -213,11 +217,11 @@ const log = [
     <section class="start" aria-labelledby="start-title">
       <div class="hills far" aria-hidden="true" />
       <div class="hills" aria-hidden="true" />
-      <h2 id="start-title">Try it with two small files</h2>
+      <h2 id="start-title">Run your first access check</h2>
       <Scene3d class="key" name="key" />
       <div>
-        <p>You need Node.js 20 or later. You do not need a database.</p>
-        <a class="bracket" :href="withBase('/guide/installation')">Install</a>
+        <p>Install Propylon with npm and try both outcomes in memory.</p>
+        <a class="bracket" :href="withBase('/guide/getting-started')">Start the tutorial</a>
       </div>
     </section>
 
@@ -502,7 +506,7 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 40px 32px;
+  gap: 40px 20px;
   padding: 0 16px 72px;
   text-align: center;
 }
@@ -525,7 +529,7 @@ h2 {
 }
 
 .tools li {
-  width: 144px;
+  width: 132px;
 }
 
 .tools a {

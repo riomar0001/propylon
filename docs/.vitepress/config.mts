@@ -10,15 +10,21 @@ export default defineConfig({
       // VitePress fills imported snippet regions during rendering.
       const renderFence = md.renderer.rules.fence!;
       md.renderer.rules.fence = (...args) => {
-        const html = renderFence(...args);
         const [tokens, index, , env] = args;
         const block = tokens[index]!;
+        // VitePress strips the title from `info` while rendering, so read it first.
+        const title = block.info.match(/\[(.+)\]/)?.[1];
+        const html = renderFence(...args);
         const lines = block.content.split('\n');
         const longLine = lines.find((line) => line.trimEnd().length > 74);
         if (longLine && process.env.NODE_ENV === 'production') {
           throw new Error(`${env.path}: wrap this example at 74 characters or fewer\n${longLine}`);
         }
-        return html;
+        if (!title) return html;
+        return html.replace(
+          /<span class="lang">.*?<\/span>/,
+          () => '<span class="snippet-title">' + md.utils.escapeHtml(title) + '</span>',
+        );
       };
 
       // Preserve table attributes alongside VitePress's keyboard focus target.
@@ -55,6 +61,11 @@ export default defineConfig({
   // three.js is one large file. Only the home page loads it, after the text is on the screen.
   vite: { server: { fs: { allow: ['..'] } }, build: { chunkSizeWarningLimit: 700 } },
   themeConfig: {
+    socialLinks: [{ icon: 'github', link: 'https://github.com/riomar0001/propylon' }],
+    editLink: {
+      pattern: 'https://github.com/riomar0001/propylon/edit/main/docs/:path',
+      text: 'Edit this page on GitHub',
+    },
     logo: '/favicon.svg',
     search: { provider: 'local' },
     outline: { level: [2, 3] },
@@ -69,65 +80,69 @@ export default defineConfig({
         items: [
           { text: 'Quick start', link: '/guide/getting-started' },
           { text: 'Installation', link: '/guide/installation' },
-          { text: 'Compare with other libraries', link: '/guide/comparison' },
+          { text: 'Features and roles', link: '/guide/introduction' },
+          { text: 'How decisions work', link: '/guide/decisions' },
+          { text: 'Migrate an existing app', link: '/guide/migration' },
+          { text: 'Choosing a library', link: '/guide/comparison' },
         ],
       },
       {
-        text: 'Your framework',
+        text: 'Connect your server',
         items: [
+          { text: 'Persistent setup', link: '/guide/setup' },
+          { text: 'Route guards', link: '/guide/http' },
           { text: 'Express', link: '/frameworks/express' },
-          { text: 'Next.js', link: '/frameworks/nextjs' },
-          { text: 'Hono', link: '/frameworks/hono' },
           { text: 'Fastify', link: '/frameworks/fastify' },
+          { text: 'Hono', link: '/frameworks/hono' },
+          { text: 'Next.js', link: '/frameworks/nextjs' },
           { text: 'NestJS', link: '/frameworks/nestjs' },
-          { text: 'Another framework', link: '/frameworks/other' },
+          { text: 'Web and Node.js', link: '/frameworks/other' },
         ],
       },
       {
         text: 'Authentication',
         items: [
-          { text: 'Supabase', link: '/guide/supabase' },
-          { text: 'Firebase', link: '/guide/firebase' },
+          { text: 'Better Auth', link: '/guide/better-auth' },
+          { text: 'Supabase Auth', link: '/guide/supabase' },
+          { text: 'Firebase Authentication', link: '/guide/firebase' },
         ],
       },
       {
-        text: 'Your ORM',
+        text: 'Manage access',
         items: [
+          { text: 'Users and roles', link: '/guide/administration' },
+          { text: 'Audit logs', link: '/guide/audit-logs' },
+          { text: 'Multiple tenants', link: '/guide/tenants' },
+          { text: 'Browser controls', link: '/guide/client' },
+          { text: 'Jobs and live connections', link: '/guide/jobs' },
+        ],
+      },
+      {
+        text: 'Storage and ORMs',
+        items: [
+          { text: 'PostgreSQL', link: '/guide/postgres' },
+          { text: 'MongoDB', link: '/guide/mongodb' },
           { text: 'Prisma', link: '/orms/prisma' },
           { text: 'Drizzle', link: '/orms/drizzle' },
           { text: 'TypeORM', link: '/orms/typeorm' },
+          { text: 'Custom storage', link: '/guide/custom-store' },
         ],
       },
       {
-        text: 'Learn more',
+        text: 'Test and deploy',
         items: [
-          { text: 'The basic words', link: '/guide/introduction' },
-          { text: 'How Propylon decides', link: '/guide/decisions' },
-          { text: 'Manage users and roles', link: '/guide/administration' },
-          { text: 'Read audit logs', link: '/guide/audit-logs' },
-          { text: 'More about guards', link: '/guide/http' },
-          { text: 'Show and hide buttons', link: '/guide/client' },
-          { text: 'Background jobs and WebSockets', link: '/guide/jobs' },
-          { text: 'Several customers in one app', link: '/guide/tenants' },
-        ],
-      },
-      {
-        text: 'Go live',
-        items: [
-          { text: 'Store data in PostgreSQL', link: '/guide/postgres' },
-          { text: 'Store data in MongoDB', link: '/guide/mongodb' },
-          { text: 'Test your access rules', link: '/guide/testing' },
-          { text: 'Before you go live', link: '/guide/production' },
-          { text: 'Use another database', link: '/guide/custom-store' },
+          { text: 'Testing access', link: '/guide/testing' },
+          { text: 'Production and recovery', link: '/guide/production' },
         ],
       },
       {
         text: 'Reference',
         items: [
-          { text: 'Settings', link: '/reference/configuration' },
-          { text: 'Administration methods', link: '/reference/administration' },
+          { text: 'Package imports', link: '/reference/entry-points' },
+          { text: 'Configuration', link: '/reference/configuration' },
+          { text: 'Decision API', link: '/reference/decisions' },
+          { text: 'Administration API', link: '/reference/administration' },
           { text: 'Result codes', link: '/reference/codes' },
-          { text: 'What to import from where', link: '/reference/entry-points' },
         ],
       },
     ],

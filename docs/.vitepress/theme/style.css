@@ -237,7 +237,19 @@
 }
 
 .vp-doc div[class*='language-']:has(> button.copy) {
-  padding-top: 44px;
+  padding-top: 0;
+}
+
+.vp-doc div[class*='language-'] > .snippet-title,
+.vp-doc div[class*='language-'] > span.lang {
+  position: static;
+  display: block;
+  min-height: 44px;
+  padding: 12px 56px 10px 24px;
+  color: var(--vp-c-text-2);
+  font: 500 13px/20px var(--vp-font-family-mono);
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--vp-c-divider);
 }
 
 .vp-doc div[class*='language-'] > button.copy {
@@ -246,12 +258,8 @@
   opacity: 0.8;
 }
 
-.vp-doc div[class*='language-'] > span.lang {
-  inset: 10px auto auto 24px;
-}
-
 .vp-doc div[class*='language-']:has(> button.copy) pre {
-  padding-top: 4px;
+  padding-top: 14px;
 }
 
 .vp-doc div[class*='language-'] pre,

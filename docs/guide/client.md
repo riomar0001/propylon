@@ -1,40 +1,49 @@
-# Show and hide buttons
+# Display access in the browser
 
-Show the "Delete" button only to people who may delete.
+A viewer should see an invoice without a delete button. An administrator should see the control and still have the server check the operation when it is clicked. The browser view is a snapshot for presentation. A user can modify it, and access can change while the page is open.
 
-::: warning Hiding a button protects nothing
-Anybody can change a page in their own browser. Your server must still check every request.
-:::
+## Return the current account’s access
 
-## 1. Send the access to the page
+In an authenticated server route, call `myAccess` with the verified user ID. For a tenant route, pass the parsed tenant ID first. Return the successful data and handle a denial before serializing anything.
 
-On your server, return the `data` of this call from a route:
+```ts [access-route.ts]
+import { toErrorBody } from 'propylon/http';
 
-```ts
 const result = await rbac.admin.myAccess(userId);
+if (!result.ok) {
+  const error = toErrorBody(result);
+  if (!error) return new Response(null, { status: 500 });
+  return Response.json(error.body, { status: error.status });
+}
+return Response.json(result.data, {
+  headers: { 'Cache-Control': 'private, no-store' },
+});
 ```
 
-## 2. Ask in the browser
+## Choose which controls to render
 
-<<< @/snippets/client.ts#view{ts}
+The browser imports only `propylon/client`. The functions below use these types from that entry point.
 
-Load the access again when the server refuses something. The person's role may have changed.
+```ts [controls.ts]
+import type { FeatureView, MyAccess, RoleView } from 'propylon/client';
+```
 
-## Build a page to edit roles
+<<< @/snippets/client.ts#view{ts} [controls.ts]
 
-`describeRole` gives you one checkbox for each permission:
+Pass the data returned by your route to `invoiceButtons`. A view-only role produces two false flags. Refresh the data after a refusal or role update. Clear the previous view immediately on sign-out or a tenant switch.
 
-<<< @/snippets/client.ts#editor{ts}
+## Build a role editor
 
-You get `role` from `rbac.admin.getRole` and `features` from `rbac.admin.listFeatures`.
+Load the saved role with `getRole`, the feature list with `listFeatures` and the editor’s own access with `myAccess`. Check each result before passing its `data` into the form.
 
-When somebody clicks a checkbox, `togglePermission` gives you the new permissions:
+<<< @/snippets/client.ts#editor{ts} [controls.ts]
 
-<<< @/snippets/client.ts#toggle{ts}
+`isSelected` reflects the saved role. `canGive` helps disable choices the editor cannot grant. The server also checks time limits and restrictions when you save. Show `describeRole(...).unused` separately so users understand permissions left behind by a catalog change.
 
-It also selects `view` when you select another action.
+## Change a checkbox and save
 
-::: details Two details
-- `describeRole` also returns `unused`: saved permissions that your app no longer uses. Show them separately.
-- If you use [your own actions](/reference/configuration#features), pass `{ actions, baseAction }` as the last argument of `togglePermission`.
-:::
+<<< @/snippets/client.ts#toggle{ts} [controls.ts]
+
+The helper returns a new permission set. Selecting edit also selects the base action. Clearing the base action removes the other selected actions for that feature. With a [custom catalog](/reference/configuration#features), pass `{ actions, baseAction }` as the fourth argument.
+
+Submit the full permission set and the role version you loaded. On [a version conflict](/guide/administration#when-two-people-edit-the-same-thing), reload the role and let the administrator reconcile the changes.

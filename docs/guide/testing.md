@@ -2,13 +2,22 @@
 
 You can test who may do what without a database and without waiting. The memory storage is made for this, and `propylon/testing` adds a clock that you control.
 
-The examples use the test runner of Node.js. They work the same way in Vitest and Jest.
+Save the [reusable policy](/guide/decisions#define-a-reusable-policy) as `rules.ts`. In a Node.js 24 ES module project, start `access.test.ts` with these imports. Append the tests below and run `node --test access.test.ts`. Each test creates its own store so the order of execution cannot affect the result.
+
+```ts [access.test.ts]
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createRbac } from 'propylon';
+import { createMemoryAdapter } from 'propylon/memory';
+import { bootstrapAdmin, seed } from 'propylon/setup';
+import { catalog, operations } from './rules.ts';
+```
 
 ## Test that access ends
 
 A user gets access for one hour. You do not want to wait an hour to see it end, so move the clock:
 
-<<< @/snippets/testing.ts#clock{ts}
+<<< @/snippets/testing.ts#clock{ts} [access.test.ts]
 
 Give the same `clock` to `seed`, `bootstrapAdmin` and `createRbac`.
 
@@ -16,7 +25,7 @@ Give the same `clock` to `seed`, `bootstrapAdmin` and `createRbac`.
 
 The memory storage can fail on purpose. Use this to see how your app behaves:
 
-<<< @/snippets/testing.ts#fault{ts}
+<<< @/snippets/testing.ts#fault{ts} [access.test.ts]
 
 There are four kinds of failure. Each one happens once and then stops.
 
@@ -35,7 +44,7 @@ There are four kinds of failure. Each one happens once and then stops.
 
 A small change in the catalog can change who gets in. This test fails when somebody changes a feature, so the change shows up in the code review:
 
-<<< @/snippets/testing.ts#snapshot{ts}
+<<< @/snippets/testing.ts#snapshot{ts} [access.test.ts]
 
 ::: warning Never use the key of a removed feature again
 Say you delete the feature `reports`, and a year later you add a new one with the same key. Old roles may still contain `reports`, and the people with those roles would get into the new feature.

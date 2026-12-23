@@ -1,24 +1,23 @@
-# Background jobs and WebSockets
+# Background jobs and live connections
 
-A person can lose access while something is still running. So check again.
+Permissions can change between a request and the work it starts. A queued export may run after a role expires. A socket may remain open after an account is suspended. Choose the point where data leaves your system and check access there.
 
 ## Background jobs
 
-Check when the job **starts to run**, not only when somebody asks for it:
+When queuing a job, store the authenticated requester’s ID and the intended tenant with the job. In the worker, load those trusted values and check the operation again immediately before starting work.
 
-<<< @/snippets/jobs.ts#job{ts}
+<<< @/snippets/jobs.ts#job{ts} [jobs.ts]
 
-- `onBehalfOf` is the person who started the job. Propylon checks this person.
-- `actorId` is a name for your worker.
+`actorId` identifies the worker in the audit log. `onBehalfOf` identifies the account whose access the worker uses. Pass `job.actor` to administration methods to preserve both identities. The example uses `exportInvoices` from the [extended policy](/guide/decisions#define-a-reusable-policy).
 
-If the job changes roles, pass `job.actor` as the first argument of the `rbac.admin` methods. The audit log then shows both names.
+If the account has lost access, `assertAllowed` throws. Stop the export and record the denial. For long jobs, consider another check before releasing a generated download. Do not blindly retry a permission denial.
 
 ## WebSockets
 
-Check once with `checkOperation` before you open the connection. Then let Propylon check again every 30 seconds:
+Check `listInvoices` before accepting a subscription. After it succeeds, create a guard for that connection and close the socket from `onDenied`. The example logs the denial so it can run without a socket server.
 
-<<< @/snippets/jobs.ts#connection{ts}
+<<< @/snippets/jobs.ts#connection{ts} [connections.ts]
 
-Close the connection in `onDenied`. Call `guard.stop()` when the connection closes.
+In your application, move `guard.stop()` into the connection’s close handler. Calling it immediately cancels the timer. The interval follows `cacheTtlMs`, or 30 seconds when caching is disabled. Each scheduled check reads fresh access data.
 
-With [several customers](/guide/tenants), both also need a `tenantId`.
+A subscription check covers only the named operation. Authorize separate messages such as a deletion independently. In [multi-tenant apps](/guide/tenants), include `tenantId` in both job and connection options.

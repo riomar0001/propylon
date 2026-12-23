@@ -1,35 +1,40 @@
-# The basic words
+# Features, permissions and roles
 
-The examples use an invoicing app. An administrator manages access and a viewer reads invoices.
+Imagine a billing team that needs to read invoices every day. A smaller group can delete duplicates. You want to change who belongs to each group without editing every endpoint.
 
-| Word | Meaning | Example |
+Propylon lets your server describe each task once. Administrators can then change which users have the permissions those tasks require.
+
+## Follow one request
+
+A signed-in user selects **Delete invoice**. The server looks up the account ID in the session and calls `rbac.checkOperation(userId, 'deleteInvoice')`.
+
+1. **The operation** is the task the server intends to perform. Its definition requires `invoices: view` and `invoices: delete`.
+2. **The feature** is the area of the app called `invoices`. Its current status determines whether it is available.
+3. **The permissions** describe individual actions on that feature. A user with only `view` can read invoices but cannot delete one.
+4. **The decision** is the result the server enforces. If any required permission is missing, the handler stops before deleting data.
+
+The invoice ID is deliberately absent from that call. Your app still checks which organization owns the invoice and whether the user may touch that particular record.
+
+## Choose where to make a change
+
+| Change you want | Where to make it | Effect |
 |---|---|---|
-| **Feature** | A part of your app that you can switch on or off | Invoices |
-| **Action** | What people do with a feature | `view`, `create`, `edit`, `delete` |
-| **Permission** | One action on one feature | View invoices |
-| **Role** | A set of permissions with a name | "Viewer" may view invoices |
-| **Grant** | One extra permission for one person | A viewer may also edit invoices until Friday |
-| **Operation** | One thing that your server does | `deleteInvoice` |
-| **System Admin** | The built-in administrator role | An administrator who manages roles |
+| Add the ability to approve invoices | Catalog and operation definitions | Introduces an action that the server can check. |
+| Let everyone in Billing edit invoices | Update the Billing role | Changes access for all holders of that role. |
+| Give one person a week of edit access | Create a time-limited grant | Adds permission to one account until the end time. |
+| Bring a new member into Billing | Assign the Billing role | Associates the role with that account. |
+| Pause invoicing during maintenance | Set the feature to `off` | Blocks invoice operations without removing assignments. |
 
-You write **features** and **operations** in your code. You change **roles** and **people** while the app runs.
+A **role** groups permissions. An **assignment** connects the role to a user. A **grant** gives an individual action directly. Active sources add together. Removing an assignment can leave access in place if another role or grant still supplies it.
 
-## Check operations instead of role names
+## Separate setup from everyday requests
 
-```ts
-if (user.role === 'admin' || user.role === 'clerk') { /* ... */ }
-```
+At deployment, `seed` creates missing records from the definitions. The first administrator is established by `bootstrapAdmin`. At application startup, `createRbac` connects the same definitions to storage. During a request, your handler uses that instance to check access.
 
-With this code, each new role means a change in many places. With Propylon, your code asks about the operation, and the roles can change freely:
+The built-in **System Admin** can manage access and use supported actions on enabled or internal features. Switching a feature off also blocks System Admins. In a multi-tenant app, a platform administrator and a tenant administrator have different scopes.
 
-```ts
-const decision = await rbac.checkOperation(userId, 'deleteInvoice');
-```
+## Responsibilities your app keeps
 
-## What Propylon does not do
+Your app authenticates users, expires sessions, validates inputs, scopes database queries and enforces record ownership. Propylon handles operation-level permissions, roles, feature availability and changes to access. Browser helpers can display the available actions, but every protected action still needs a server check.
 
-- It does not sign people in. Your own sign-in does that.
-- It does not know who owns a record. A rule such as "only your own invoices" stays in your code.
-- It has no screens.
-
-**Next:** [How Propylon decides](/guide/decisions)
+Continue with [how decisions work](/guide/decisions) or [managing roles](/guide/administration).

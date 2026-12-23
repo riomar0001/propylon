@@ -8,7 +8,7 @@ This guide shows how to find the reason for an account suspension. Propylon reco
 
 This example continues [the administration guide](/guide/administration). The administrator (`admin-1`) suspends an account (`user-1`). Both values are user IDs. Pass a request ID from your server so you can find the corresponding request later.
 
-```ts
+```ts [admin.ts]
 const result = await rbac.admin.suspendUser(
   { actorId: 'admin-1', requestId: 'req-42' },
   { userId: 'user-1', reason: 'Left the company' },
@@ -22,7 +22,7 @@ Keep tokens, passwords and sensitive personal details out of reasons.
 
 The first argument identifies the reader. The filter’s `targetId` identifies the account you are investigating. The returned `actorId` tells you who made each change. The reader needs `audit-log:view`. In a real route, replace `'admin-1'` with the authenticated user ID.
 
-<<< @/snippets/admin.ts#audit{ts}
+<<< @/snippets/admin.ts#audit{ts} [audit.ts]
 
 The newest entry comes first. For the example above, look for `admin-1 suspend_user Left the company` after the timestamp.
 
@@ -39,13 +39,13 @@ Filters combine. For example, `{ actorId: 'admin-1', targetId: 'user-1', operati
 
 The default page size is 50. Choose a `limit` from 1 to 200. Continue with the previous page's `nextBeforeSequence` until it is `null`. The cursor excludes the last entry already shown.
 
-<<< @/snippets/admin.ts#audit-next{ts}
+<<< @/snippets/admin.ts#audit-next{ts} [audit.ts]
 
 ## Choose the right scope
 
 In a [multi-tenant app](/guide/tenants), use the tenant context resolved by your server. Each call checks the reader in that scope.
 
-```ts
+```ts [audit.ts]
 // Changes inside Acme
 const tenantPage = await rbac.admin.readAuditLog(acme.data, 'admin-1', {
   limit: 20,

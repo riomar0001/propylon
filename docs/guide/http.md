@@ -1,69 +1,72 @@
-# More about guards
+# Protect server routes
 
-First, add guards to your app: [Express](/frameworks/express), [Next.js](/frameworks/nextjs), [Hono](/frameworks/hono), [Fastify](/frameworks/fastify), [NestJS](/frameworks/nestjs) or [another framework](/frameworks/other). This page shows what else you can do.
+A guard connects a request to an operation. It resolves the current identity, asks Propylon for a decision and stops denied requests before your handler runs. Use this guide when adding guards to an existing server. For a complete app, start with a [framework example](/frameworks/express).
 
 ## Choose your guard
 
-Import `guard` from the module for your framework. The first two arguments are always the RBAC instance and the operation name.
+Every module exports `guard`. The first two arguments are the shared `rbac` instance and the operation name. Middleware takes an options object next. Web handlers and actions also take the function to run on success.
 
-| Where the check runs | Import path | What `guard` returns |
+| Server | Import path | Where the result goes |
 |---|---|---|
-| Express | `propylon/http/express` | Route middleware |
-| Fastify | `propylon/http/fastify` | A `preHandler` hook |
-| Hono | `propylon/http/hono` | Route middleware |
-| Next.js Route Handler | `propylon/http/next` | A handler returning a `Response` |
-| Next.js Server Action | `propylon/http/next/action` | A function returning a success or error result |
-| Web Request API | `propylon/http/web` | A handler returning a `Response` |
+| [Express](/frameworks/express) | `propylon/http/express` | Middleware before the handler |
+| [Fastify](/frameworks/fastify) | `propylon/http/fastify` | The route’s `preHandler` |
+| [Hono](/frameworks/hono) | `propylon/http/hono` | Middleware before the handler |
+| [Next.js](/frameworks/nextjs) | `propylon/http/next` | A Route Handler returning a `Response` |
+| Next.js Server Action | `propylon/http/next/action` | A function returning a result with `ok` |
+| [Web Request API](/frameworks/other) | `propylon/http/web` | A handler returning a `Response` |
+
+For [NestJS](/frameworks/nestjs), use a Nest guard that calls `checkOperation`. A custom router can use `assertAllowed` and `toErrorBody`.
 
 ## Know who is asking
 
-After the guard has said yes, `accessOf` gives you the user ID:
+The following Express fragments assume `express`, the [shared instance](/guide/setup) and your own `userIdFromCookie` function. That function verifies the session and returns the account ID or `null`. Import the common helpers once.
 
-<<< @/snippets/http.ts#express{ts}
+```ts [server.ts]
+import { guard } from 'propylon/http/express';
+import {
+  accessOf,
+  assertAllRoutesDeclared,
+  expressRoutes,
+  toErrorBody,
+} from 'propylon/http';
+```
 
-It works in Express, Fastify and Hono. In a Next.js or Web route, your handler receives access as its second argument `(request, access) => ...`.
+<<< @/snippets/http.ts#express{ts} [server.ts]
 
-## Find a route that you forgot
-
-This throws an error and names each route without a guard. Call it in a test:
-
-<<< @/snippets/http.ts#routes{ts}
-
-- **Hono:** use `honoRoutes(app)`.
-- **Fastify:** call `fastifyRoutes(app)` before you add your routes. Check the list after `app.ready()`.
-
-Give public routes a guard too, with an operation that has `access: 'public'`. It lets everybody in.
+In Express and Fastify, call `accessOf(request)` after the guard succeeds. In Hono, pass the context. Calling it before the guard throws because the identity has not been established. Web handlers receive the verified access as a second argument.
 
 ## Let an administrator change roles
 
-The methods of `rbac.admin` check the permissions themselves. So the guard only checks that somebody is signed in:
+In the [extended policy](/guide/decisions#define-a-reusable-policy), `createRole` requires sign-in. The administration method checks the actual management permissions while writing the change. This avoids relying on a decision that may have become stale.
 
-<<< @/snippets/http.ts#admin-errors{ts}
+<<< @/snippets/http.ts#admin-errors{ts} [server.ts]
 
-`toErrorBody` turns a refused change into a status and a message that is safe to show. You can pass on `req.body` as it is, because Propylon checks every field.
+The handler sends the created record on success. On failure, `toErrorBody` returns an HTTP status and a public body. Keep raw error details in server logs.
 
 ## Ask for an extra permission
 
-Everybody who can view invoices may export them. But an export **with reports** also needs `view` on reports.
+An invoice export might optionally contain reports. Require invoice viewing on every request and declare report viewing as a permitted extra.
 
-Name the extra permission in the operation:
+<<< @/snippets/rules.ts#conditional{ts} [rules.ts]
 
-<<< @/snippets/start.ts#conditional{ts}
+This separate Web handler imports `guard` from `propylon/http/web`. Check the extra permission before fetching the optional report data. Without this second check the base operation only authorizes invoice access.
 
-For a Web handler, import `guard` from `propylon/http/web`. Check the extra permission only when the request includes reports.
+<<< @/snippets/web.ts#conditional{ts} [export.ts]
 
-<<< @/snippets/web.ts#conditional{ts}
-
-If `assertAllowed` throws a denial, the Web guard sends the error response. In Express, Fastify and Hono, use `toErrorBody(error)` in your error handler.
+The Web guard converts a thrown `RbacDeniedError` into an error response. For Express, Fastify or Hono, handle thrown denials with `toErrorBody` in your framework’s error handler.
 
 ## If you have several customers
 
-In an app with [several customers](/guide/tenants), also say which customer the request is for:
+A multi-tenant guard also needs `getTenantId`. This example assumes your server has already validated the hostname and that the first label of `acme.example.com` is a tenant identifier.
 
-<<< @/snippets/tenants.ts#guard{ts}
+<<< @/snippets/tenants.ts#guard{ts} [server.ts]
 
-Here it is the first part of the address: `acme` in `acme.example.com`.
+The guard checks membership and rejects conflicting tenant IDs in the body. In Express, mount the body parser first. Web handlers default to a 1 MiB body check limit. If you select `bodyCheck: 'manual'` for uploads, validate the tenant fields yourself with `assertBodyTenant` before processing data. Use the resolved tenant ID for every database query.
 
-::: details Requests with a body
-The guard refuses a body whose `tenantId` or `tenant_id` names another customer. In Express, put the guard after the body parser. For file uploads, set `bodyCheck: 'manual'` and call `assertBodyTenant` yourself.
-:::
+## Find a route that you forgot
+
+Run a coverage check after registering your routes. Give public endpoints an explicit `public` operation so a missing guard remains distinguishable from intentional anonymous access.
+
+<<< @/snippets/http.ts#routes{ts} [routes.test.ts]
+
+For Hono pass `honoRoutes(app)` instead. For Fastify, collect routes with `fastifyRoutes(app)` before registering them and check the returned list after `app.ready()`. This checks registration. Keep [request tests](/guide/testing) for what each route actually permits.

@@ -1,59 +1,60 @@
 # Installation
 
-Use Node.js 20 or newer for your app. To run the example directly from the repository, skip installation and go to [Quick start](/guide/getting-started).
+Propylon runs on the server. Install it in the package that handles requests or executes jobs. If your project has separate frontend and backend workspaces, start in the backend workspace.
 
-## 1. Choose your app folder
+## Check the runtime
 
-For an existing project, open the folder containing its `package.json`. For a new project, run these commands from the parent folder of the Propylon checkout.
+The library requires Node.js 20 or newer. These commands show which versions your terminal will use.
 
-```sh
-mkdir my-app
-cd my-app
-npm init -y
-npm pkg set type=module
+```sh [Terminal]
+node --version
+npm --version
 ```
 
-The examples use ES modules. If your existing project uses CommonJS, use `.mjs` for the two example files and change the import to `./access.mjs`.
+## Install from npm {#_2-install-one-copy}
 
-## 2. Install one copy
+Run this in the directory containing your server’s `package.json`.
 
-### From npm
-
-Once a release is published, run this in your app folder.
-
-```sh
+```sh [Terminal]
 npm install propylon
 ```
 
-### From a local checkout
+The package includes the access engine, framework guards, browser helpers, setup utilities, test tools and database adapters. Import each part by its [package path](/reference/entry-points). You never need to install `propylon/http` or `propylon/memory` separately.
 
-Before the first release, or to test local changes, open a second terminal in the Propylon repository and run
+## Choose the dependencies you need
 
-```sh
-npm ci
-npm pack --pack-destination ../my-app
-```
+The [quick start](/guide/getting-started) uses memory and needs only Propylon. For an existing application, add the relevant drivers or provider SDKs if they are missing.
 
-Replace `../my-app` with your app folder if it lives elsewhere. The pack command builds the library. Back in the app terminal, install the filename npm printed.
+| Integration | Install | Next step |
+|---|---|---|
+| PostgreSQL | `npm install pg` | [Reuse your connection pool](/guide/postgres) |
+| MongoDB | `npm install mongodb` | [Reuse your client](/guide/mongodb) |
+| Better Auth | `npm install better-auth` | [Verify a session](/guide/better-auth) |
+| Supabase Auth | `npm install @supabase/supabase-js` | [Verify an access token](/guide/supabase) |
+| Firebase Authentication | `npm install firebase-admin` | [Verify an ID token](/guide/firebase) |
 
-```sh
-npm install ./propylon-0.1.0.tgz
-```
+Propylon’s peer ranges start at `pg` 8.11 and `mongodb` 6.22. Check the runtime requirements of the specific SDK and framework versions you choose.
 
-## 3. Verify the import
+## Match your module system
 
-Run this in your app folder. It should print `function`.
+### JavaScript
 
-```sh
+The examples use ES modules. For a new project, run `npm init -y` and `npm pkg set type=module` before installing. If your existing app uses CommonJS, keep its module setting. Save the quick-start files as `access.mjs` and `check.mjs`, change the import to `./access.mjs` and run `node check.mjs`.
+
+### TypeScript
+
+Propylon includes its own declarations. Use TypeScript 5.4 or newer and enable `strict` so the compiler can narrow success and failure results. In a Node project that emits JavaScript directly, pair `module: "NodeNext"` with `moduleResolution: "NodeNext"`. Framework-managed projects can keep their existing module settings.
+
+If TypeScript cannot find declarations for `pg`, add `npm install -D @types/pg`.
+
+## Verify the installation
+
+This command checks package resolution without connecting to storage.
+
+```sh [Terminal]
 node -e "import('propylon').then(m => console.log(typeof m.createRbac))"
 ```
 
-| Problem | What to check |
-|---|---|
-| npm reports E404 | Use the local checkout until the package is available |
-| npm reports ENOENT | Confirm the archive name and folder match the output of `npm pack` |
-| Cannot find package | Run `npm ls propylon` in the app folder and repeat the install there if missing |
+Expect `function`. If it fails, run `npm ls propylon` in the same directory. An empty tree usually means you installed in a different workspace. For an unknown subpath, compare your import with the [entry point list](/reference/entry-points) and check the installed version.
 
-TypeScript declarations are included. Use TypeScript 5.4 or newer with strict mode enabled.
-
-[Create your first access rules](/guide/getting-started#set-up-your-own-app)
+Continue with [a first decision](/guide/getting-started#_2-create-the-access-rules) or [an existing application](/guide/migration).

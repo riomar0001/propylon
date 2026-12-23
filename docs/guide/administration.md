@@ -1,124 +1,84 @@
 # Manage users and roles
 
-Use `rbac.admin` to add people, create roles and take access away.
+Use `rbac.admin` when someone changes access through your application. Each method checks the caller’s authority and records successful changes in the [audit log](/guide/audit-logs).
 
-The first argument is always **the person who makes the change**. Here, `admin-1` is the administrator’s user ID and `user-1` is the account being managed. Propylon checks whether this person may do it.
+This walkthrough uses the [extended invoice policy](/guide/decisions#define-a-reusable-policy) and an initialized store with `admin-1` as the first administrator. Start with a fresh store for this example. The quick start already created `user-1`, whereas this walkthrough creates that account in step two.
 
-Every method returns a result:
+## Identify the caller and the target
 
-```ts
-const result = await rbac.admin.createRole('admin-1', input);
+In `rbac.admin.createUser('admin-1', input)`, the first argument identifies the administrator making the request. The `userId` in `input` identifies the new account. In a real route, obtain the administrator ID from a verified session. For [multi-tenant administration](/guide/tenants), prepend the parsed tenant ID.
 
-if (result.ok) {
-  // It worked. See result.data
-} else {
-  // It was refused. See result.code
-}
-```
+Check `result.ok` before using `result.data`. A refusal contains a `code` such as `ALREADY_EXISTS`. In a script, stop so later steps cannot accidentally use partial data. In an HTTP handler, [convert the failure to a public response](/guide/http#let-an-administrator-change-roles).
 
 ## Create a role
 
-<<< @/snippets/admin.ts#role{ts}
+Start with a role that can read invoices. The role name is for administrators. Propylon generates an ID for assignments, so save the returned role or look it up with `listRoles`.
 
-A role can hold only permissions that one of your operations uses.
+<<< @/snippets/admin.ts#role{ts} [admin.ts]
+
+The operation registry determines which actions are supported. If your app never checks `invoices:edit`, add an operation that uses it before granting that action.
 
 ## Add a user
 
-<<< @/snippets/admin.ts#user{ts}
+The application has already verified the account through its identity provider. Register that same ID in Propylon and assign the role explicitly.
 
-- `userId` is the ID from your sign-in.
-- `signInName` is a name such as an email address.
+<<< @/snippets/admin.ts#user{ts} [admin.ts]
 
-If the person already has an account, use `assignRole` in place of `createUser`.
-
-## Give new users a role automatically
-
-Create the role with `isDefault: true`:
-
-<<< @/snippets/admin.ts#default-role{ts}
-
-A new user without a `roleId` now gets this role.
-
-To choose another default role later, call `updateRole` with `isDefault: true` for that role. Only one role can be the default.
-
-::: info `starterRoles` is only a first setup
-The roles that you pass to `seed` are created when they are missing. `seed` never changes a role that exists, so it keeps the choices of your administrators. If you delete a starter role, also remove it from `starterRoles`. Otherwise the next `seed` creates it again.
-:::
-
-For existing accounts, call `ensureDefaultRole` at sign-in. It applies a pending default role once.
-
-<<< @/snippets/admin.ts#sign-in{ts}
+If the account exists, call `assignRole` instead. Pass the target `userId` and the returned `roleId`. Add a `period` for temporary membership. An active user can hold several roles at once.
 
 ## Give one extra permission
 
-A user who normally only views invoices needs to edit them for one week.
+A reviewer may need to edit invoices for one week while covering a shift. A grant lets you change this account alone while preserving everyone else’s read-only role.
 
-<<< @/snippets/admin.ts#grant{ts}
+<<< @/snippets/admin.ts#grant{ts} [admin.ts]
 
-After a week, the permission ends by itself. You must give a reason.
-
-## Take access away
-
-<<< @/snippets/admin.ts#remove{ts}
-
-- `revokeRole` takes one role away.
-- `suspendUser` blocks the person. `reactivateUser` ends the block.
-
-Also end the person's session in your own sign-in. Propylon does not know your sessions.
-
-The result has a list `givenAccess`. It shows the access that this person gave to others. That access stays, so check it.
+The grant requires a reason. Save its returned ID if you may need to call `revokeGrant` early. Once the grant expires, check whether another role still supplies the same action before assuming access ended.
 
 ## When two people edit the same thing
 
-Two administrators open the same role. If one saves first, the other must reload the role before saving to avoid overwriting that change.
+If the whole team needs edit access, change the role instead. Load it when opening the editor and submit the version you actually showed. The `permissions` field replaces the supported permission set, so include every action you intend to keep.
 
-So each role has a `version`. Send back the version that you loaded:
+<<< @/snippets/admin.ts#update{ts} [admin.ts]
 
-<<< @/snippets/admin.ts#update{ts}
-
-If somebody else saved first, you get `VERSION_CONFLICT` and nothing changes.
-
-`permissions` replaces the whole list. Always send all of them.
+On `VERSION_CONFLICT`, reload the role, show the intervening changes, and let the administrator review the new values. Automatically resubmitting with the newest version can overwrite another edit. In this example the role now grants edit access even after the one-week grant expires.
 
 ## Switch a feature on or off
 
-<<< @/snippets/admin.ts#feature{ts}
+Reports start as `internal` in the extended policy. To release them, read the stored feature version and change the status. Users still need their own report permissions.
 
-`status` can be `on`, `internal` or `off`. See [the three states](/guide/decisions#a-feature-has-three-states).
+<<< @/snippets/admin.ts#feature{ts} [admin.ts]
+
+Changing `defaultStatus` in source affects new records. Use `setFeatureStatus` for a feature already in storage. Read [feature states](/guide/decisions#a-feature-has-three-states) before using `off` during maintenance.
+
+## Take access away
+
+Revoking a role removes one source of access. Suspending a user blocks the account across this scope. The example performs both steps to show the distinction.
+
+<<< @/snippets/admin.ts#remove{ts} [admin.ts]
+
+End the user’s sessions in your identity system too. Inspect `givenAccess` on the result for access the user previously gave to others. Those assignments remain until reviewed and revoked separately. Reactivation restores the use of any permissions still in effect.
+
+## Give new users a role automatically
+
+A default role applies when `createUser` receives no explicit `roleId`. Set a default only when the permissions are appropriate for every new account.
+
+<<< @/snippets/admin.ts#default-role{ts} [admin.ts]
+
+Only one role can be the default. To switch it, call `updateRole` on the replacement with `isDefault: true`, the current version and its full permissions. Existing assignments remain. Editing a role’s permissions changes access for its current holders.
+
+For a previously registered user with a pending default assignment, run this after verifying sign-in. Repeated calls do not keep granting the same role.
+
+<<< @/snippets/admin.ts#sign-in{ts} [admin.ts]
 
 ## See who did what
 
-Read the [audit log](/guide/audit-logs) to see successful changes to access.
+An administrator with `audit-log:view` can inspect changes by account, actor or operation. Follow the [audit log walkthrough](/guide/audit-logs) to read the suspension above and load older entries.
 
-<<< @/snippets/admin.ts#audit{ts}
+## Administrative limits
 
-The newest entry comes first:
+- You cannot change your own access or edit a role you hold.
+- Delegated access cannot outlast the administrator’s own authority. Under the default removal policy, the administrator must also hold permissions they remove.
+- The built-in system role cannot be rewritten or deleted. A permanent System Admin must remain.
+- The first administrator is the owner under the default policy. To transfer ownership, the current owner starts a transfer and the intended recipient accepts it.
 
-```txt
-2026-12-22T20:56:38.063Z admin-1 suspend_user Left the company
-2026-12-22T20:56:38.061Z admin-1 revoke_role null
-```
-
-::: details Read the next page
-Pass on `nextBeforeSequence`:
-
-<<< @/snippets/admin.ts#audit-next{ts}
-:::
-
-## The rules that always apply
-
-- You can give only permissions that you have, and not for longer than you have them.
-- You can take away only permissions that you have.
-- You cannot change your own access.
-- You cannot edit a role that you have.
-- If you are not a System Admin, you cannot switch on a feature that would give access to yourself.
-- Only a System Admin can make or remove a System Admin.
-- One System Admin without an end date always stays.
-
-## The owner
-
-The first administrator is the **owner**. Nobody can suspend the owner or take their System Admin role.
-
-To choose a new owner, the owner calls `startOwnerTransfer`. The new owner then calls `acceptOwnerTransfer`.
-
-You can change this protection with [`ownerPolicy`](/reference/configuration#owner-policies).
+See [owner policies](/reference/configuration#owner-policies) and the [method reference](/reference/administration) for the exact inputs and required permissions.

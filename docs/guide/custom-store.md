@@ -32,7 +32,7 @@ Import both types from `propylon`. The adapters in `src/postgres` and `src/mongo
 
 You do not have to write the tests. This runs all of them against your adapter, including changes at the same moment, and failures in the middle of a change:
 
-<<< @/snippets/testing.ts#conformance{ts}
+<<< @/snippets/testing.ts#conformance{ts} [storage.test.ts]
 
 `createEmptyStore` is your own function. It must return an empty store each time.
 

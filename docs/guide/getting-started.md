@@ -1,76 +1,102 @@
 # Quick start
 
-Run a working example that lets a viewer read invoices and blocks deletion. Then update the role and check the result again.
+Build a small invoice app that lets a viewer read invoices and refuses a deletion. You’ll make the same deletion request as an administrator, then change one permission and run the checks again.
 
-## Run the demo
+Propylon handles **authorization**. Your sign-in system identifies the user. Propylon tells your server whether that user can perform a named operation. The example uses two fixed user IDs so you can see the result without setting up sign-in, a web server or a database.
 
-With Node.js 24, open a terminal in the cloned Propylon repository and run
+Already have users and roles? [Migrate an existing app](/guide/migration) to keep your current sign-in and roll out checks one route at a time.
 
-```sh
-npm ci
-npm run demo
+## 1. Install Propylon
+
+Use Node.js 20 or newer. In a terminal, create a folder for the example. The module setting lets Node run the `import` statements and top-level `await` in the next two files.
+
+```sh [Terminal]
+mkdir invoice-demo
+cd invoice-demo
+npm init -y
+npm pkg set type=module
+npm install propylon
 ```
 
-This builds Propylon and runs `docs/snippets/examples/check.js` in memory. Each run starts fresh. You need no database or server.
+In an existing ES module project, run only `npm install propylon`. See [Installation](/guide/installation) for CommonJS, TypeScript and driver options.
 
-<<< @/snippets/examples/check.txt
+## 2. Create the access rules
 
-The Viewer role grants `view`. The delete operation needs both `view` and `delete`, so the last result lists only the missing action. The administrator can delete invoices because the built-in System Admin role grants both permissions. These checks never modify an invoice.
+Save the following as **`access.js`** in the folder containing `package.json`. It prepares a fresh in-memory store each time you run the program.
 
-## Set up your own app
+<<< @/snippets/examples/access.js [access.js]
 
-[Install Propylon](/guide/installation) and put both files below in the same folder. If you ran the demo, you can edit the existing files in `docs/snippets/examples/` instead.
+### How the pieces fit together
 
-### 1. Define access in `access.js`
+| Part | Job in this example |
+|---|---|
+| Catalog | Registers `invoices` as a feature and enables it initially. |
+| Operations | Defines the two questions your server can ask. Deletion requires both `view` and `delete`. |
+| Viewer role | Gives new users `view` when no role is specified. |
+| `seed` | Adds the feature, built-in role and starter role to storage. |
+| `bootstrapAdmin` | Makes `admin-1` the first administrator and owner. |
+| `createRbac` | Connects those definitions to storage. The returned `rbac` object runs checks and manages access. |
+| `createUser` | Records `user-1` as a user. The first argument, `admin-1`, identifies the administrator authorizing the change. |
 
-- **Catalog** lists the features your app can switch on and off.
-- **Operations** map server actions to required permissions.
-- **Roles** group permissions. New users receive the default Viewer role here.
+The strings `admin-1` and `user-1` are account IDs. A real application supplies the stable ID from its verified session. The role name `Viewer` is never passed as the user ID.
 
-<<< @/snippets/examples/access.js
+## 3. Compare three decisions
 
-`seed` initializes the store. The first administrator (`admin-1`) creates a user (`user-1`). These are example user IDs. Your app should use the IDs from its sign-in system. In a persistent app, run setup separately and reuse the configured `rbac` instance across requests.
+Create **`check.js`** next to `access.js`. Importing `rbac` runs the setup above before the checks begin.
 
-### Change the default role later
+<<< @/snippets/examples/check.js [check.js]
 
-[Update the saved role](/guide/administration#give-new-users-a-role-automatically) with `rbac.admin.updateRole()`. Editing Viewer changes permissions for everyone who holds it. Setting `isDefault: true` on a different role changes future assignments and leaves existing ones alone.
+Run the program from the project folder.
 
-With persistent storage, `seed` skips roles that already exist by name. Editing the example below works because the demo starts with an empty store.
+```sh [Terminal]
+node check.js
+```
 
-### 2. Ask for a decision in `check.js`
+The terminal should show the following results.
 
-<<< @/snippets/examples/check.js
+<<< @/snippets/examples/check.txt [Output]
 
-Run `node check.js` from the folder containing both files. Compare the output with the demo above.
+The first two checks succeed. The last one returns `403` because the viewer already has `view` but lacks `delete`. That is why `missing` contains just one action. No invoice was deleted. A decision only tells your server whether to continue.
 
-### 3. Change the result
+## 4. Change a permission and rerun
 
-In the Viewer role, change the `permissions` line to
+In the `viewer` object in `access.js`, replace its `permissions` line with the following. Leave the operation definition unchanged.
 
-```js
+```js [access.js]
 permissions: { invoices: ['view', 'delete'] },
 ```
 
-Run `node check.js` again. All three checks should now return `allowed: true`. Undo the change before trying the framework guides so the viewer gets the expected 403.
+Run `node check.js` again. All three decisions should now show `allowed: true`. Restore the original Viewer permissions before following a framework guide.
 
-## Protect a real request
+::: tip Changing the default after deployment
+This experiment works because the memory store starts empty. In a persistent database, `seed` keeps roles that already exist by name. Use [`updateRole`](/guide/administration#when-two-people-edit-the-same-thing) to edit a saved role. Changing Viewer affects its current holders. Choosing another default affects future assignments.
+:::
 
-Take the user ID from your authenticated session. See [Supabase Auth](/guide/supabase) or [Firebase Authentication](/guide/firebase) for bearer token examples. Check access before touching the invoice. Your app still needs to check which invoices belong to this user or tenant.
+## 5. Enforce the result on the server
 
-```js
-// Use the identity your server authenticated.
+Inside a signed-in route, check the operation before changing data. The following fragment assumes your application has verified `session` and already established which invoice the user can access.
+
+```js [invoices.js]
 const decision = await rbac.checkOperation(
   session.userId,
   'deleteInvoice',
 );
-// Stop here on denial, including storage failures.
+
 if (!decision.allowed) {
   return new Response(decision.code, { status: decision.httpStatus });
 }
+
 await deleteInvoice(invoiceId);
 return new Response(null, { status: 204 });
 ```
 
-<!--@include: ../parts/frameworks.md-->
+An early return matters. Calling `checkOperation` and ignoring its result lets the deletion run even after a denial. A [route guard](/guide/http) handles that early return for you.
 
-To keep users and roles between restarts, choose [PostgreSQL](/guide/postgres) or [MongoDB](/guide/mongodb). See [how decisions work](/guide/decisions) for feature switches and temporary grants.
+## Choose your next step
+
+- **Understand the model** — [Features, permissions and roles](/guide/introduction) explains which rules live in code and which an administrator can edit.
+- **Connect sign-in** — Verify users with [Better Auth](/guide/better-auth), [Supabase](/guide/supabase), [Firebase](/guide/firebase) or your existing session.
+- **Keep changes between restarts** — Connect [PostgreSQL](/guide/postgres) or [MongoDB](/guide/mongodb) and run setup separately from your server.
+- **Build an endpoint** — Choose a complete example below.
+
+<!--@include: ../parts/frameworks.md-->

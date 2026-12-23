@@ -4,9 +4,9 @@ Use an existing MongoDB replica set and a connected `MongoClient`. Propylon uses
 
 ## Step 1: Connect your client
 
-Import the client your application already uses. Replace `./db.js` with the module that exports it. The adapter uses the database in your connection string unless you pass `databaseName`.
+Create `storage.ts` beside `db.ts`. Import the client your application already uses. Replace `./db.js` with the module that exports it. The adapter uses the database in your connection string unless you pass `databaseName`.
 
-<<< @/snippets/mongodb.ts#adapter{ts}
+<<< @/snippets/mongodb.ts#adapter{ts} [storage.ts]
 
 ## Step 2: Use the adapter
 
@@ -19,6 +19,8 @@ Reuse the client across requests. Set connection, server selection and socket ti
 Run `seed` from a deployment script. It prepares the `propylon_` collections and indexes and adds missing features. No separate migration is required. Keep the indexes in place because they enforce uniqueness.
 
 Run `bootstrapAdmin` once to create the first administrator. Keep both setup functions out of request handlers.
+
+Follow the [persistent setup walkthrough](/guide/setup) to create the scripts. Check `listInvoices` with the owner ID, restart the server and repeat the same check. If the second lookup fails, compare the database settings used by deployment and by the server.
 
 ## Step 4: Limit what the app can do
 

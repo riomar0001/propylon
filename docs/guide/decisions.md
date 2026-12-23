@@ -1,71 +1,74 @@
-# How Propylon decides
+# How access decisions work
 
-Propylon asks three questions. The first "no" ends the check.
+A route should ask one question that matches its purpose. For example, `listInvoices` checks whether the current account can read invoices. `editInvoice` also requires permission to change them. The server decides which operation applies before it loads or changes invoice data.
 
-<ol class="path">
-  <li><strong>Is the person signed in, and is the account active?</strong><span>If not: <code>UNAUTHENTICATED</code> or <code>ACCOUNT_SUSPENDED</code></span></li>
-  <li><strong>Is the feature switched on?</strong><span>If not: <code>MISSING_PERMISSIONS</code></span></li>
-  <li><strong>Does a role or a grant allow it?</strong><span>If not: <code>MISSING_PERMISSIONS</code></span></li>
-  <li><strong>The person may do it.</strong><span><code>allowed: true</code></span></li>
-</ol>
+## Define a reusable policy
 
-If something breaks, for example the database, the answer is also no. The code is then `INTERNAL_ERROR`.
+The guides after the quick start use a larger set of operations. Save the following as **`rules.ts`**. It defines the policy without connecting to a database or creating users. The JavaScript version is identical apart from the filename.
 
-## A feature has three states
+<<< @/snippets/rules.ts [rules.ts]
 
-| State | Who can use it |
-|---|---|
-| `on` | Everybody whose role allows it |
-| `internal` | System Admins only. Good for a feature that you still test |
-| `off` | Nobody |
+In this example, invoices are available immediately. Reports begin in an internal preview. The export operation always requires invoice viewing and can request an additional permission for reports. See [conditional permissions](/guide/http#ask-for-an-extra-permission) for the matching handler.
 
-Switching a feature off does not change any role. Switch it on again, and everybody has the same access as before.
+## Choose the access class
 
-## A person can have several roles
+| `access` | When the request can continue | Example |
+|---|---|---|
+| `public` | No identity is needed. The guard skips identity resolution. | A health check |
+| `signed-in` | The ID belongs to an active user in this scope. | Reading your own profile |
+| `permission` | Every required action is available to this user. | Editing an invoice |
+| `system-admin` | The active account holds the built-in administrator role in this scope. | Clearing an application cache |
 
-The permissions add up. A role never takes a permission away.
+The `createRole` route only asks for sign-in because `rbac.admin.createRole` performs a second, mandatory authorization check inside the write. A route that writes directly to your own database must declare the permissions it needs.
 
-## Access can end by itself
+## Read the result
 
-Give a role or a grant a `period`:
-
-```ts
-period: {
-  startsAt: '2030-07-01T00:00:00Z',
-  endsAt: '2030-07-15T00:00:00Z',
+```ts [invoices.ts]
+const result = await rbac.checkOperation(userId, 'editInvoice');
+if (!result.allowed) {
+  console.log(result.code, result.missing);
+  return new Response(result.code, { status: result.httpStatus });
 }
 ```
 
-- Without `startsAt`, access starts now. Without `endsAt`, it never ends.
-- Access stops exactly at `endsAt`.
-- Always write the time zone, such as `Z` or `+02:00`.
+For a viewer who already has `view`, the missing set is `{ invoices: ['edit'] }`. Treat `missing` as optional. Propylon may omit details for unavailable tenant features. A missing identity produces `UNAUTHENTICATED`. A suspended account produces `ACCOUNT_SUSPENDED`. An unexpected storage failure produces `INTERNAL_ERROR` and the protected operation must stop.
 
-## Some operations need no permission
+Use `assertAllowed` when the surrounding handler already catches [typed denials](/reference/decisions). It resolves on success and throws `RbacDeniedError` on denial.
 
-`access` says who may do an operation:
+## A feature has three states
 
-<<< @/snippets/start.ts#access{ts}
-
-| `access` | Who may do it |
+| State | Result for a permission check |
 |---|---|
-| `'public'` | Everybody, even without signing in |
-| `'signed-in'` | Every person with an active account |
-| `'permission'` | People who have all permissions in `require` |
-| `'system-admin'` | System Admins only |
+| `on` | Active users can use the actions their roles or grants supply. |
+| `internal` | Only System Admins can use supported actions. |
+| `off` | Everyone is blocked, including System Admins. |
 
-In `require`, `'view'` always comes first. Nobody can work with something that they may not see.
+Switching a feature off preserves role assignments. Switching it on restores access from sources that are still active. With [multiple tenants](/guide/tenants), the platform release, entitlement and tenant setting also determine availability.
+
+## Access can end by itself
+
+An assignment or grant can include a `period`. Supply an ISO timestamp with a time zone so every server interprets the boundary the same way.
+
+```ts [grant.ts]
+const period = {
+  startsAt: '2030-07-01T00:00:00Z',
+  endsAt: '2030-07-15T00:00:00Z',
+};
+```
+
+Access starts at the first instant and stops exactly at the second. Omit the start for immediate access or the end for an ongoing assignment. Other active sources can still supply the same permission. A cached assignment is checked against the current time on each decision.
 
 ## Find out why
 
-To investigate a denial, call `explain` with the affected user’s ID. In production, `requestedBy` must identify a System Admin.
+A 403 alone cannot tell you whether a feature is off or a role is missing. For an internal diagnostic, ask `explain`. In production, use the authenticated System Admin’s ID for `requestedBy`. The subject is the account whose denial you are investigating.
 
-<<< @/snippets/jobs.ts#explain{ts}
+This example assumes the policy above and an active `user-1` with no assignments or grants. Use the [setup guide](/guide/setup) to create the store and administrator first.
 
-```txt
+<<< @/snippets/jobs.ts#explain{ts} [explain.ts]
+
+```txt [Output]
 invoices:view { granted: false, featureState: 'on', sources: [] }
 invoices:edit { granted: false, featureState: 'on', sources: [] }
 ```
 
-The feature is on, but `sources` is empty. So no role or grant gives the user either permission.
-
-Do not show this result to normal users.
+Both actions are available in the feature, but neither has a source. Check the user’s [role assignments](/guide/administration) before changing the feature. Keep explanations in operator tools because they can reveal other roles and access history.

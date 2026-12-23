@@ -17,11 +17,11 @@ The two are separate. A platform administrator can create a tenant without gaini
 
 Set `tenancy: 'multi'`. This creates the first platform administrator.
 
-<<< @/snippets/tenants.ts#setup{ts}
+<<< @/snippets/tenants.ts#setup{ts} [tenants.ts]
 
 ## Step 2: Create a customer
 
-<<< @/snippets/tenants.ts#create{ts}
+<<< @/snippets/tenants.ts#create{ts} [tenants.ts]
 
 This creates the tenant, its administrator and a default Clerk role for new users.
 
@@ -39,13 +39,13 @@ Acme can use invoices only when three switches are on:
 
 **2. Entitlement.** The platform administrator enables the feature for this tenant. `origin` is your own note. For a trial, add a `period`.
 
-<<< @/snippets/tenants.ts#entitle{ts}
+<<< @/snippets/tenants.ts#entitle{ts} [tenants.ts]
 
 **3. Tenant setting.** The tenant administrator switches on the feature. The tenant ID now comes first in every method:
 
-<<< @/snippets/tenants.ts#parse{ts}
+<<< @/snippets/tenants.ts#parse{ts} [tenants.ts]
 
-<<< @/snippets/tenants.ts#switch-on{ts}
+<<< @/snippets/tenants.ts#switch-on{ts} [tenants.ts]
 
 ::: tip You can skip the third switch
 Set `defaultTenantStatus: 'on'` for a feature in the catalog.
@@ -59,7 +59,7 @@ Call `rbac.platform.updatePlatformFeature` with the status `internal`, and name 
 
 It is the same question, with the tenant in front:
 
-<<< @/snippets/tenants.ts#check{ts}
+<<< @/snippets/tenants.ts#check{ts} [tenants.ts]
 
 In a web app, a [guard](/guide/http#if-you-have-several-customers) does this for you.
 
@@ -67,13 +67,13 @@ In a web app, a [guard](/guide/http#if-you-have-several-customers) does this for
 
 The tenant administrator invites a new member.
 
-<<< @/snippets/tenants.ts#invite{ts}
+<<< @/snippets/tenants.ts#invite{ts} [tenants.ts]
 
 Send the `secret` to the invitee, for example in an email link. You see it only this once. Do not write it to a log. It is valid for 7 days.
 
 After the invitee opens the link and signs in, accept the invitation.
 
-<<< @/snippets/tenants.ts#accept{ts}
+<<< @/snippets/tenants.ts#accept{ts} [tenants.ts]
 
 ::: warning Use a name that your sign-in has proven
 `verifiedSignInName` must come from your sign-in, not from the request. Otherwise somebody who finds the link could impersonate the invitee.
@@ -85,15 +85,15 @@ Your team can look into a customer's account only when the customer agrees.
 
 **1.** The platform administrator adds a support agent, with the role "Support" from step 1:
 
-<<< @/snippets/tenants.ts#support-staff{ts}
+<<< @/snippets/tenants.ts#support-staff{ts} [tenants.ts]
 
 **2.** The support agent asks for one hour of access, with the permissions of Acme's role "Clerk":
 
-<<< @/snippets/tenants.ts#support-request{ts}
+<<< @/snippets/tenants.ts#support-request{ts} [tenants.ts]
 
 **3.** The tenant administrator approves the request.
 
-<<< @/snippets/tenants.ts#support-approve{ts}
+<<< @/snippets/tenants.ts#support-approve{ts} [tenants.ts]
 
 The support agent now has the tenant’s Clerk permissions for one hour.
 

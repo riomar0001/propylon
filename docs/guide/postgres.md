@@ -16,9 +16,9 @@ Apply the selected files through your existing migration process. All Propylon t
 
 ## Step 2: Connect your pool
 
-Import the pool your application already uses. Replace `./db.js` with the module that exports it.
+Create `storage.ts` beside `db.ts`. Import the pool your application already uses. Replace `./db.js` with the module that exports it.
 
-<<< @/snippets/postgres.ts#adapter{ts}
+<<< @/snippets/postgres.ts#adapter{ts} [storage.ts]
 
 Pass `storage` to `createRbac` and `seed` in place of the memory adapter. For the multi-tenant migration, set `tenancy: 'multi'` in both `createPostgresAdapter` and `createRbac`.
 
@@ -32,6 +32,8 @@ Before your next migration, follow the guide for [Prisma](/orms/prisma), [Drizzl
 
 - Run **`seed` at each deployment**. It adds what is missing, such as a new feature, and does not change your roles.
 - Run **`bootstrapAdmin` once**, to create the first administrator. Later, it refuses to run when somebody else is a System Admin.
+
+Follow the [persistent setup walkthrough](/guide/setup) to create the scripts. Check `listInvoices` with the owner ID, restart the server and repeat the same check. If the second lookup fails, compare the database settings used by deployment and by the server.
 
 ## Step 4: Limit what the app can do
 

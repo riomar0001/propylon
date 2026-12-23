@@ -50,7 +50,7 @@ Propylon does not do these things for you:
 
 Run `recoverAdmin` from `propylon/setup` in a script. It makes one person an active System Admin again. If that person has no account yet, also pass a `signInName`.
 
-```ts
+```ts [recover.ts]
 import { recoverAdmin } from 'propylon/setup';
 
 const { notify } = await recoverAdmin({

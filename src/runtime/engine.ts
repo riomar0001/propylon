@@ -52,6 +52,8 @@ export interface ExplainedPermission {
   readonly entitled?: boolean;
   readonly platformStatus?: string;
   readonly tenantStatus?: string | null;
+  /** Required features that are not `on` now. Left out for a feature that requires none. */
+  readonly blockedBy?: readonly string[];
   readonly sources: readonly ExplainedSource[];
 }
 
@@ -322,7 +324,7 @@ export class Engine {
           feature,
           action,
           granted: hasPermission(permissions, feature, action),
-          ...explainFeature(scope, snapshot, state, feature, action, now),
+          ...explainFeature(scope, registry, snapshot, state, feature, action, now),
           sources: explainSources(snapshot, feature, action, now),
         })),
       });
@@ -342,14 +344,25 @@ export class Engine {
 
 function explainFeature(
   scope: Scope,
+  registry: Registry,
   snapshot: DecisionSnapshot,
   state: AccessState,
   key: string,
   action: string,
   now: Date,
-): Pick<ExplainedPermission, 'gate' | 'supported' | 'entitled' | 'platformStatus' | 'tenantStatus'> {
+): Pick<ExplainedPermission, 'gate' | 'supported' | 'entitled' | 'platformStatus' | 'tenantStatus' | 'blockedBy'> {
   const feature = state.features.find((candidate) => candidate.key === key);
-  const common = { gate: feature?.gate ?? 'off', supported: feature?.supportedActions.includes(action) === true };
+  const requires = registry.catalog.features[key]?.requires ?? [];
+  const blockedBy = requires.filter(
+    (other) =>
+      isVisible(snapshot, registry, scope.kind === 'tenant', other) &&
+      state.features.some((candidate) => candidate.key === other && candidate.gate !== 'on'),
+  );
+  const common = {
+    gate: feature?.gate ?? 'off',
+    supported: feature?.supportedActions.includes(action) === true,
+    ...(requires.length > 0 && { blockedBy }),
+  };
   if (scope.kind !== 'tenant') return common;
   return {
     ...common,

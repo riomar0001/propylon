@@ -6,6 +6,12 @@ const ACTION_NAME = /^[a-z][a-z0-9-]*$/;
 const MAX_KEY_LENGTH = 64;
 export const GATE_STATES: readonly GateState[] = ['off', 'internal', 'on'];
 
+/** Whether `gate` lets fewer people in than `other`. An unknown value lets nobody in (MOD-8). */
+export function isNarrower(gate: string, other: string): boolean {
+  const rank = (value: string): number => Math.max(0, (GATE_STATES as readonly string[]).indexOf(value));
+  return rank(gate) < rank(other);
+}
+
 const CORE_FEATURE_NAMES = {
   users: 'Users',
   roles: 'Roles',
@@ -29,6 +35,10 @@ export interface FeatureDefinition {
   readonly defaultStatus?: GateState;
   /** Multi-tenant only: the status for a tenant that has not chosen one. Defaults to `off`. */
   readonly defaultTenantStatus?: GateState;
+  /**
+   * Keys of features that must be open first. This feature is never more open than any of them, whatever its own status.
+   */
+  readonly requires?: readonly string[];
 }
 
 export interface CatalogFeature {
@@ -38,6 +48,7 @@ export interface CatalogFeature {
   readonly isCore: boolean;
   readonly defaultStatus: GateState;
   readonly defaultTenantStatus: GateState;
+  readonly requires: readonly string[];
 }
 
 export interface CatalogSnapshotEntry {
@@ -45,6 +56,8 @@ export interface CatalogSnapshotEntry {
   readonly isCore: boolean;
   readonly defaultStatus: GateState;
   readonly supportedActions: readonly string[];
+  /** Left out when there are none. */
+  readonly requires?: readonly string[];
 }
 
 export interface Catalog<F extends string = string, A extends string = string, B extends string = string> {
@@ -71,7 +84,13 @@ type IsFeatureKey<K> = K extends `${Letter}${string}`
 
 type CheckedFeatures<T> = {
   readonly [K in keyof T]: IsFeatureKey<K> extends true
-    ? { readonly [P in keyof T[K]]: P extends keyof FeatureDefinition ? FeatureDefinition[P] : never }
+    ? {
+        readonly [P in keyof T[K]]: P extends 'requires'
+          ? readonly Exclude<keyof T, K | CoreFeatureKey>[]
+          : P extends keyof FeatureDefinition
+            ? FeatureDefinition[P]
+            : never;
+      }
     : never;
 };
 
@@ -91,6 +110,23 @@ function parseActions(actions: readonly string[], baseAction: string): readonly 
   return Object.freeze([baseAction, ...actions.filter((action) => action !== baseAction)]);
 }
 
+/** Every requirement must exist and no chain may return to its start, so that each gate has one answer. */
+function checkRequirements(features: Readonly<Record<string, CatalogFeature>>): void {
+  const isChecked = new Set<string>();
+  const visit = (key: string, chain: readonly string[]): void => {
+    if (chain.includes(key)) throw configError(`features require each other: ${[...chain, key].join(' > ')}`);
+    if (isChecked.has(key)) return;
+    for (const required of features[key]?.requires ?? []) {
+      const feature = Object.hasOwn(features, required) ? features[required] : undefined;
+      if (feature === undefined) throw configError(`feature "${key}" requires an unknown feature "${required}"`);
+      if (feature.isCore) throw configError(`feature "${key}" requires "${required}", which is always on`);
+      visit(required, [...chain, key]);
+    }
+    isChecked.add(key);
+  };
+  for (const key of Object.keys(features)) visit(key, []);
+}
+
 function parseFeature(key: string, definition: FeatureDefinition): CatalogFeature {
   if (!FEATURE_KEY.test(key) || key.length > MAX_KEY_LENGTH) {
     throw configError(
@@ -100,7 +136,7 @@ function parseFeature(key: string, definition: FeatureDefinition): CatalogFeatur
   // Every plain object already has such a key, so a permission set could not tell whether it is there.
   if (key in {}) throw configError(`feature key "${key}" is reserved by JavaScript`);
   for (const field of Object.keys(definition)) {
-    if (!['name', 'description', 'defaultStatus', 'defaultTenantStatus'].includes(field)) {
+    if (!['name', 'description', 'defaultStatus', 'defaultTenantStatus', 'requires'].includes(field)) {
       throw configError(`feature "${key}" has an unknown field "${field}"`);
     }
   }
@@ -114,6 +150,10 @@ function parseFeature(key: string, definition: FeatureDefinition): CatalogFeatur
     if (!GATE_STATES.includes(status)) throw configError(`feature "${key}" has an unknown ${field} "${status}"`);
     if (isCore && status !== 'on') throw configError(`core feature "${key}" must stay on`);
   }
+  const { requires = [] } = definition;
+  if (!Array.isArray(requires)) throw configError(`feature "${key}" needs a list of feature keys in requires`);
+  if (isCore && requires.length > 0) throw configError(`core feature "${key}" cannot require another feature`);
+  if (new Set(requires).size !== requires.length) throw configError(`feature "${key}" requires a feature twice`);
   return Object.freeze({
     key,
     name: definition.name,
@@ -121,6 +161,7 @@ function parseFeature(key: string, definition: FeatureDefinition): CatalogFeatur
     isCore,
     defaultStatus,
     defaultTenantStatus,
+    requires: Object.freeze([...requires]),
   });
 }
 
@@ -149,6 +190,8 @@ export function defineCatalog<
     ),
   );
 
+  checkRequirements(parsed);
+
   const catalog: Catalog = Object.freeze({
     features: parsed,
     featureKeys: Object.freeze(Object.keys(parsed)),
@@ -157,9 +200,15 @@ export function defineCatalog<
     snapshot(operations: Operations) {
       if (operations.catalog !== catalog) throw configError('the operations belong to another catalog');
       return Object.fromEntries(
-        Object.values(parsed).map(({ key, name, isCore, defaultStatus }) => [
+        Object.values(parsed).map(({ key, name, isCore, defaultStatus, requires }) => [
           key,
-          { name, isCore, defaultStatus, supportedActions: operations.supportedActions[key] ?? [] },
+          {
+            name,
+            isCore,
+            defaultStatus,
+            supportedActions: operations.supportedActions[key] ?? [],
+            ...(requires.length > 0 && { requires }),
+          },
         ]),
       );
     },

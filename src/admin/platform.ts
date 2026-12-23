@@ -5,7 +5,7 @@ import {
   type AdminApi,
   type ScopedAdministration,
 } from './administration.js';
-import { GATE_STATES, type DefaultActions } from '../core/catalog.js';
+import { GATE_STATES, isNarrower, type DefaultActions } from '../core/catalog.js';
 import { Change, newAuditEntry, parseActor, type Actor, type AuditDetails, type ParsedActor } from './change.js';
 import { isActiveAt, type GateState } from '../core/index.js';
 import type { CheckOptions, Engine } from '../runtime/engine.js';
@@ -51,6 +51,8 @@ export interface PlatformFeatureView {
   readonly status: GateState;
   readonly previewTenants: readonly string[];
   readonly defaultTenantStatus: GateState;
+  /** Features that must be released first. */
+  readonly requires: readonly string[];
   readonly version: number;
 }
 
@@ -246,7 +248,7 @@ export function createPlatform(
   async function featureViews(platform: PlatformTx): Promise<readonly PlatformFeatureView[]> {
     const stored = await platform.listPlatformFeatures();
     const toStatus = (status: string | undefined): GateState => GATE_STATES.find((state) => state === status) ?? 'off';
-    return Object.values(catalog.features).map(({ key, name, description, isCore }) => {
+    return Object.values(catalog.features).map(({ key, name, description, isCore, requires }) => {
       const record = stored.find((feature) => feature.key === key);
       return {
         key,
@@ -256,6 +258,7 @@ export function createPlatform(
         status: isCore ? 'on' : toStatus(record?.status),
         previewTenants: record?.previewTenants ?? [],
         defaultTenantStatus: isCore ? 'on' : toStatus(record?.defaultTenantStatus),
+        requires,
         version: record?.version ?? 0,
       };
     });
@@ -368,7 +371,8 @@ export function createPlatform(
         const expectedVersion = readVersion(input.expectedVersion);
         const reason = readOptionalReason(input.reason);
 
-        const before = (await featureViews(platform)).find((feature) => feature.key === key);
+        const features = await featureViews(platform);
+        const before = features.find((feature) => feature.key === key);
         if (before === undefined) throw new Rejection('NOT_FOUND');
         if (before.isCore) throw new Rejection('CORE_FEATURE_LOCKED');
         if (before.version !== expectedVersion) throw new Rejection('VERSION_CONFLICT', { current: before });
@@ -387,6 +391,12 @@ export function createPlatform(
           defaultTenantStatus: before.defaultTenantStatus,
         };
         if (JSON.stringify(old) === JSON.stringify(next)) return before;
+        if (isNarrower(before.status, next.status)) {
+          const missing = features.filter((f) => before.requires.includes(f.key) && isNarrower(f.status, next.status));
+          if (missing.length > 0) {
+            throw new Rejection('PREREQUISITE_REQUIRED', { requires: missing.map((feature) => feature.key) });
+          }
+        }
         for (const tenantId of next.previewTenants) {
           if (before.previewTenants.includes(tenantId)) continue;
           if ((await platform.getTenant(tenantId)) === null) throw invalidField('previewTenants');

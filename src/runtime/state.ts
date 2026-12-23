@@ -1,4 +1,4 @@
-import type { Catalog } from '../core/catalog.js';
+import { isNarrower, type Catalog } from '../core/catalog.js';
 import {
   evaluateTenantGate,
   isActiveAt,
@@ -37,6 +37,30 @@ function gateOf(snapshot: DecisionSnapshot, registry: Registry, isTenant: boolea
   if (!isTenant) return snapshot.features.find((feature) => feature.key === key)?.status ?? 'off';
   if (snapshot.tenant === null) return 'off';
   return evaluateTenantGate(tenantFeature(snapshot, registry, key), snapshot.tenant, now);
+}
+
+/** The final gate of every feature: its own, or a narrower one of a feature that it requires. */
+function gatesOf(
+  snapshot: DecisionSnapshot,
+  registry: Registry,
+  isTenant: boolean,
+  now: Date,
+): ReadonlyMap<string, string> {
+  const gates = new Map<string, string>();
+  // This ends, because defineCatalog refuses features that require each other.
+  const resolve = (key: string): string => {
+    const known = gates.get(key);
+    if (known !== undefined) return known;
+    let gate = gateOf(snapshot, registry, isTenant, key, now);
+    for (const required of registry.catalog.features[key]?.requires ?? []) {
+      const limit = resolve(required);
+      if (isNarrower(limit, gate)) gate = limit;
+    }
+    gates.set(key, gate);
+    return gate;
+  };
+  for (const key of registry.catalog.featureKeys) resolve(key);
+  return gates;
 }
 
 /** Whether the scope may know that the feature exists (API-8, MT-8). */
@@ -79,12 +103,13 @@ export function resolveState(
         permissions: supportPermissions(registry, role.permissions),
       })),
   );
+  const gates = gatesOf(snapshot, registry, isTenant, now);
   const status = snapshot.user?.status ?? (sessionRoles.length > 0 ? 'active' : null);
   return {
     userStatus: snapshot.accountStatus === 'suspended' ? 'suspended' : status,
     features: registry.catalog.featureKeys.map((key) => ({
       key,
-      gate: gateOf(snapshot, registry, isTenant, key, now),
+      gate: gates.get(key) ?? 'off',
       supportedActions: supportedOf(registry, key),
     })),
     roles: [...snapshot.roles, ...sessionRoles],

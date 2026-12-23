@@ -12,6 +12,7 @@ const ERRORS = {
   LAST_ADMIN: [409, 'At least one permanent System Admin must remain.'],
   OWNER_PROTECTED: [409, 'The owner policy does not allow this.'],
   CORE_FEATURE_LOCKED: [409, 'A core feature must stay on.'],
+  PREREQUISITE_REQUIRED: [409, 'Another feature must be open first.'],
   SYSTEM_ROLE_READ_ONLY: [409, 'The system role cannot be changed.'],
   ROLE_IN_USE: [409, 'People still hold this role.'],
   DEFAULT_ROLE: [409, 'The default role cannot be deleted.'],
@@ -25,8 +26,8 @@ const ERRORS = {
 } as const satisfies Record<string, readonly [status: number, message: string]>;
 
 /**
- * The codes of 05-interfaces.md, plus three that the library needs: `ALREADY_EXISTS`, `INVALID_INPUT` and
- * `INTERNAL_ERROR`.
+ * The codes of 05-interfaces.md, plus four that the library needs: `ALREADY_EXISTS`, `INVALID_INPUT`,
+ * `INTERNAL_ERROR` and `PREREQUISITE_REQUIRED`.
  */
 export type RbacErrorCode = keyof typeof ERRORS;
 

@@ -1,4 +1,4 @@
-import { GATE_STATES, type CatalogFeature } from '../core/catalog.js';
+import { GATE_STATES, isNarrower, type CatalogFeature } from '../core/catalog.js';
 import { Change, parseActor, type Actor } from './change.js';
 import {
   evaluateTenantGate,
@@ -66,6 +66,10 @@ export interface FeatureView {
   readonly status: GateState;
   /** `false` when the tenant is not entitled to the feature now. Always `true` in a single-tenant app. */
   readonly available: boolean;
+  /** Features that must be open first. */
+  readonly requires: readonly string[];
+  /** The features of `requires` that are not `on` now. This feature is never more open than they are. */
+  readonly blockedBy: readonly string[];
   readonly supportedActions: readonly string[];
   readonly version: number;
 }
@@ -309,15 +313,18 @@ function featureView(
   registry: Registry,
   snapshot: DecisionSnapshot,
   feature: CatalogFeature,
-  now: Date,
+  { actorState, now }: Change,
 ): FeatureView {
   const { key, name, description, isCore } = feature;
   const stored = snapshot.features.find((candidate) => candidate.key === key);
+  const requires = feature.requires.filter((other) => isVisible(snapshot, registry, scope.kind === 'tenant', other));
   const common = {
     key,
     name,
     description,
     isCore,
+    requires,
+    blockedBy: requires.filter((other) => isNarrower(gateOf(actorState, other), 'on')),
     supportedActions: registry.operations.supportedActions[key] ?? [],
     version: stored?.version ?? 0,
   };
@@ -325,8 +332,15 @@ function featureView(
   const input = tenantFeature(snapshot, registry, key);
   const status = isCore ? 'on' : toGateState(input.tenantStatus ?? input.defaultTenantStatus);
   const available =
-    snapshot.tenant !== null && evaluateTenantGate({ ...input, tenantStatus: 'on' }, snapshot.tenant, now) === 'on';
+    snapshot.tenant !== null &&
+    // The tenant cannot open a feature that needs one it may not know about.
+    requires.length === feature.requires.length &&
+    evaluateTenantGate({ ...input, tenantStatus: 'on' }, snapshot.tenant, now) === 'on';
   return { ...common, status, available };
+}
+
+function gateOf(state: AccessState, key: string): string {
+  return state.features.find((feature) => feature.key === key)?.gate ?? 'off';
 }
 
 async function givenAccess(change: Change, userId: string): Promise<GivenAccess> {
@@ -518,7 +532,7 @@ export function createAdministration(engine: Engine, registryOf: (scope: Scope) 
         const snapshot = await change.tx.loadDecisionSnapshot(change.actor.subjectId);
         return Object.values(registry.catalog.features)
           .filter((feature) => isVisible(snapshot, registry, scope.kind === 'tenant', feature.key))
-          .map((feature) => featureView(scope, registry, snapshot, feature, change.now));
+          .map((feature) => featureView(scope, registry, snapshot, feature, change));
       }),
 
     setFeatureStatus: (scope, actor, rawInput) =>
@@ -535,16 +549,26 @@ export function createAdministration(engine: Engine, registryOf: (scope: Scope) 
         if (feature === undefined || !isVisible(snapshot, registry, scope.kind === 'tenant', key)) {
           throw new Rejection('NOT_FOUND');
         }
-        const before = featureView(scope, registry, snapshot, feature, change.now);
+        const before = featureView(scope, registry, snapshot, feature, change);
         if (feature.isCore && status !== 'on') throw new Rejection('CORE_FEATURE_LOCKED');
         if (before.version !== expectedVersion) {
           throw new Rejection('VERSION_CONFLICT', { currentVersion: before.version, currentStatus: before.status });
         }
         if (before.status === status) return before;
 
-        const isWider = GATE_STATES.indexOf(status) > GATE_STATES.indexOf(before.status);
-        if (isWider && !change.isSystemAdmin && gainsFrom(change, key, status)) {
-          throw new Rejection('SYSTEM_ROLE_RESTRICTED');
+        if (isNarrower(before.status, status)) {
+          const opened = openedWith(
+            key,
+            registry,
+            (other) => featureView(scope, registry, snapshot, other, change).status,
+          );
+          if (!change.isSystemAdmin && opened.some((other) => gainsFrom(change, other, status))) {
+            throw new Rejection('SYSTEM_ROLE_RESTRICTED');
+          }
+          const isMissing = (other: string): boolean => isNarrower(gateOf(change.actorState, other), status);
+          if (feature.requires.some(isMissing)) {
+            throw new Rejection('PREREQUISITE_REQUIRED', { requires: before.requires.filter(isMissing) });
+          }
         }
         await change.tx.setFeatureStatus(key, status);
         await change.audit({
@@ -1058,6 +1082,25 @@ function ensurePaired(registry: Registry, permissions: PermissionSet): void {
       problem: 'unused permissions need the base action',
     });
   }
+}
+
+/**
+ * The feature, and the features that are `on` and wait for it. One that also waits for something else counts too, because
+ * a plan can open that later without this check.
+ */
+function openedWith(
+  key: string,
+  registry: Registry,
+  statusOf: (feature: CatalogFeature) => GateState,
+): readonly string[] {
+  const opened = new Set([key]);
+  // A set also visits what is added during the loop, which follows chains of requirements.
+  for (const current of opened) {
+    for (const feature of Object.values(registry.catalog.features)) {
+      if (feature.requires.includes(current) && statusOf(feature) === 'on') opened.add(feature.key);
+    }
+  }
+  return [...opened];
 }
 
 /** ADM-13: whether the actor has a source, now or later, that the wider status makes live. */

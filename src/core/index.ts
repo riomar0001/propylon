@@ -128,15 +128,17 @@ export function heldUntil(state: AccessState, permission: Permission | 'system-r
     .map(periodBounds)
     .filter((bounds) => bounds !== null);
 
-  let held: HeldUntil = 'not-held';
-  let until = now.getTime();
-  for (;;) {
-    const ends = sources.filter(({ start, end }) => start <= until && until < end).map(({ end }) => end);
-    if (ends.length === 0) return held;
-    until = Math.max(...ends);
-    if (until === Infinity) return 'forever';
-    held = until;
+  const at = now.getTime();
+  if (!Number.isFinite(at)) return 'not-held';
+  let until = at;
+  // Once a gap appears, no later period can bridge it.
+  sources.sort((a, b) => (a.start === b.start ? 0 : a.start - b.start));
+  for (const { start, end } of sources) {
+    if (start > until) break;
+    if (end === Infinity) return 'forever';
+    if (end > until) until = end;
   }
+  return until > at ? until : 'not-held';
 }
 
 export interface DelegationRequest {

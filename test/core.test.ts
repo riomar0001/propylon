@@ -160,6 +160,24 @@ test('an unreadable end for the given period never passes delegation', () => {
   assert.equal(result.ok ? 'OK' : result.code, 'OUTLASTS_GIVER');
 });
 
+test('heldUntil merges unordered periods only up to the first gap', () => {
+  const time = (offset: number) => new Date(now.getTime() + offset).toISOString();
+  const periods = state([
+    { role: 'admin', starts: time(101) },
+    { role: 'admin', starts: time(50), ends: time(100) },
+    { role: 'admin', ends: time(50) },
+    { role: 'admin', ends: time(25) },
+  ]);
+  assert.equal(heldUntil(periods, 'system-role', now), now.getTime() + 100);
+  assert.equal(heldUntil(periods, 'system-role', new Date(NaN)), 'not-held');
+});
+
+test('heldUntil accepts more simultaneous grants than the argument limit', () => {
+  const grant = { feature: 'docs', action: 'view' };
+  const many = state([], Array.from({ length: 150_000 }, () => grant));
+  assert.equal(heldUntil(many, grant, now), 'forever');
+});
+
 test('heldUntil reports the instant, forever, or not held', () => {
   const temporary = state([{ role: 'writer', ends: '2030-02-01T00:00:00Z' }]);
   assert.equal(heldUntil(temporary, { feature: 'docs', action: 'view' }, now), Date.parse('2030-02-01T00:00:00Z'));

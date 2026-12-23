@@ -1,6 +1,6 @@
 ---
 title: 'Use TypeORM with Propylon'
-description: 'Add role-based access control to a TypeORM and PostgreSQL app. Share one database and stop TypeORM from changing the access tables.'
+description: 'Add feature-gated RBAC to a TypeORM and PostgreSQL app. Share one database and stop TypeORM from changing the access tables.'
 ---
 
 # TypeORM with PostgreSQL

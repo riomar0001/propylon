@@ -1,6 +1,6 @@
 ---
-title: 'RBAC concepts: features, permissions and roles'
-description: 'Learn how features, permissions, roles and operations work together in Propylon, and what administrators can change without a deployment.'
+title: 'Feature-gated RBAC: features, permissions and roles'
+description: 'Learn what feature-gated role-based access control means, and how features, permissions, roles and operations work together in Propylon.'
 ---
 
 # Features, permissions and roles
@@ -8,6 +8,19 @@ description: 'Learn how features, permissions, roles and operations work togethe
 Imagine a billing team that needs to read invoices every day. A smaller group can delete duplicates. You want to change who belongs to each group without editing every endpoint.
 
 Propylon lets your server describe each task once. Administrators can then change which users have the permissions those tasks require.
+
+## What feature-gated RBAC means
+
+Role-based access control (RBAC) answers one question: does this user have the permission? **Feature-gated RBAC** asks another question first: is this feature available? Propylon allows an operation only when both answers are yes.
+
+| Invoices feature | User has the permission | Result |
+|---|---|---|
+| `on` | Yes | Allowed |
+| `on` | No | Denied |
+| `internal` | Yes | Allowed only for System Admins |
+| `off` | Yes | Denied for everyone, including System Admins |
+
+The gate and the roles are stored separately. You can give a role its permissions before a feature launches, then open the gate for everyone at once. You can also close the gate during an incident without editing a single role. See [the three feature states](/guide/decisions#a-feature-has-three-states).
 
 ## Follow one request
 

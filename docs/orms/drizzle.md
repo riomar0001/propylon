@@ -1,6 +1,6 @@
 ---
 title: 'Use Drizzle with Propylon'
-description: 'Add role-based access control to a Drizzle and PostgreSQL app. Share one database and stop Drizzle Kit from changing the access tables.'
+description: 'Add feature-gated RBAC to a Drizzle and PostgreSQL app. Share one database and stop Drizzle Kit from changing the access tables.'
 ---
 
 # Drizzle with PostgreSQL

@@ -1,8 +1,8 @@
 ---
 layout: home
 markdownStyles: false
-title: Role-based access control for Node.js
-description: Propylon is an open-source TypeScript library for roles, permissions and audit logs in Node.js. Works with Express, Fastify, Hono, Next.js and NestJS.
+title: Feature-gated RBAC for Node.js
+description: Open-source feature-gated role-based access control for Node.js. Combine feature switches, roles and permissions in Express, Fastify, Hono, Next.js or NestJS.
 titleTemplate: ':title | Propylon'
 ---
 

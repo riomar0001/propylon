@@ -1,6 +1,6 @@
 ---
-title: 'Hono role-based access control'
-description: 'Protect Hono routes with role-based permissions. Add guard middleware, resolve the user and verify the 200, 401 and 403 responses.'
+title: 'Hono feature-gated role-based access control'
+description: 'Protect Hono routes with feature-gated role permissions. Add guard middleware, resolve the user and verify the 200, 401 and 403 responses.'
 ---
 
 # Hono

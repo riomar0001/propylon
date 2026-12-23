@@ -2,9 +2,11 @@
   "name": "propylon",
   "version": "0.2.0",
   "license": "MIT",
-  "description": "Feature-gated role-based access control for TypeScript and Node.js.",
+  "description": "Feature-gated role-based access control (RBAC) for Node.js and TypeScript.",
   "keywords": [
     "rbac",
+    "feature-gating",
+    "feature-gated-rbac",
     "access-control",
     "authorization",
     "permissions",

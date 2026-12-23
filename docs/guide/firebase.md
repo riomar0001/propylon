@@ -1,6 +1,6 @@
 ---
 title: 'Firebase Authentication roles and permissions'
-description: 'Add role-based access control to an app that uses Firebase Authentication. Verify the ID token on your server and guard each route.'
+description: 'Add feature-gated RBAC to an app that uses Firebase Authentication. Verify the ID token on your server and guard each route.'
 ---
 
 # Firebase Authentication

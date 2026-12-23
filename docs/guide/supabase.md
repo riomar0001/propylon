@@ -1,6 +1,6 @@
 ---
 title: 'Supabase Auth roles and permissions'
-description: 'Add role-based access control to an app that uses Supabase Auth. Verify the bearer token on your server and check permissions on each route.'
+description: 'Add feature-gated RBAC to an app that uses Supabase Auth. Verify the bearer token on your server and check permissions on each route.'
 ---
 
 # Supabase Auth

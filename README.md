@@ -1,10 +1,10 @@
 # Propylon
 
-**Role-based access control for Node.js and TypeScript.** Define what an operation requires in code. Give administrators a way to change who can perform it without redeploying your app.
+**Feature-gated role-based access control (RBAC) for Node.js and TypeScript.** A user needs two things to perform an operation: the feature must be available, and a role or grant must give the permission. Administrators can change both without redeploying your app.
 
 [GitHub](https://github.com/riomar0001/propylon) · [Quick start](#quick-start) · [Migration guide](docs/guide/migration.md) · [API reference](docs/reference/entry-points.md) · [MIT license](LICENSE)
 
-Imagine an invoicing app. A viewer can open an invoice, an editor can change it, and only a few people can delete one. Your sign-in provider identifies the account. Propylon checks the account, feature availability and permissions before your server performs the operation.
+Imagine an invoicing app. A viewer can open an invoice, an editor can change it, and only a few people can delete one. Your sign-in provider identifies the account. Propylon checks the account, feature availability and permissions before your server performs the operation. Switch the invoices feature off, and nobody can use it, including administrators. Switch it back on, and every role works as before.
 
 ```js
 // invoices.js — inside a route with a verified session

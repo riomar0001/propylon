@@ -1,6 +1,6 @@
 ---
-title: 'Express role-based access control'
-description: 'Protect Express routes with role-based permissions. Add a guard, resolve the signed-in user and verify the 200, 401 and 403 responses.'
+title: 'Express feature-gated role-based access control'
+description: 'Protect Express routes with feature-gated role permissions. Add a guard, resolve the signed-in user and verify the 200, 401 and 403 responses.'
 ---
 
 # Express

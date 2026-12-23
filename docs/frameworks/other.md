@@ -1,6 +1,6 @@
 ---
-title: 'RBAC for Web Request handlers and Node.js'
-description: 'Add role-based permissions to Web Request and Response handlers or a plain Node.js HTTP server, without a framework.'
+title: 'Feature-gated RBAC for Web Request handlers and Node.js'
+description: 'Add feature-gated role permissions to Web Request and Response handlers or a plain Node.js HTTP server, without a framework.'
 ---
 
 # Web Request handlers and Node.js

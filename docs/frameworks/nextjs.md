@@ -1,6 +1,6 @@
 ---
-title: 'Next.js role-based access control'
-description: 'Protect Next.js App Router Route Handlers and Server Actions with role-based permissions checked on the server.'
+title: 'Next.js feature-gated role-based access control'
+description: 'Protect Next.js App Router Route Handlers and Server Actions with feature-gated role permissions checked on the server.'
 ---
 
 # Next.js App Router

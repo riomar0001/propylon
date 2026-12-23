@@ -1,6 +1,6 @@
 ---
-title: 'NestJS role-based access control'
-description: 'Build a NestJS guard that checks role-based permissions with Propylon, then verify allowed and denied requests.'
+title: 'NestJS feature-gated role-based access control'
+description: 'Build a NestJS guard that checks feature-gated role permissions with Propylon, then verify allowed and denied requests.'
 ---
 
 # NestJS

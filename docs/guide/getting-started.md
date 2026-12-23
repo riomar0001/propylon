@@ -1,5 +1,5 @@
 ---
-title: 'Quick start: Node.js role-based access control'
+title: 'Quick start: feature-gated RBAC for Node.js'
 description: 'Install Propylon, define access rules and compare allowed and denied decisions in a small Node.js app. No database or sign-in provider needed.'
 ---
 
@@ -7,7 +7,7 @@ description: 'Install Propylon, define access rules and compare allowed and deni
 
 Build a small invoice app that lets a viewer read invoices and refuses a deletion. You’ll make the same deletion request as an administrator, then change one permission and run the checks again.
 
-Propylon handles **authorization**. Your sign-in system identifies the user. Propylon tells your server whether that user can perform a named operation. The example uses two fixed user IDs so you can see the result without setting up sign-in, a web server or a database.
+Propylon is **feature-gated role-based access control (RBAC)**. It handles authorization: an operation is allowed only when its feature is available and the user has the permission. Your sign-in system identifies the user. Propylon tells your server whether that user can perform a named operation. The example uses two fixed user IDs so you can see the result without setting up sign-in, a web server or a database.
 
 Already have users and roles? [Migrate an existing app](/guide/migration) to keep your current sign-in and roll out checks one route at a time.
 

@@ -1,6 +1,6 @@
 ---
 title: 'Use Prisma with Propylon'
-description: 'Add role-based access control to a Prisma and PostgreSQL app. Share one database and stop Prisma Migrate from changing the access tables.'
+description: 'Add feature-gated RBAC to a Prisma and PostgreSQL app. Share one database and stop Prisma Migrate from changing the access tables.'
 ---
 
 # Prisma with PostgreSQL

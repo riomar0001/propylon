@@ -61,7 +61,7 @@ export default defineConfig({
     },
   },
   srcExclude: ['parts/**'],
-  description: 'Role-based access control for Node.js and TypeScript.',
+  description: 'Feature-gated role-based access control for Node.js and TypeScript.',
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     ['meta', { name: 'theme-color', content: '#0b0b0b' }],
@@ -94,7 +94,8 @@ export default defineConfig({
         'meta',
         {
           property: 'og:image:alt',
-          content: 'Propylon. Decide who can do what in your app. A Greek gate with an open door stands among hills.',
+          content:
+            'Propylon. Decide who can do what in your app. Feature-gated RBAC for Node.js. A Greek gate with an open door stands among hills.',
         },
       ],
     );

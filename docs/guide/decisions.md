@@ -1,6 +1,6 @@
 ---
 title: 'How access decisions work'
-description: 'See how Propylon allows or denies an operation. Covers reusable policies, feature states, permissions that expire and explaining a denial.'
+description: 'See how feature gates and role permissions decide an operation. Covers reusable policies, access that expires and explaining a denial.'
 ---
 
 # How access decisions work
@@ -41,6 +41,8 @@ For a viewer who already has `view`, the missing set is `{ invoices: ['edit'] }`
 Use `assertAllowed` when the surrounding handler already catches [typed denials](/reference/decisions). It resolves on success and throws `RbacDeniedError` on denial.
 
 ## A feature has three states
+
+The state is the feature gate. Propylon checks it together with the user’s permissions, so a role alone never opens a closed feature.
 
 | State | Result for a permission check |
 |---|---|

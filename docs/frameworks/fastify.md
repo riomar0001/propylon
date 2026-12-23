@@ -1,6 +1,6 @@
 ---
-title: 'Fastify role-based access control'
-description: 'Protect Fastify routes with role-based permissions. Add a preHandler guard, resolve the user and verify the 200, 401 and 403 responses.'
+title: 'Fastify feature-gated role-based access control'
+description: 'Protect Fastify routes with feature-gated role permissions. Add a preHandler guard, resolve the user and verify the 200, 401 and 403 responses.'
 ---
 
 # Fastify

@@ -1,6 +1,6 @@
 # Propylon
 
-> Role-based access control for Node.js 20+ and TypeScript. Code defines what each operation requires. Administrators change who can perform it at runtime, without a deployment.
+> Feature-gated role-based access control (RBAC) for Node.js 20+ and TypeScript. An operation is allowed only when its feature is available and the user has the permission. Code defines what each operation requires. Administrators change who can perform it at runtime, without a deployment.
 
 Propylon handles authorization only. The app's own sign-in system identifies the user, and Propylon decides whether that user ID may perform a named operation.
 
@@ -15,6 +15,7 @@ Rules to follow when writing code with Propylon:
 - Run `seed` and `bootstrapAdmin` from deployment scripts. Never call them from a request handler.
 - Each framework path exports a function named `guard`. Import it from the path that matches the framework. The older names `expressGuard`, `fastifyGuard`, `honoGuard`, `protect` and `protectAction` still work.
 - With `tenancy: 'multi'`, give both `createRbac` and the database adapter the same setting, and pass a tenant ID that the server has resolved.
+- A feature is `on`, `internal` (System Admins only) or `off` (blocked for everyone, including System Admins). A role alone never opens a closed feature.
 - Database tables and collections start with `rbac_`. Use `rbac.admin` to change them, not direct SQL.
 - Denials use four codes: `UNAUTHENTICATED` (401), `ACCOUNT_SUSPENDED` (403), `MISSING_PERMISSIONS` (403) and `INTERNAL_ERROR` (500).
 

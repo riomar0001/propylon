@@ -1,6 +1,6 @@
 ---
 title: 'Better Auth roles and permissions'
-description: 'Add role-based access control to an app that uses Better Auth. Read the user ID from the session and guard Web, Next.js and Express routes.'
+description: 'Add feature-gated RBAC to an app that uses Better Auth. Read the user ID from the session and guard Web, Next.js and Express routes.'
 ---
 
 # Better Auth

@@ -60,11 +60,11 @@ const log = [
         <div class="column left" />
         <div class="column right" />
       </Scene3d>
-      <p class="tag">Access control for Node.js</p>
+      <p class="tag">Feature-gated RBAC for Node.js</p>
       <h1 id="hero-title">Decide who can do what in your app</h1>
       <p class="lead">
-        Define what each operation requires. Give users roles, set time limits and check access before your server
-        changes data.
+        Propylon is feature-gated role-based access control (RBAC) for Node.js. A user needs an available feature and
+        the right permission before your server changes data.
       </p>
       <div class="actions">
         <a class="bracket" :href="withBase('/guide/getting-started')">Quick start</a>

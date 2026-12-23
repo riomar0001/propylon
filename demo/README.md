@@ -4,11 +4,11 @@ Five separate demo apps, one for each framework. Every folder is a complete proj
 
 | Folder | Server | Dashboard | API |
 |---|---|---|---|
-| [express](express) | Express | [localhost:5181](http://localhost:5181) | 4001 |
-| [fastify](fastify) | Fastify | [localhost:5182](http://localhost:5182) | 4002 |
-| [hono](hono) | Hono | [localhost:5183](http://localhost:5183) | 4003 |
-| [next](next) | Next.js Route Handlers | [localhost:5184](http://localhost:5184) | 4004 |
-| [nest](nest) | NestJS | [localhost:5185](http://localhost:5185) | 4005 |
+| [express](express/README.md) | Express | [localhost:5181](http://localhost:5181) | 4001 |
+| [fastify](fastify/README.md) | Fastify | [localhost:5182](http://localhost:5182) | 4002 |
+| [hono](hono/README.md) | Hono | [localhost:5183](http://localhost:5183) | 4003 |
+| [next](next/README.md) | Next.js Route Handlers | [localhost:5184](http://localhost:5184) | 4004 |
+| [nest](nest/README.md) | NestJS | [localhost:5185](http://localhost:5185) | 4005 |
 
 ## Run one
 
@@ -22,7 +22,9 @@ npm run dev
 
 Open the dashboard address from the table and choose an account. Each demo has its own ports, so several can run at the same time.
 
-## What the dashboard contains
+Each folder has its own README with a walkthrough, an explanation of its guard and the steps to add a protected route.
+
+## What every demo contains
 
 - **Dashboard** shows what the signed-in account can do, and the latest access changes.
 - **Invoices, Customers, Products, Orders and Reports** are five sample features. Each has view, create, edit and delete actions.
@@ -31,27 +33,7 @@ Open the dashboard address from the table and choose an account. Each demo has i
 - **Features** sets each sample feature to on, internal or off.
 - **Audit Logs** lists every access change.
 
-## Try this
-
-1. Sign in as the **Editor**. Reports is missing from the menu, although the Editor role includes it. The feature is internal, so only a System Admin can use it.
-2. Sign in as the **Administrator**. Open **Features** and set Reports to **On**.
-3. Sign in as the **Editor** again. Reports is now in the menu, and no role has changed.
-4. As the **Administrator**, open **Roles**, edit **Editor** and select **Delete** for Invoices. The Editor can now delete invoices.
-5. Open **Audit Logs** to see both changes.
-
-## Where to look
-
-| Path in each demo | Contents |
-|---|---|
-| `server/access.ts` | The features, operations and starting roles |
-| `server/main.ts`, or `server/routes.ts` for Next.js | The guard of that framework on every route |
-| `server/store.ts` | The app behind the routes, which calls `rbac.admin` |
-| `web/src` | The React dashboard |
-
-## What is simplified
-
-- **Anyone can sign in as any account without a password.** Never deploy that part. In a real app, use [Better Auth](../docs/guide/better-auth.md), [Supabase](../docs/guide/supabase.md), [Firebase](../docs/guide/firebase.md) or your own sign-in.
-- **Data lives in memory**, and a restart resets it. To keep it, connect [PostgreSQL](../docs/guide/postgres.md) or [MongoDB](../docs/guide/mongodb.md).
+Sign-in has no passwords and data lives in memory, so do not deploy a demo as it is.
 
 ## Change the demos
 

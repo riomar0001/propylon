@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { createServer, type AddressInfo } from 'node:net';
 import { test } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
@@ -28,6 +28,21 @@ test('the quick start prints what its page and the README show', async () => {
   for (const file of ['access.js', 'check.js', 'check.txt']) {
     assert.ok(readme.includes(await read(new URL(file, EXAMPLES))), `the README shows another ${file}`);
   }
+});
+
+test('llms.txt shows the quick start and lists every page', async () => {
+  const read = async (url: URL): Promise<string> => (await readFile(url, 'utf8')).replaceAll('\r\n', '\n');
+  const text = await read(new URL('../docs/public/llms.txt', import.meta.url));
+  for (const file of ['access.js', 'check.js']) {
+    assert.ok(text.includes(await read(new URL(file, EXAMPLES))), `llms.txt shows another ${file}`);
+  }
+  const listed = [...text.matchAll(/\/main\/docs\/([\w/-]+\.md)\)/g)].map(([, page]) => page);
+  const pages: string[] = [];
+  for (const folder of ['guide', 'frameworks', 'orms', 'reference']) {
+    const names = await readdir(new URL(`../docs/${folder}/`, import.meta.url));
+    pages.push(...names.map((name) => `${folder}/${name}`));
+  }
+  assert.deepEqual(listed.toSorted(), pages.toSorted());
 });
 
 async function freePort(): Promise<number> {

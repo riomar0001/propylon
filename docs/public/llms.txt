@@ -1,0 +1,176 @@
+# Propylon
+
+> Role-based access control for Node.js 20+ and TypeScript. Code defines what each operation requires. Administrators change who can perform it at runtime, without a deployment.
+
+Propylon handles authorization only. The app's own sign-in system identifies the user, and Propylon decides whether that user ID may perform a named operation.
+
+Rules to follow when writing code with Propylon:
+
+- Install one package, `propylon`. Paths such as `propylon/memory` and `propylon/http/express` are imports, not separate packages.
+- Check access on the server, before the query or the change. Hiding a button in the browser is not a security check.
+- Take the user ID from a verified session or token. Never take it from the request body, the query string or an unverified header.
+- `checkOperation` returns a decision object, not a boolean. Test `decision.allowed`, because the object itself is always truthy.
+- `rbac.admin` methods return `{ ok: true, data }` or `{ ok: false, code }`. Check `ok` before using the result. The first argument is the user who makes the change.
+- `createMemoryAdapter` loses its data when the process stops. Use it for tests and demos. Use PostgreSQL or MongoDB in production.
+- Run `seed` and `bootstrapAdmin` from deployment scripts. Never call them from a request handler.
+- Each framework path exports a function named `guard`. Import it from the path that matches the framework. The older names `expressGuard`, `fastifyGuard`, `honoGuard`, `protect` and `protectAction` still work.
+- With `tenancy: 'multi'`, give both `createRbac` and the database adapter the same setting, and pass a tenant ID that the server has resolved.
+- Database tables and collections start with `rbac_`. Use `rbac.admin` to change them, not direct SQL.
+- Denials use four codes: `UNAUTHENTICATED` (401), `ACCOUNT_SUSPENDED` (403), `MISSING_PERMISSIONS` (403) and `INTERNAL_ERROR` (500).
+
+## Complete example
+
+Run `npm init -y`, `npm pkg set type=module` and `npm install propylon`. Save both files in the same folder, then run `node check.js`.
+
+`access.js`:
+
+```js
+import { createRbac, defineCatalog, defineOperations } from 'propylon';
+import { createMemoryAdapter } from 'propylon/memory';
+import { bootstrapAdmin, seed } from 'propylon/setup';
+
+// Turning invoices on makes the feature available for permission checks.
+// A user still needs permission from a role or grant.
+const catalog = defineCatalog({
+  invoices: { name: 'Invoices', defaultStatus: 'on' },
+});
+
+// Your server asks about an operation by name. Listing needs only view,
+// while deleting needs both view and delete. A Viewer can list
+// invoices without being able to delete them.
+const operations = defineOperations(catalog, {
+  listInvoices: {
+    access: 'permission',
+    require: { invoices: ['view'] },
+  },
+  deleteInvoice: {
+    access: 'permission',
+    require: { invoices: ['view', 'delete'] },
+  },
+});
+
+// A new user gets Viewer when no other role is specified.
+// An admin can use rbac.admin.updateRole() to edit Viewer for everyone
+// who holds it, or make another role the default for future users.
+const viewer = {
+  name: 'Viewer',
+  permissions: { invoices: ['view'] },
+  isDefault: true,
+};
+
+// Each demo run starts with an empty store, so seed creates Viewer.
+// In a database, seed keeps the changes an admin made to Viewer.
+const storage = createMemoryAdapter();
+await seed({ storage, catalog, operations, starterRoles: [viewer] });
+
+// Someone needs permission to create the first users. This one-time
+// setup gives the first administrator that authority.
+await bootstrapAdmin({
+  storage,
+  userId: 'admin-1',
+  signInName: 'admin-1@example.com',
+});
+
+export const rbac = createRbac({
+  tenancy: 'single',
+  catalog,
+  operations,
+  storage,
+});
+
+// The first argument tells Propylon whose permissions to check.
+// The administrator creates a separate account for the new user.
+const newUser = await rbac.admin.createUser('admin-1', {
+  userId: 'user-1',
+  signInName: 'user-1@example.com',
+});
+if (!newUser.ok) throw new Error(newUser.code);
+```
+
+`check.js`:
+
+```js
+import { rbac } from './access.js';
+
+// The Viewer role grants view. That covers everything listInvoices
+// requires, so this first check should return allowed: true.
+const view = await rbac.checkOperation('user-1', 'listInvoices');
+console.log('Viewer lists invoices:', view);
+
+// The System Admin role allows invoice deletion.
+// This call only checks access. Your server would perform the deletion.
+const adminDelete = await rbac.checkOperation(
+  'admin-1',
+  'deleteInvoice',
+);
+console.log('Administrator requests deletion:', adminDelete);
+
+// The viewer already has view, so the denial lists only the missing
+// permission, delete.
+const viewerDelete = await rbac.checkOperation(
+  'user-1',
+  'deleteInvoice',
+);
+console.log('Viewer requests deletion:', viewerDelete);
+```
+
+In a documentation page, a line such as `<<< @/snippets/config.ts` includes the file at https://raw.githubusercontent.com/riomar0001/propylon/main/docs/snippets/config.ts.
+
+## Start here
+
+- [Quick start](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/getting-started.md): install, define rules and compare three decisions
+- [Installation](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/installation.md): Node.js, TypeScript, CommonJS and database drivers
+- [Features and roles](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/introduction.md): the main concepts
+- [How decisions work](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/decisions.md): operations, feature states, expiry and `explain`
+- [Migrate an existing app](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/migration.md): map old roles, compare results and roll back
+
+## Connect your server
+
+- [Persistent setup](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/setup.md): `rules`, `storage`, `seed`, `bootstrap` and `access` modules
+- [Route guards](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/http.md): choose a guard, return errors and find unguarded routes
+- [Express](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/frameworks/express.md): `propylon/http/express`
+- [Fastify](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/frameworks/fastify.md): `propylon/http/fastify`
+- [Hono](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/frameworks/hono.md): `propylon/http/hono`
+- [Next.js](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/frameworks/nextjs.md): Route Handlers and Server Actions
+- [NestJS](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/frameworks/nestjs.md): a Nest guard that calls `checkOperation`
+- [Web and Node.js](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/frameworks/other.md): Web Request handlers and plain Node.js servers
+
+## Authentication
+
+- [Better Auth](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/better-auth.md): read the user ID from a session
+- [Supabase Auth](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/supabase.md): verify a bearer token
+- [Firebase Authentication](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/firebase.md): verify an ID token
+
+## Manage access
+
+- [Users and roles](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/administration.md): create users, edit roles and handle version conflicts
+- [Audit logs](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/audit-logs.md): find who changed access, when and why
+- [Multiple tenants](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/tenants.md): tenant isolation, invitations and support sessions
+- [Browser controls](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/client.md): show or hide buttons without treating them as security
+- [Jobs and live connections](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/jobs.md): check access outside a request
+
+## Storage and ORMs
+
+- [PostgreSQL](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/postgres.md): migrations, connection pool and database rights
+- [MongoDB](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/mongodb.md): replica set, collections and database rights
+- [Prisma](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/orms/prisma.md): keep Prisma from changing the `rbac_` tables
+- [Drizzle](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/orms/drizzle.md): keep Drizzle from changing the `rbac_` tables
+- [TypeORM](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/orms/typeorm.md): keep TypeORM from changing the `rbac_` tables
+
+## Test and deploy
+
+- [Testing access](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/testing.md): allowed, denied and time-limited cases
+- [Production and recovery](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/production.md): deployment checks and administrator recovery
+
+## Reference
+
+- [Package imports](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/reference/entry-points.md): every import path and its exports
+- [Configuration](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/reference/configuration.md): `createRbac` settings, cache modes and owner policies
+- [Decision API](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/reference/decisions.md): `checkOperation`, `assertAllowed` and `explain`
+- [Administration API](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/reference/administration.md): `rbac.admin` and `rbac.platform` methods
+- [Result codes](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/reference/codes.md): every code and HTTP status
+
+## Optional
+
+- [Choosing a library](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/comparison.md): when another library fits better
+- [Custom storage](https://raw.githubusercontent.com/riomar0001/propylon/main/docs/guide/custom-store.md): write an adapter for another database

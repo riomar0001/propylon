@@ -143,6 +143,7 @@ export default defineConfig({
           { text: 'Decision API', link: '/reference/decisions' },
           { text: 'Administration API', link: '/reference/administration' },
           { text: 'Result codes', link: '/reference/codes' },
+          { text: 'llms.txt for AI tools', link: '/llms.txt', target: '_blank' },
         ],
       },
     ],

@@ -1,8 +1,17 @@
-import { defineConfig } from 'vitepress';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { defineConfig, type HeadConfig } from 'vitepress';
+
+// Canonical links, the sitemap and share images need the public address. Vercel provides
+// its production domain. Set SITE_URL to use another domain or host.
+const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const siteAddress = process.env.SITE_URL || (vercelDomain && `https://${vercelDomain}`);
+const site = siteAddress ? new URL(siteAddress).origin : undefined;
 
 export default defineConfig({
   lang: 'en',
   title: 'Propylon',
+  cleanUrls: true,
   appearance: 'dark',
   markdown: {
     theme: { light: 'github-light', dark: 'github-dark-default' },
@@ -52,11 +61,63 @@ export default defineConfig({
     },
   },
   srcExclude: ['parts/**'],
-  description: 'A TypeScript library that decides who may do what on your server.',
+  description: 'Role-based access control for Node.js and TypeScript.',
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     ['meta', { name: 'theme-color', content: '#0b0b0b' }],
   ],
+  ...(site && { sitemap: { hostname: site } }),
+  transformHead({ pageData, description }) {
+    if (pageData.isNotFound) return [['meta', { name: 'robots', content: 'noindex' }]];
+
+    const isHome = pageData.relativePath === 'index.md';
+    const path = pageData.relativePath.replace(/(^|\/)index\.md$|\.md$/, '$1');
+    const head: HeadConfig[] = [
+      ['meta', { property: 'og:site_name', content: 'Propylon' }],
+      ['meta', { property: 'og:type', content: isHome ? 'website' : 'article' }],
+      ['meta', { property: 'og:locale', content: 'en_US' }],
+      ['meta', { property: 'og:title', content: pageData.title }],
+      ['meta', { property: 'og:description', content: description }],
+      ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ];
+    if (!site) return head;
+
+    const url = `${site}/${path}`;
+    head.push(
+      ['link', { rel: 'canonical', href: url }],
+      ['meta', { property: 'og:url', content: url }],
+      ['meta', { property: 'og:image', content: `${site}/og.png` }],
+      ['meta', { property: 'og:image:type', content: 'image/png' }],
+      ['meta', { property: 'og:image:width', content: '1200' }],
+      ['meta', { property: 'og:image:height', content: '630' }],
+      [
+        'meta',
+        {
+          property: 'og:image:alt',
+          content: 'Propylon. Decide who can do what in your app. A Greek gate with an open door stands among hills.',
+        },
+      ],
+    );
+    if (isHome) {
+      const project = {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareSourceCode',
+        name: 'Propylon',
+        description,
+        url,
+        codeRepository: 'https://github.com/riomar0001/propylon',
+        programmingLanguage: 'TypeScript',
+        runtimePlatform: 'Node.js',
+        license: 'https://opensource.org/license/mit',
+      };
+      head.push(['script', { type: 'application/ld+json' }, JSON.stringify(project)]);
+    }
+    return head;
+  },
+  async buildEnd({ outDir }) {
+    const sitemap = site ? `\nSitemap: ${site}/sitemap.xml\n` : '';
+    await writeFile(join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\n${sitemap}`);
+  },
   // The demos on the home page run the source of the library, which is next to this folder.
   // three.js is one large file. Only the home page loads it, after the text is on the screen.
   vite: { server: { fs: { allow: ['..'] } }, build: { chunkSizeWarningLimit: 700 } },

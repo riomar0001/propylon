@@ -1,3 +1,8 @@
+---
+title: 'PostgreSQL RBAC storage'
+description: 'Store roles, permissions and audit logs in PostgreSQL. Apply the migration, reuse your pg pool and limit the rights of the app’s database user.'
+---
+
 # Store data in PostgreSQL
 
 Use an existing PostgreSQL database and a configured `pg` connection pool. Propylon uses your connection to store roles, permissions and audit entries.

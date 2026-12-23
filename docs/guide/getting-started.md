@@ -1,3 +1,8 @@
+---
+title: 'Quick start: Node.js role-based access control'
+description: 'Install Propylon, define access rules and compare allowed and denied decisions in a small Node.js app. No database or sign-in provider needed.'
+---
+
 # Quick start
 
 Build a small invoice app that lets a viewer read invoices and refuses a deletion. You’ll make the same deletion request as an administrator, then change one permission and run the checks again.

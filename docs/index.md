@@ -1,8 +1,9 @@
 ---
 layout: home
 markdownStyles: false
-title: Decide who can do what in your Node.js app
-titleTemplate: Propylon
+title: Role-based access control for Node.js
+description: Propylon is an open-source TypeScript library for roles, permissions and audit logs in Node.js. Works with Express, Fastify, Hono, Next.js and NestJS.
+titleTemplate: ':title | Propylon'
 ---
 
 <script setup>

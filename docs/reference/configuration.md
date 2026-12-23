@@ -1,3 +1,8 @@
+---
+title: 'Configuration reference'
+description: 'Every createRbac setting with its default, plus cache modes, owner policies and the options for features, actions and operations.'
+---
+
 # Settings
 
 You pass these settings to `createRbac`. It checks them at once and throws an error if one is wrong or unknown, so a typing mistake shows up when your app starts.

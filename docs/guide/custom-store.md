@@ -1,3 +1,8 @@
+---
+title: 'Write a custom storage adapter'
+description: 'Connect Propylon to a database other than PostgreSQL or MongoDB by writing a storage adapter and running the conformance tests.'
+---
+
 # Use another database
 
 Propylon comes with storage for [PostgreSQL](/guide/postgres) and [MongoDB](/guide/mongodb). To use another database, you write a **storage adapter**: an object with a few methods that read and write records.

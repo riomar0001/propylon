@@ -1,3 +1,8 @@
+---
+title: 'Set up persistent roles and permissions'
+description: 'Keep roles and permissions between restarts. Separate migrations, seeding, the first administrator and the server in a production app.'
+---
+
 # Initialize a persistent application
 
 The quick start creates everything in one file because the memory store disappears when Node exits. A persistent app has three different lifecycles. Migrations prepare storage, setup records the initial access rules, and your server handles requests.

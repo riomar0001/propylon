@@ -1,3 +1,8 @@
+---
+title: 'Read access audit logs'
+description: 'Find who changed access, when and why. Query the Propylon audit log, page through entries and show them to administrators.'
+---
+
 # Read audit logs
 
 Use the audit log to trace role assignments, permission grants and account suspensions. Each entry identifies the actor, the affected record and the time of the change.

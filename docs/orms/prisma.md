@@ -1,3 +1,8 @@
+---
+title: 'Use Prisma with Propylon'
+description: 'Add role-based access control to a Prisma and PostgreSQL app. Share one database and stop Prisma Migrate from changing the access tables.'
+---
+
 # Prisma with PostgreSQL
 
 Keep Prisma for your application tables. Propylon uses the PostgreSQL driver directly for roles, permissions and the audit log. You can use one database without creating ORM models for these tables.

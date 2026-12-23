@@ -1,3 +1,8 @@
+---
+title: 'Protect Node.js API routes with guards'
+description: 'Add authorization guards to Node.js routes. Choose a guard for your framework, return clear errors and find routes you forgot to protect.'
+---
+
 # Protect server routes
 
 A guard connects a request to an operation. It resolves the current identity, asks Propylon for a decision and stops denied requests before your handler runs. Use this guide when adding guards to an existing server. For a complete app, start with a [framework example](/frameworks/express).

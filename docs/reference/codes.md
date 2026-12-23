@@ -1,3 +1,8 @@
+---
+title: 'Result codes and HTTP statuses'
+description: 'Every Propylon result code with its HTTP status, what caused it and what to do next.'
+---
+
 # Result codes
 
 When Propylon says no, it gives you a `code` with the reason and an `httpStatus` that your server can send.

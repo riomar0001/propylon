@@ -1,3 +1,8 @@
+---
+title: 'Decision API reference'
+description: 'Reference for checkOperation, assertAllowed and explain: arguments, results, thrown errors and typed operation names.'
+---
+
 # Decision API
 
 Use these methods on the instance returned by `createRbac`. Operation names come from the definitions passed to `defineOperations`. In TypeScript, keeping the inferred registry type lets the compiler catch misspelled names.

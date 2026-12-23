@@ -1,3 +1,8 @@
+---
+title: 'Next.js role-based access control'
+description: 'Protect Next.js App Router Route Handlers and Server Actions with role-based permissions checked on the server.'
+---
+
 # Next.js App Router
 
 Protect three different entry points to the same invoice feature. A Route Handler serves HTTP requests, a Server Component controls what appears on the page, and a Server Action can change data. A user can call the write endpoint independently of the page, so each entry point needs its own check.

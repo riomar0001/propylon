@@ -1,3 +1,8 @@
+---
+title: 'Install Propylon'
+description: 'Install Propylon in a Node.js or TypeScript project. Covers ES modules, CommonJS, compiler settings and the PostgreSQL and MongoDB drivers.'
+---
+
 # Installation
 
 Propylon runs on the server. Install it in the package that handles requests or executes jobs. If your project has separate frontend and backend workspaces, start in the backend workspace.

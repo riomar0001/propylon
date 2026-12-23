@@ -1,3 +1,8 @@
+---
+title: 'Supabase Auth roles and permissions'
+description: 'Add role-based access control to an app that uses Supabase Auth. Verify the bearer token on your server and check permissions on each route.'
+---
+
 # Supabase Auth
 
 Use Supabase to sign users in and Propylon to decide which operations they can perform. This guide protects a server route with a Supabase access token. You can also store Propylon data in [Supabase Postgres](#use-supabase-postgres).

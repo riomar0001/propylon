@@ -1,3 +1,8 @@
+---
+title: 'Package imports'
+description: 'Every Propylon import path, what it exports and where to use it: the core library, guards, sign-in helpers, storage, setup and testing.'
+---
+
 # What to import from where
 
 Propylon is split into parts, so that you load only what you need.

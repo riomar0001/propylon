@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { readdir, readFile } from 'node:fs/promises';
+import { glob, readdir, readFile } from 'node:fs/promises';
 import { createServer, type AddressInfo } from 'node:net';
 import { test } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
@@ -43,6 +43,23 @@ test('llms.txt shows the quick start and lists every page', async () => {
     pages.push(...names.map((name) => `${folder}/${name}`));
   }
   assert.deepEqual(listed.toSorted(), pages.toSorted());
+});
+
+test('every documentation page has its own search title and description', async () => {
+  const seen = new Set<string>();
+  for await (const page of glob('{index,guide/*,frameworks/*,orms/*,reference/*}.md', { cwd: 'docs' })) {
+    const text = await readFile(`docs/${page}`, 'utf8');
+    for (const [field, longest] of [
+      ['title', 60],
+      ['description', 160],
+    ] as const) {
+      const value = new RegExp(`^${field}: (.+)$`, 'm').exec(text)?.[1]?.trim().replace(/^'|'$/g, '') ?? '';
+      assert.ok(value.length > 0 && value.length <= longest, `${page}: ${field} needs 1 to ${longest} characters`);
+      assert.ok(!seen.has(value), `${page}: another page has the same ${field}`);
+      seen.add(value);
+    }
+  }
+  assert.ok(seen.size > 60);
 });
 
 async function freePort(): Promise<number> {

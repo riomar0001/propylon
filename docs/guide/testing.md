@@ -1,3 +1,8 @@
+---
+title: 'Test access rules'
+description: 'Test allowed, denied and time-limited access with the Node.js test runner and an in-memory Propylon store.'
+---
+
 # Test your access rules
 
 You can test who may do what without a database and without waiting. The memory storage is made for this, and `propylon/testing` adds a clock that you control.

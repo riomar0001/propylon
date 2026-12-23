@@ -1,3 +1,8 @@
+---
+title: 'Production checklist and recovery'
+description: 'Prepare Propylon for production with a deployment checklist, and restore access when no administrator can sign in.'
+---
+
 # Before you go live
 
 Go through this list once before real people use your app.

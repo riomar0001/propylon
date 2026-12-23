@@ -1,3 +1,8 @@
+---
+title: 'Show or hide UI by permission'
+description: 'Send the current user’s permissions to the browser, then show, hide or disable controls while the server keeps enforcing access.'
+---
+
 # Display access in the browser
 
 A viewer should see an invoice without a delete button. An administrator should see the control and still have the server check the operation when it is clicked. The browser view is a snapshot for presentation. A user can modify it, and access can change while the page is open.

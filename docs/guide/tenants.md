@@ -1,3 +1,8 @@
+---
+title: 'Multi-tenant access control in Node.js'
+description: 'Give each customer separate users, roles and features in one Node.js app. Covers tenant isolation, invitations and support sessions.'
+---
+
 # Several customers in one app
 
 A **tenant** is a customer organization with its own users, roles and access rules. In a multi-tenant app, each request runs in the context of one tenant.

@@ -1,3 +1,8 @@
+---
+title: 'RBAC concepts: features, permissions and roles'
+description: 'Learn how features, permissions, roles and operations work together in Propylon, and what administrators can change without a deployment.'
+---
+
 # Features, permissions and roles
 
 Imagine a billing team that needs to read invoices every day. A smaller group can delete duplicates. You want to change who belongs to each group without editing every endpoint.

@@ -1,3 +1,8 @@
+---
+title: 'Use Drizzle with Propylon'
+description: 'Add role-based access control to a Drizzle and PostgreSQL app. Share one database and stop Drizzle Kit from changing the access tables.'
+---
+
 # Drizzle with PostgreSQL
 
 Keep Drizzle for your application tables. Propylon uses the PostgreSQL driver directly for roles, permissions and the audit log. You can use one database without creating ORM models for these tables.

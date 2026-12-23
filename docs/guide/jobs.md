@@ -1,3 +1,8 @@
+---
+title: 'Check permissions in background jobs'
+description: 'Check access again in queues, scheduled jobs and live connections, so work stops when a role expires or an account is suspended.'
+---
+
 # Background jobs and live connections
 
 Permissions can change between a request and the work it starts. A queued export may run after a role expires. A socket may remain open after an account is suspended. Choose the point where data leaves your system and check access there.

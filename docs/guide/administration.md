@@ -1,3 +1,8 @@
+---
+title: 'Manage users and roles'
+description: 'Create users, edit roles, assign temporary access and handle simultaneous edits with the Propylon administration methods.'
+---
+
 # Manage users and roles
 
 Use `rbac.admin` when someone changes access through your application. Each method checks the caller’s authority and records successful changes in the [audit log](/guide/audit-logs).

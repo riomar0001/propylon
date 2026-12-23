@@ -1,3 +1,8 @@
+---
+title: 'Administration API reference'
+description: 'Every rbac.admin and rbac.platform method, with the arguments it takes and the permission the caller needs.'
+---
+
 # Administration methods
 
 This page lists every method that reads or changes access. For examples, see [Manage users and roles](/guide/administration).

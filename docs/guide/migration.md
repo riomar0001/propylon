@@ -1,3 +1,8 @@
+---
+title: 'Add RBAC to an existing Node.js app'
+description: 'Move an existing Node.js app to Propylon one route at a time. Map current roles, import users, compare decisions and keep a way back.'
+---
+
 # Add Propylon to an existing app
 
 Keep your sign-in system, user IDs and application tables. Start with one feature, compare decisions against your current rules, and switch over one route at a time.

@@ -1,3 +1,8 @@
+---
+title: 'NestJS role-based access control'
+description: 'Build a NestJS guard that checks role-based permissions with Propylon, then verify allowed and denied requests.'
+---
+
 # NestJS
 
 In NestJS, a guard can run before every controller method. This example uses Nest’s own `CanActivate` interface and Propylon’s `checkOperation`. The controller declares the operation name, and one global guard handles identity and denials.

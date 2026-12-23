@@ -1,3 +1,8 @@
+---
+title: 'Fastify role-based access control'
+description: 'Protect Fastify routes with role-based permissions. Add a preHandler guard, resolve the user and verify the 200, 401 and 403 responses.'
+---
+
 # Fastify
 
 Fastify runs the `preHandler` hook after parsing the request body. Register the guard there so it can stop an unauthorized request before the handler runs.

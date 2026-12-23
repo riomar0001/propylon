@@ -1,3 +1,8 @@
+---
+title: 'Firebase Authentication roles and permissions'
+description: 'Add role-based access control to an app that uses Firebase Authentication. Verify the ID token on your server and guard each route.'
+---
+
 # Firebase Authentication
 
 Use Firebase Authentication for sign-in and Propylon for permissions. The client sends an ID token. Your server verifies it with Firebase Admin and checks access using the resulting `uid`.

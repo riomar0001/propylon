@@ -1,3 +1,8 @@
+---
+title: 'MongoDB RBAC storage'
+description: 'Store roles, permissions and audit logs in MongoDB. Connect your existing client, prepare the indexes and limit the app’s database rights.'
+---
+
 # Store data in MongoDB
 
 Use an existing MongoDB replica set and a connected `MongoClient`. Propylon uses transactions to save access changes and audit entries together. A standalone MongoDB server cannot provide these transactions.

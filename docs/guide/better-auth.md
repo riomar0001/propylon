@@ -1,3 +1,8 @@
+---
+title: 'Better Auth roles and permissions'
+description: 'Add role-based access control to an app that uses Better Auth. Read the user ID from the session and guard Web, Next.js and Express routes.'
+---
+
 # Better Auth
 
 When your app already uses Better Auth, keep its sign-in pages, session cookies and account database. Propylon reads the user ID from the verified session and checks what that account can do.

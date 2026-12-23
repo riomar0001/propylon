@@ -1,3 +1,8 @@
+---
+title: 'Use TypeORM with Propylon'
+description: 'Add role-based access control to a TypeORM and PostgreSQL app. Share one database and stop TypeORM from changing the access tables.'
+---
+
 # TypeORM with PostgreSQL
 
 Keep TypeORM for your application tables. Propylon uses the PostgreSQL driver directly for roles, permissions and the audit log. You can use one database without creating ORM models for these tables.

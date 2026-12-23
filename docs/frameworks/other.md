@@ -1,3 +1,8 @@
+---
+title: 'RBAC for Web Request handlers and Node.js'
+description: 'Add role-based permissions to Web Request and Response handlers or a plain Node.js HTTP server, without a framework.'
+---
+
 # Web Request handlers and Node.js
 
 Choose the integration by the arguments your handler receives. If the framework gives you a standard `Request` and expects a `Response`, use the Web guard. If it uses its own request and response types, call the decision API from the handler.

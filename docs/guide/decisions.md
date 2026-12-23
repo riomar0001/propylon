@@ -1,3 +1,8 @@
+---
+title: 'How access decisions work'
+description: 'See how Propylon allows or denies an operation. Covers reusable policies, feature states, permissions that expire and explaining a denial.'
+---
+
 # How access decisions work
 
 A route should ask one question that matches its purpose. For example, `listInvoices` checks whether the current account can read invoices. `editInvoice` also requires permission to change them. The server decides which operation applies before it loads or changes invoice data.

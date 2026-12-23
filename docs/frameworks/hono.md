@@ -1,3 +1,8 @@
+---
+title: 'Hono role-based access control'
+description: 'Protect Hono routes with role-based permissions. Add guard middleware, resolve the user and verify the 200, 401 and 403 responses.'
+---
+
 # Hono
 
 Hono passes a context object through middleware. The guard reads the session from that context and calls the next handler only when access is allowed.

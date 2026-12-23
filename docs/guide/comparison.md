@@ -1,4 +1,6 @@
 ---
+title: 'Compare Node.js authorization libraries'
+description: 'Compare Propylon with other authorization libraries for Node.js, and find out when a different tool fits your project better.'
 aside: false
 ---
 

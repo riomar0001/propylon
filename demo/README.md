@@ -1,41 +1,60 @@
-# Propylon demo
+# Propylon demos
 
-One React app and five servers: Express, Fastify, Hono, Next.js and NestJS. All five import the same access rules, so you can switch servers and compare how each one enforces them.
+Five separate demo apps, one for each framework. Every folder is a complete project with its own server, React dashboard and dependencies. You can copy one folder out of this repository and run it alone.
 
-## Run it
+| Folder | Server | Dashboard | API |
+|---|---|---|---|
+| [express](express) | Express | [localhost:5181](http://localhost:5181) | 4001 |
+| [fastify](fastify) | Fastify | [localhost:5182](http://localhost:5182) | 4002 |
+| [hono](hono) | Hono | [localhost:5183](http://localhost:5183) | 4003 |
+| [next](next) | Next.js Route Handlers | [localhost:5184](http://localhost:5184) | 4004 |
+| [nest](nest) | NestJS | [localhost:5185](http://localhost:5185) | 4005 |
 
-Use Node.js 22.12 or newer. From the repository root:
+## Run one
+
+Use Node.js 22.12 or newer. This example runs Express. For another framework, change the folder name.
 
 ```sh
-cd demo
+cd demo/express
 npm install
 npm run dev
 ```
 
-Open [localhost:5180](http://localhost:5180). The command starts the React app on port 5180 and the servers on ports 4001 to 4005. If a port is in use, stop the other program first.
+Open the dashboard address from the table and choose an account. Each demo has its own ports, so several can run at the same time.
+
+## What the dashboard contains
+
+- **Dashboard** shows what the signed-in account can do, and the latest access changes.
+- **Invoices, Customers, Products, Orders and Reports** are five sample features. Each has view, create, edit and delete actions.
+- **User Accounts** creates accounts, gives and removes roles, and suspends accounts. A role can end by itself.
+- **Roles** edits the permissions of each role.
+- **Features** sets each sample feature to on, internal or off.
+- **Audit Logs** lists every access change.
 
 ## Try this
 
-1. Stay signed in as the **Editor** and select **Delete** on an invoice. The server answers 403, because the Editor role has no `delete` permission.
-2. Sign in as the **System Admin** and delete the same invoice. The server answers 200.
-3. Set the **Invoices feature gate** to **Off**. Now the System Admin is refused too, and no role has changed.
-4. Set the gate to **Internal**. The System Admin gets through, and the Editor and the Viewer do not.
-5. Select another server. You get the same decisions from different framework code.
+1. Sign in as the **Editor**. Reports is missing from the menu, although the Editor role includes it. The feature is internal, so only a System Admin can use it.
+2. Sign in as the **Administrator**. Open **Features** and set Reports to **On**.
+3. Sign in as the **Editor** again. Reports is now in the menu, and no role has changed.
+4. As the **Administrator**, open **Roles**, edit **Editor** and select **Delete** for Invoices. The Editor can now delete invoices.
+5. Open **Audit Logs** to see both changes.
 
 ## Where to look
 
-| Path | Contents |
+| Path in each demo | Contents |
 |---|---|
-| `shared/access.ts` | The feature, operations, roles and demo sessions |
-| `shared/app.ts` | The invoice app, which contains no access checks |
-| `servers/` | One guard and one set of routes for each framework |
-| `web/src/App.tsx` | The React app, which uses `createAccessView` to mark actions |
-| `backends.test.ts` | The same requests against all five servers |
-
-Run `npm test` to check the servers. Stop `npm run dev` first, because both use the same ports.
+| `server/access.ts` | The features, operations and starting roles |
+| `server/main.ts`, or `server/routes.ts` for Next.js | The guard of that framework on every route |
+| `server/store.ts` | The app behind the routes, which calls `rbac.admin` |
+| `web/src` | The React dashboard |
 
 ## What is simplified
 
-- **Sign-in is fake.** The browser sends a fixed session name such as `editor-session`. In a real app, verify a session cookie or a token. See [Better Auth](../docs/guide/better-auth.md), [Supabase](../docs/guide/supabase.md) or [Firebase](../docs/guide/firebase.md).
-- **The feature gate always changes as the System Admin**, so you don't have to switch accounts. The servers refuse the same request from any other account.
-- **Data lives in memory.** Each server has its own invoices and its own gate, and a restart resets them. For persistent data, connect [PostgreSQL](../docs/guide/postgres.md) or [MongoDB](../docs/guide/mongodb.md).
+- **Anyone can sign in as any account without a password.** Never deploy that part. In a real app, use [Better Auth](../docs/guide/better-auth.md), [Supabase](../docs/guide/supabase.md), [Firebase](../docs/guide/firebase.md) or your own sign-in.
+- **Data lives in memory**, and a restart resets it. To keep it, connect [PostgreSQL](../docs/guide/postgres.md) or [MongoDB](../docs/guide/mongodb.md).
+
+## Change the demos
+
+The dashboard, `access.ts` and `store.ts` are the same in all five folders. Edit them in `express/`, then copy them to the others with `node demo/sync.mjs`.
+
+After you install the packages of all five demos, stop any running demo and test every server with `node --test demo/demos.test.mjs`.

@@ -182,7 +182,7 @@ Every run creates a fresh store. In a persistent app, changing the seed definiti
 - **Manage access** with [role assignments and temporary grants](docs/guide/administration.md), [audit logs](docs/guide/audit-logs.md) and [browser controls](docs/guide/client.md).
 - **Use an existing ORM** with [Prisma](docs/orms/prisma.md), [Drizzle](docs/orms/drizzle.md) or [TypeORM](docs/orms/typeorm.md).
 - **Diagnose a denial** using the [decision API](docs/reference/decisions.md), [result codes](docs/reference/codes.md) and [configuration defaults](docs/reference/configuration.md).
-- **Try the [demo app](demo/README.md)**, a React page that runs the same rules on Express, Fastify, Hono, Next.js and NestJS.
+- **Run a [demo app](demo/README.md)** for Express, Fastify, Hono, Next.js or NestJS. Each one has a React dashboard for users, roles, features and audit logs.
 - **Work with an AI assistant** by giving it [llms.txt](docs/public/llms.txt), a single file with the rules, a complete example and links to every guide.
 - **Prepare for deployment** with [access tests](docs/guide/testing.md) and the [production and recovery guide](docs/guide/production.md).
 

@@ -6,5 +6,5 @@ docs/public/
 docs/.vitepress/cache/
 docs/.vitepress/dist/
 package-lock.json
-demo/servers/next/.next/
-demo/servers/next/next-env.d.ts
+demo/next/server/.next/
+demo/next/server/next-env.d.ts

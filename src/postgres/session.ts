@@ -110,7 +110,7 @@ export class Session {
   /** Changes data of a scope, and returns the number of rows. */
   async write(scopeId: string, text: string, values: readonly unknown[]): Promise<number> {
     if (!this.#touched.has(scopeId)) {
-      const scopes = `propylon_scopes WHERE ${this.#options.scopeColumn} = $1`;
+      const scopes = `rbac_scopes WHERE ${this.#options.scopeColumn} = $1`;
       if (!(await this.readJson<boolean>(scopeId, `SELECT exists(SELECT FROM ${scopes})::text AS json`, [scopeId]))) {
         throw new Error('propylon: the scope does not exist. Run the setup first');
       }

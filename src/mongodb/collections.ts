@@ -40,7 +40,7 @@ const TENANT_INDEXES = {
 export type CollectionName =
   'scopes' | 'platform_locks' | 'platform_features' | keyof typeof INDEXES | keyof typeof TENANT_INDEXES;
 
-export const nameOf = (name: CollectionName): string => `propylon_${name}`;
+export const nameOf = (name: CollectionName): string => `rbac_${name}`;
 
 export function collection(db: Db, name: CollectionName): Collection<Document> {
   return db.collection(nameOf(name));

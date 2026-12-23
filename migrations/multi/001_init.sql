@@ -1,7 +1,7 @@
--- Propylon multi-tenant schema, version 1. Running it again changes nothing.
+-- Multi-tenant access schema, version 1. Running it again changes nothing.
 -- Role and sign-in names are unique ignoring case. For letters outside ASCII this needs a UTF-8 locale, not "C".
 
-CREATE TABLE IF NOT EXISTS propylon_scopes (
+CREATE TABLE IF NOT EXISTS rbac_scopes (
   tenant_id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('active', 'suspended', 'closed')),
@@ -10,24 +10,24 @@ CREATE TABLE IF NOT EXISTS propylon_scopes (
   access_revision BIGINT NOT NULL DEFAULT 0 CHECK (access_revision >= 0)
 );
 
-CREATE TABLE IF NOT EXISTS propylon_accounts (
+CREATE TABLE IF NOT EXISTS rbac_accounts (
   id TEXT PRIMARY KEY,
   sign_in_name TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended'))
 );
-CREATE UNIQUE INDEX IF NOT EXISTS propylon_accounts_sign_in_name ON propylon_accounts (lower(sign_in_name));
+CREATE UNIQUE INDEX IF NOT EXISTS rbac_accounts_sign_in_name ON rbac_accounts (lower(sign_in_name));
 
-CREATE TABLE IF NOT EXISTS propylon_members (
-  tenant_id TEXT NOT NULL REFERENCES propylon_scopes (tenant_id),
-  user_id TEXT NOT NULL REFERENCES propylon_accounts (id),
+CREATE TABLE IF NOT EXISTS rbac_members (
+  tenant_id TEXT NOT NULL REFERENCES rbac_scopes (tenant_id),
+  user_id TEXT NOT NULL REFERENCES rbac_accounts (id),
   status TEXT NOT NULL CHECK (status IN ('active', 'suspended')),
   version INTEGER NOT NULL CHECK (version > 0),
   default_role_pending BOOLEAN NOT NULL,
   PRIMARY KEY (tenant_id, user_id)
 );
 
-CREATE TABLE IF NOT EXISTS propylon_roles (
-  tenant_id TEXT NOT NULL REFERENCES propylon_scopes (tenant_id),
+CREATE TABLE IF NOT EXISTS rbac_roles (
+  tenant_id TEXT NOT NULL REFERENCES rbac_scopes (tenant_id),
   id TEXT NOT NULL,
   name TEXT NOT NULL,
   description TEXT NOT NULL,
@@ -37,11 +37,11 @@ CREATE TABLE IF NOT EXISTS propylon_roles (
   version INTEGER NOT NULL CHECK (version > 0),
   PRIMARY KEY (tenant_id, id)
 );
-CREATE UNIQUE INDEX IF NOT EXISTS propylon_roles_name ON propylon_roles (tenant_id, lower(name));
-CREATE UNIQUE INDEX IF NOT EXISTS propylon_roles_one_system ON propylon_roles (tenant_id) WHERE is_system;
-CREATE UNIQUE INDEX IF NOT EXISTS propylon_roles_one_default ON propylon_roles (tenant_id) WHERE is_default;
+CREATE UNIQUE INDEX IF NOT EXISTS rbac_roles_name ON rbac_roles (tenant_id, lower(name));
+CREATE UNIQUE INDEX IF NOT EXISTS rbac_roles_one_system ON rbac_roles (tenant_id) WHERE is_system;
+CREATE UNIQUE INDEX IF NOT EXISTS rbac_roles_one_default ON rbac_roles (tenant_id) WHERE is_default;
 
-CREATE TABLE IF NOT EXISTS propylon_assignments (
+CREATE TABLE IF NOT EXISTS rbac_assignments (
   tenant_id TEXT NOT NULL,
   id TEXT NOT NULL,
   user_id TEXT NOT NULL,
@@ -52,14 +52,14 @@ CREATE TABLE IF NOT EXISTS propylon_assignments (
   revoked_at TIMESTAMPTZ,
   revoked_by TEXT,
   PRIMARY KEY (tenant_id, id),
-  FOREIGN KEY (tenant_id, user_id) REFERENCES propylon_members (tenant_id, user_id),
-  FOREIGN KEY (tenant_id, role_id) REFERENCES propylon_roles (tenant_id, id)
+  FOREIGN KEY (tenant_id, user_id) REFERENCES rbac_members (tenant_id, user_id),
+  FOREIGN KEY (tenant_id, role_id) REFERENCES rbac_roles (tenant_id, id)
 );
-CREATE UNIQUE INDEX IF NOT EXISTS propylon_assignments_one_live
-  ON propylon_assignments (tenant_id, user_id, role_id) WHERE revoked_at IS NULL;
-CREATE INDEX IF NOT EXISTS propylon_assignments_role ON propylon_assignments (tenant_id, role_id);
+CREATE UNIQUE INDEX IF NOT EXISTS rbac_assignments_one_live
+  ON rbac_assignments (tenant_id, user_id, role_id) WHERE revoked_at IS NULL;
+CREATE INDEX IF NOT EXISTS rbac_assignments_role ON rbac_assignments (tenant_id, role_id);
 
-CREATE TABLE IF NOT EXISTS propylon_grants (
+CREATE TABLE IF NOT EXISTS rbac_grants (
   tenant_id TEXT NOT NULL,
   id TEXT NOT NULL,
   user_id TEXT NOT NULL,
@@ -72,13 +72,13 @@ CREATE TABLE IF NOT EXISTS propylon_grants (
   revoked_at TIMESTAMPTZ,
   revoked_by TEXT,
   PRIMARY KEY (tenant_id, id),
-  FOREIGN KEY (tenant_id, user_id) REFERENCES propylon_members (tenant_id, user_id)
+  FOREIGN KEY (tenant_id, user_id) REFERENCES rbac_members (tenant_id, user_id)
 );
-CREATE UNIQUE INDEX IF NOT EXISTS propylon_grants_one_live
-  ON propylon_grants (tenant_id, user_id, feature_key, action) WHERE revoked_at IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS rbac_grants_one_live
+  ON rbac_grants (tenant_id, user_id, feature_key, action) WHERE revoked_at IS NULL;
 
-CREATE TABLE IF NOT EXISTS propylon_features (
-  tenant_id TEXT NOT NULL REFERENCES propylon_scopes (tenant_id),
+CREATE TABLE IF NOT EXISTS rbac_features (
+  tenant_id TEXT NOT NULL REFERENCES rbac_scopes (tenant_id),
   key TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('on', 'internal', 'off')),
   version INTEGER NOT NULL CHECK (version > 0),
@@ -86,8 +86,8 @@ CREATE TABLE IF NOT EXISTS propylon_features (
 );
 
 -- Give the app only SELECT and INSERT on this table.
-CREATE TABLE IF NOT EXISTS propylon_audit_log (
-  tenant_id TEXT NOT NULL REFERENCES propylon_scopes (tenant_id),
+CREATE TABLE IF NOT EXISTS rbac_audit_log (
+  tenant_id TEXT NOT NULL REFERENCES rbac_scopes (tenant_id),
   sequence BIGINT NOT NULL CHECK (sequence > 0),
   id TEXT NOT NULL,
   at TIMESTAMPTZ NOT NULL,
@@ -105,7 +105,7 @@ CREATE TABLE IF NOT EXISTS propylon_audit_log (
   PRIMARY KEY (tenant_id, sequence)
 );
 
-CREATE TABLE IF NOT EXISTS propylon_platform_features (
+CREATE TABLE IF NOT EXISTS rbac_platform_features (
   key TEXT PRIMARY KEY,
   status TEXT NOT NULL CHECK (status IN ('on', 'internal', 'off')),
   version INTEGER NOT NULL CHECK (version > 0),
@@ -113,8 +113,8 @@ CREATE TABLE IF NOT EXISTS propylon_platform_features (
   default_tenant_status TEXT NOT NULL CHECK (default_tenant_status IN ('on', 'internal', 'off'))
 );
 
-CREATE TABLE IF NOT EXISTS propylon_entitlements (
-  tenant_id TEXT NOT NULL REFERENCES propylon_scopes (tenant_id),
+CREATE TABLE IF NOT EXISTS rbac_entitlements (
+  tenant_id TEXT NOT NULL REFERENCES rbac_scopes (tenant_id),
   id TEXT NOT NULL,
   feature_key TEXT NOT NULL,
   starts_at TIMESTAMPTZ CHECK (isfinite(starts_at)),
@@ -123,10 +123,10 @@ CREATE TABLE IF NOT EXISTS propylon_entitlements (
   PRIMARY KEY (tenant_id, id)
 );
 
-CREATE TABLE IF NOT EXISTS propylon_support_sessions (
+CREATE TABLE IF NOT EXISTS rbac_support_sessions (
   tenant_id TEXT NOT NULL,
   id TEXT NOT NULL,
-  staff_id TEXT NOT NULL REFERENCES propylon_accounts (id),
+  staff_id TEXT NOT NULL REFERENCES rbac_accounts (id),
   role_id TEXT NOT NULL,
   reason TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('pending', 'approved', 'ended')),
@@ -134,13 +134,13 @@ CREATE TABLE IF NOT EXISTS propylon_support_sessions (
   starts_at TIMESTAMPTZ CHECK (isfinite(starts_at)),
   ends_at TIMESTAMPTZ NOT NULL CHECK (isfinite(ends_at)),
   PRIMARY KEY (tenant_id, id),
-  FOREIGN KEY (tenant_id, role_id) REFERENCES propylon_roles (tenant_id, id)
+  FOREIGN KEY (tenant_id, role_id) REFERENCES rbac_roles (tenant_id, id)
 );
-CREATE INDEX IF NOT EXISTS propylon_support_sessions_staff ON propylon_support_sessions (tenant_id, staff_id);
+CREATE INDEX IF NOT EXISTS rbac_support_sessions_staff ON rbac_support_sessions (tenant_id, staff_id);
 
 -- Holds only a hash of the secret.
-CREATE TABLE IF NOT EXISTS propylon_invitations (
-  tenant_id TEXT NOT NULL REFERENCES propylon_scopes (tenant_id),
+CREATE TABLE IF NOT EXISTS rbac_invitations (
+  tenant_id TEXT NOT NULL REFERENCES rbac_scopes (tenant_id),
   id TEXT NOT NULL,
   sign_in_name TEXT NOT NULL,
   role_id TEXT,
@@ -151,6 +151,6 @@ CREATE TABLE IF NOT EXISTS propylon_invitations (
   invited_by TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('pending', 'accepted', 'revoked')),
   PRIMARY KEY (tenant_id, id),
-  FOREIGN KEY (tenant_id, role_id) REFERENCES propylon_roles (tenant_id, id)
+  FOREIGN KEY (tenant_id, role_id) REFERENCES rbac_roles (tenant_id, id)
 );
-CREATE UNIQUE INDEX IF NOT EXISTS propylon_invitations_secret ON propylon_invitations (tenant_id, secret_hash);
+CREATE UNIQUE INDEX IF NOT EXISTS rbac_invitations_secret ON rbac_invitations (tenant_id, secret_hash);

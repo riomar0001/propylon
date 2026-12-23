@@ -12,7 +12,7 @@ Propylon comes with SQL files in `node_modules/propylon/migrations`. Run the one
 | [Several customers](/guide/tenants) | `multi/001_init.sql` |
 | Several customers, with [row security](#optional-row-security) | `multi/001_init.sql`, then `multi-rls/001_row_security.sql` |
 
-Apply the selected files through your existing migration process. All Propylon table names start with `propylon_`. Make sure the migration and application connections use the same schema.
+Apply the selected files through your existing migration process. All Propylon table names start with `rbac_`. Make sure the migration and application connections use the same schema.
 
 ## Step 2: Connect your pool
 
@@ -41,8 +41,8 @@ Use a runtime database role that does not own the tables. Grant only the followi
 
 | Tables | Rights for the app |
 |---|---|
-| `propylon_audit_log` | `SELECT`, `INSERT` |
-| All other `propylon_` tables | `SELECT`, `INSERT`, `UPDATE`, `DELETE` |
+| `rbac_audit_log` | `SELECT`, `INSERT` |
+| All other `rbac_` tables | `SELECT`, `INSERT`, `UPDATE`, `DELETE` |
 
 Use the owner of the tables only for the migrations.
 
@@ -67,7 +67,7 @@ Too many people changed something at the same moment. Nothing was saved. Try aga
 Propylon already keeps your customers apart. With row security, the database checks it a second time.
 
 - It has no effect if the app connects as a superuser or as a user with `BYPASSRLS`.
-- It does not cover `propylon_accounts` and `propylon_platform_features`, because these tables belong to your whole platform.
+- It does not cover `rbac_accounts` and `rbac_platform_features`, because these tables belong to your whole platform.
 
 ## Versions and language settings
 

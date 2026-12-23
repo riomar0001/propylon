@@ -1,30 +1,30 @@
--- Propylon single-tenant schema, version 1. Running it again changes nothing.
+-- Single-tenant access schema, version 1. Running it again changes nothing.
 -- Role and sign-in names are unique ignoring case. For letters outside ASCII this needs a UTF-8 locale, not "C".
 
-CREATE TABLE IF NOT EXISTS propylon_scopes (
+CREATE TABLE IF NOT EXISTS rbac_scopes (
   scope_id TEXT PRIMARY KEY,
   owner_id TEXT,
   pending_owner_id TEXT,
   access_revision BIGINT NOT NULL DEFAULT 0 CHECK (access_revision >= 0)
 );
 
-CREATE TABLE IF NOT EXISTS propylon_accounts (
+CREATE TABLE IF NOT EXISTS rbac_accounts (
   id TEXT PRIMARY KEY,
   sign_in_name TEXT NOT NULL
 );
-CREATE UNIQUE INDEX IF NOT EXISTS propylon_accounts_sign_in_name ON propylon_accounts (lower(sign_in_name));
+CREATE UNIQUE INDEX IF NOT EXISTS rbac_accounts_sign_in_name ON rbac_accounts (lower(sign_in_name));
 
-CREATE TABLE IF NOT EXISTS propylon_members (
-  scope_id TEXT NOT NULL REFERENCES propylon_scopes (scope_id),
-  user_id TEXT NOT NULL REFERENCES propylon_accounts (id),
+CREATE TABLE IF NOT EXISTS rbac_members (
+  scope_id TEXT NOT NULL REFERENCES rbac_scopes (scope_id),
+  user_id TEXT NOT NULL REFERENCES rbac_accounts (id),
   status TEXT NOT NULL CHECK (status IN ('active', 'suspended')),
   version INTEGER NOT NULL CHECK (version > 0),
   default_role_pending BOOLEAN NOT NULL,
   PRIMARY KEY (scope_id, user_id)
 );
 
-CREATE TABLE IF NOT EXISTS propylon_roles (
-  scope_id TEXT NOT NULL REFERENCES propylon_scopes (scope_id),
+CREATE TABLE IF NOT EXISTS rbac_roles (
+  scope_id TEXT NOT NULL REFERENCES rbac_scopes (scope_id),
   id TEXT NOT NULL,
   name TEXT NOT NULL,
   description TEXT NOT NULL,
@@ -34,11 +34,11 @@ CREATE TABLE IF NOT EXISTS propylon_roles (
   version INTEGER NOT NULL CHECK (version > 0),
   PRIMARY KEY (scope_id, id)
 );
-CREATE UNIQUE INDEX IF NOT EXISTS propylon_roles_name ON propylon_roles (scope_id, lower(name));
-CREATE UNIQUE INDEX IF NOT EXISTS propylon_roles_one_system ON propylon_roles (scope_id) WHERE is_system;
-CREATE UNIQUE INDEX IF NOT EXISTS propylon_roles_one_default ON propylon_roles (scope_id) WHERE is_default;
+CREATE UNIQUE INDEX IF NOT EXISTS rbac_roles_name ON rbac_roles (scope_id, lower(name));
+CREATE UNIQUE INDEX IF NOT EXISTS rbac_roles_one_system ON rbac_roles (scope_id) WHERE is_system;
+CREATE UNIQUE INDEX IF NOT EXISTS rbac_roles_one_default ON rbac_roles (scope_id) WHERE is_default;
 
-CREATE TABLE IF NOT EXISTS propylon_assignments (
+CREATE TABLE IF NOT EXISTS rbac_assignments (
   scope_id TEXT NOT NULL,
   id TEXT NOT NULL,
   user_id TEXT NOT NULL,
@@ -49,14 +49,14 @@ CREATE TABLE IF NOT EXISTS propylon_assignments (
   revoked_at TIMESTAMPTZ,
   revoked_by TEXT,
   PRIMARY KEY (scope_id, id),
-  FOREIGN KEY (scope_id, user_id) REFERENCES propylon_members (scope_id, user_id),
-  FOREIGN KEY (scope_id, role_id) REFERENCES propylon_roles (scope_id, id)
+  FOREIGN KEY (scope_id, user_id) REFERENCES rbac_members (scope_id, user_id),
+  FOREIGN KEY (scope_id, role_id) REFERENCES rbac_roles (scope_id, id)
 );
-CREATE UNIQUE INDEX IF NOT EXISTS propylon_assignments_one_live
-  ON propylon_assignments (scope_id, user_id, role_id) WHERE revoked_at IS NULL;
-CREATE INDEX IF NOT EXISTS propylon_assignments_role ON propylon_assignments (scope_id, role_id);
+CREATE UNIQUE INDEX IF NOT EXISTS rbac_assignments_one_live
+  ON rbac_assignments (scope_id, user_id, role_id) WHERE revoked_at IS NULL;
+CREATE INDEX IF NOT EXISTS rbac_assignments_role ON rbac_assignments (scope_id, role_id);
 
-CREATE TABLE IF NOT EXISTS propylon_grants (
+CREATE TABLE IF NOT EXISTS rbac_grants (
   scope_id TEXT NOT NULL,
   id TEXT NOT NULL,
   user_id TEXT NOT NULL,
@@ -69,13 +69,13 @@ CREATE TABLE IF NOT EXISTS propylon_grants (
   revoked_at TIMESTAMPTZ,
   revoked_by TEXT,
   PRIMARY KEY (scope_id, id),
-  FOREIGN KEY (scope_id, user_id) REFERENCES propylon_members (scope_id, user_id)
+  FOREIGN KEY (scope_id, user_id) REFERENCES rbac_members (scope_id, user_id)
 );
-CREATE UNIQUE INDEX IF NOT EXISTS propylon_grants_one_live
-  ON propylon_grants (scope_id, user_id, feature_key, action) WHERE revoked_at IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS rbac_grants_one_live
+  ON rbac_grants (scope_id, user_id, feature_key, action) WHERE revoked_at IS NULL;
 
-CREATE TABLE IF NOT EXISTS propylon_features (
-  scope_id TEXT NOT NULL REFERENCES propylon_scopes (scope_id),
+CREATE TABLE IF NOT EXISTS rbac_features (
+  scope_id TEXT NOT NULL REFERENCES rbac_scopes (scope_id),
   key TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('on', 'internal', 'off')),
   version INTEGER NOT NULL CHECK (version > 0),
@@ -83,8 +83,8 @@ CREATE TABLE IF NOT EXISTS propylon_features (
 );
 
 -- Give the app only SELECT and INSERT on this table.
-CREATE TABLE IF NOT EXISTS propylon_audit_log (
-  scope_id TEXT NOT NULL REFERENCES propylon_scopes (scope_id),
+CREATE TABLE IF NOT EXISTS rbac_audit_log (
+  scope_id TEXT NOT NULL REFERENCES rbac_scopes (scope_id),
   sequence BIGINT NOT NULL CHECK (sequence > 0),
   id TEXT NOT NULL,
   at TIMESTAMPTZ NOT NULL,

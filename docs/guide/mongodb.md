@@ -16,7 +16,7 @@ Reuse the client across requests. Set connection, server selection and socket ti
 
 ## Step 3: Initialize Propylon
 
-Run `seed` from a deployment script. It prepares the `propylon_` collections and indexes and adds missing features. No separate migration is required. Keep the indexes in place because they enforce uniqueness.
+Run `seed` from a deployment script. It prepares the `rbac_` collections and indexes and adds missing features. No separate migration is required. Keep the indexes in place because they enforce uniqueness.
 
 Run `bootstrapAdmin` once to create the first administrator. Keep both setup functions out of request handlers.
 
@@ -28,8 +28,8 @@ Use separate credentials for deployment and runtime. The deployment script needs
 
 | Collections | Actions for the app |
 |---|---|
-| `propylon_audit_log` | `find`, `insert` |
-| All other `propylon_` collections | `find`, `insert`, `update`, `remove` |
+| `rbac_audit_log` | `find`, `insert` |
+| All other `rbac_` collections | `find`, `insert`, `update`, `remove` |
 
 ## Good to know
 

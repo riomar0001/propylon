@@ -56,8 +56,7 @@ class PostgresStore implements Omit<MultiTenantStorageAdapter, 'tenancy'> {
   }
 
   async getRevisions(scope: Scope): Promise<Revisions> {
-    const revision = (id: string) =>
-      `coalesce((SELECT access_revision FROM propylon_scopes WHERE ${this.#s} = ${id}), 0)`;
+    const revision = (id: string) => `coalesce((SELECT access_revision FROM rbac_scopes WHERE ${this.#s} = ${id}), 0)`;
     const platform = this.tenancy === 'multi' ? revision(`'${PLATFORM_ID}'`) : 'null';
     const json = `json_build_object('scopeRevision', ${revision('$1')}, 'platformRevision', ${platform})`;
     return this.#readOnly(scope, (session) =>
@@ -66,7 +65,7 @@ class PostgresStore implements Omit<MultiTenantStorageAdapter, 'tenancy'> {
   }
 
   async readAuditLog(scope: Scope, filter: AuditFilter): Promise<readonly StoredAuditEntry[]> {
-    const page = `(SELECT * FROM propylon_audit_log WHERE ${this.#s} = $1
+    const page = `(SELECT * FROM rbac_audit_log WHERE ${this.#s} = $1
       AND ($2::text IS NULL OR actor_id = $2) AND ($3::text IS NULL OR operation = $3)
       AND ($4::text IS NULL OR target_id = $4) AND ($5::bigint IS NULL OR sequence < $5)
       ORDER BY sequence DESC LIMIT $6) AS page`;
@@ -86,8 +85,8 @@ class PostgresStore implements Omit<MultiTenantStorageAdapter, 'tenancy'> {
     if (scope.kind === 'tenant') throw new TypeError('propylon: create a tenant with createTenantAtomically');
     const insert =
       scope.kind === 'app'
-        ? 'INSERT INTO propylon_scopes (scope_id) VALUES ($1) ON CONFLICT DO NOTHING'
-        : `INSERT INTO propylon_scopes (tenant_id, name, status) VALUES ($1, 'Platform', 'active') ON CONFLICT DO NOTHING`;
+        ? 'INSERT INTO rbac_scopes (scope_id) VALUES ($1) ON CONFLICT DO NOTHING'
+        : `INSERT INTO rbac_scopes (tenant_id, name, status) VALUES ($1, 'Platform', 'active') ON CONFLICT DO NOTHING`;
     return this.#change(scope, async (session) => {
       await session.execute(scopeIdOf(scope), insert, [scopeIdOf(scope)]);
       return work(new PostgresTx(session, scope));
@@ -99,7 +98,7 @@ class PostgresStore implements Omit<MultiTenantStorageAdapter, 'tenancy'> {
     work: (platformTx: ScopeTx, tenantTx: ScopeTx) => Promise<T>,
   ): Promise<AtomicResult<T>> {
     const scope: Scope = { kind: 'tenant', tenantId: tenant.id };
-    const insert = 'INSERT INTO propylon_scopes (tenant_id, name, status) VALUES ($1, $2, $3)';
+    const insert = 'INSERT INTO rbac_scopes (tenant_id, name, status) VALUES ($1, $2, $3)';
     return this.#change(scope, async (session) => {
       await session.execute(tenant.id, insert, [tenant.id, tenant.name, tenant.status]);
       return work(new PostgresTx(session, PLATFORM_SCOPE), new PostgresTx(session, scope));
@@ -177,10 +176,10 @@ class PostgresStore implements Omit<MultiTenantStorageAdapter, 'tenancy'> {
     // A tenant's guards also read platform data. Every change locks the platform row first, so these locks cannot
     // form a circle.
     if (this.tenancy === 'multi' && !session.touched.has(PLATFORM_ID)) {
-      const lock = 'SELECT FROM propylon_scopes WHERE tenant_id = $1 FOR SHARE';
+      const lock = 'SELECT FROM rbac_scopes WHERE tenant_id = $1 FOR SHARE';
       await this.#requireOneRow(session.execute(first, lock, [PLATFORM_ID]));
     }
-    const raise = `UPDATE propylon_scopes SET access_revision = access_revision + 1 WHERE ${this.#s} = $1`;
+    const raise = `UPDATE rbac_scopes SET access_revision = access_revision + 1 WHERE ${this.#s} = $1`;
     const tenants = [...session.touched].filter((id) => id !== PLATFORM_ID).sort();
     const inOrder = session.touched.has(PLATFORM_ID) ? [PLATFORM_ID, ...tenants] : tenants;
     for (const id of inOrder) await this.#requireOneRow(session.execute(id, raise, [id]));

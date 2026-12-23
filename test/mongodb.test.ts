@@ -98,7 +98,7 @@ async function runCases(t: TestContext, server: TestServer): Promise<void> {
   await t.test('the setup creates the unique indexes, and can run again', async () => {
     const storage = await withAnn();
     assert.equal((await storage.seedScope(APP, (tx) => tx.setFeatureStatus('docs', 'on'))).ok, true);
-    const roles = client.db('single').collection('propylon_roles');
+    const roles = client.db('single').collection('rbac_roles');
     const role = { scopeId: '@app', isSystem: false, isDefault: false };
     await roles.insertOne({ ...role, id: '1', nameKey: 'reader' });
     await assert.rejects(roles.insertOne({ ...role, id: '2', nameKey: 'reader' }), { code: 11000 });
@@ -118,7 +118,7 @@ async function runCases(t: TestContext, server: TestServer): Promise<void> {
     assert.equal(commands.length, 1, 'one query, so a snapshot shows one moment');
     assert.equal(commands[0]?.['readConcern'].level, 'snapshot');
     const { pipeline } = commands[0] as Document;
-    const scopes = client.db('multi').collection('propylon_scopes');
+    const scopes = client.db('multi').collection('rbac_scopes');
     const { stages } = await scopes.aggregate(pipeline as Document[]).explain('executionStats');
     const indexes = Object.fromEntries(
       (stages as Document[]).flatMap((stage) =>

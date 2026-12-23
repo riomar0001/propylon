@@ -12,7 +12,7 @@ const PLATFORM: Scope = { kind: 'platform' };
 const TABLES = ['scopes', 'accounts', 'members', 'roles', 'assignments', 'grants', 'features', 'audit_log'];
 const TENANT_TABLES = ['platform_features', 'entitlements', 'support_sessions', 'invitations'];
 
-const allTables = (names: readonly string[]): string => names.map((name) => `propylon_${name}`).join(', ');
+const allTables = (names: readonly string[]): string => names.map((name) => `rbac_${name}`).join(', ');
 
 // The parent test keeps the server alive until the last case. A root-level `after` would run between two cases.
 test('PostgreSQL', async (t) => {
@@ -36,7 +36,7 @@ async function runCases(t: TestContext, server: TestServer): Promise<void> {
   await server.createUser('app');
   await rlsOwner.query('GRANT USAGE ON SCHEMA rls TO app');
   await rlsOwner.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON ${allTables([...TABLES, ...TENANT_TABLES])} TO app`);
-  await rlsOwner.query('REVOKE UPDATE, DELETE ON propylon_audit_log FROM app');
+  await rlsOwner.query('REVOKE UPDATE, DELETE ON rbac_audit_log FROM app');
   const rls = server.createPool('rls', 'app');
 
   async function emptySingle() {
@@ -86,7 +86,7 @@ async function runCases(t: TestContext, server: TestServer): Promise<void> {
 
   await t.test('LIB-33: the database refuses a reference to a role of another tenant', async () => {
     await withTwoTenants(multi, multi);
-    const insert = `INSERT INTO propylon_assignments (tenant_id, id, user_id, role_id, given_by)
+    const insert = `INSERT INTO rbac_assignments (tenant_id, id, user_id, role_id, given_by)
                     VALUES ('a', 'x', 'user-a', $1, 'setup')`;
     await assert.rejects(multi.query(insert, ['role-b']), { code: '23503' });
     await multi.query(insert, ['role-a']);
@@ -94,7 +94,7 @@ async function runCases(t: TestContext, server: TestServer): Promise<void> {
 
   await t.test('STO-12: the database refuses a period that never ends in the text form of a date', async () => {
     await withTwoTenants(multi, multi);
-    const insert = `INSERT INTO propylon_assignments (tenant_id, id, user_id, role_id, given_by, starts_at)
+    const insert = `INSERT INTO rbac_assignments (tenant_id, id, user_id, role_id, given_by, starts_at)
                     VALUES ('a', 'x', 'user-a', 'role-a', 'setup', 'infinity')`;
     await assert.rejects(multi.query(insert), { code: '23514' });
   });
@@ -103,23 +103,22 @@ async function runCases(t: TestContext, server: TestServer): Promise<void> {
     await withTwoTenants(rlsOwner, rls);
     const client = await rls.connect();
     try {
-      assert.equal((await client.query('SELECT * FROM propylon_roles')).rowCount, 0);
+      assert.equal((await client.query('SELECT * FROM rbac_roles')).rowCount, 0);
       await client.query('BEGIN');
       await client.query(`SELECT set_config('app.tenant_id', 'a', true)`);
-      const { rows } = await client.query('SELECT id FROM propylon_roles');
+      const { rows } = await client.query('SELECT id FROM rbac_roles');
       assert.deepEqual(rows, [{ id: 'role-a' }]);
-      assert.equal((await client.query(`UPDATE propylon_roles SET name = 'x' WHERE tenant_id = 'b'`)).rowCount, 0);
+      assert.equal((await client.query(`UPDATE rbac_roles SET name = 'x' WHERE tenant_id = 'b'`)).rowCount, 0);
       await assert.rejects(
-        client.query(`INSERT INTO propylon_features (tenant_id, key, status, version) VALUES ('b', 'docs', 'on', 1)`),
+        client.query(`INSERT INTO rbac_features (tenant_id, key, status, version) VALUES ('b', 'docs', 'on', 1)`),
         { code: '42501' },
       );
       await client.query('ROLLBACK');
       await client.query('BEGIN');
       await client.query(`SELECT set_config('app.tenant_id', 'a', true)`);
-      await assert.rejects(
-        client.query(`UPDATE propylon_scopes SET access_revision = 0 WHERE tenant_id = '@platform'`),
-        { code: '42501' },
-      );
+      await assert.rejects(client.query(`UPDATE rbac_scopes SET access_revision = 0 WHERE tenant_id = '@platform'`), {
+        code: '42501',
+      });
       await client.query('ROLLBACK');
     } finally {
       client.release();
@@ -134,8 +133,8 @@ async function runCases(t: TestContext, server: TestServer): Promise<void> {
   });
 
   await t.test('LOG-15: with the documented rights, the app cannot change or delete an audit entry', async () => {
-    await assert.rejects(rls.query(`UPDATE propylon_audit_log SET actor_id = 'x'`), { code: '42501' });
-    await assert.rejects(rls.query('DELETE FROM propylon_audit_log'), { code: '42501' });
+    await assert.rejects(rls.query(`UPDATE rbac_audit_log SET actor_id = 'x'`), { code: '42501' });
+    await assert.rejects(rls.query('DELETE FROM rbac_audit_log'), { code: '42501' });
   });
 
   await t.test('LIB-35: a statement that takes too long stops, and the connection can be used again', async () => {
@@ -145,7 +144,7 @@ async function runCases(t: TestContext, server: TestServer): Promise<void> {
     const blocker = await single.connect();
     try {
       await blocker.query('BEGIN');
-      await blocker.query('LOCK TABLE propylon_members IN ACCESS EXCLUSIVE MODE');
+      await blocker.query('LOCK TABLE rbac_members IN ACCESS EXCLUSIVE MODE');
       await assert.rejects(storage.loadDecisionSnapshot(APP, 'ann'), { code: '57014' });
     } finally {
       await blocker.query('ROLLBACK');
@@ -157,7 +156,7 @@ async function runCases(t: TestContext, server: TestServer): Promise<void> {
 
   await t.test('LIB-35: hostile text stays data', async () => {
     const storage = await emptySingle();
-    const id = `x'); DROP TABLE propylon_members; --`;
+    const id = `x'); DROP TABLE rbac_members; --`;
     await storage.seedScope(APP, (tx) => tx.insertUser(member(id)));
     assert.equal((await storage.loadDecisionSnapshot(APP, id)).user?.signInName, id);
     assert.equal((await storage.loadDecisionSnapshot(APP, `' OR 1=1 --`)).user, null);

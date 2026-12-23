@@ -1,62 +1,33 @@
 # Store data in MongoDB
 
-The memory storage forgets everything when your app stops. For a real app, use MongoDB or [PostgreSQL](/guide/postgres).
+Use an existing MongoDB replica set and a connected `MongoClient`. Propylon uses transactions to save access changes and audit entries together. A standalone MongoDB server cannot provide these transactions.
 
-## Step 1: Check your server
+## Step 1: Connect your client
 
-Propylon needs a **replica set**. A single MongoDB server without one cannot save several records together, so Propylon stops with an error there.
-
-- **MongoDB Atlas** always gives you a replica set. You have nothing to do.
-- **On your computer**, one server is enough. Start it as a replica set:
-
-```sh
-docker run -d --name my-mongo -p 127.0.0.1:27017:27017 mongo:8.0 --replSet rs0
-docker exec my-mongo mongosh --eval "rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] })"
-```
-
-This server has no password. It accepts connections only from your own computer, so use it only for development. Your connection string is `mongodb://localhost:27017/my_app`.
-
-## Step 2: Connect
-
-Install the MongoDB driver:
-
-```sh
-npm install mongodb
-```
-
-Then use this storage in place of `createMemoryAdapter`:
+Import the client your application already uses. Replace `./db.js` with the module that exports it. The adapter uses the database in your connection string unless you pass `databaseName`.
 
 <<< @/snippets/mongodb.ts#adapter{ts}
 
-This example is for several customers. For one organization, leave out `tenancy`.
+## Step 2: Use the adapter
 
-Propylon uses the database that is named in your connection string. To use another one, add `databaseName`. You can share the client with the rest of your app.
+Pass `storage` to `createRbac` and `seed` in place of the memory adapter. The example uses single tenancy. For [multiple tenants](/guide/tenants), set `tenancy: 'multi'` in both `createMongoAdapter` and `createRbac`.
 
-Keep all time limits. Without them, a slow or lost server can block a request for a long time.
+Reuse the client across requests. Set connection, server selection and socket timeouts on the client. The adapter’s `operationTimeoutMs` limits individual operations.
 
-## Step 3: Prepare the data
+## Step 3: Initialize Propylon
 
-There is no migration to run. `seed` creates the collections and their indexes. All names start with `propylon_`.
+Run `seed` from a deployment script. It prepares the `propylon_` collections and indexes and adds missing features. No separate migration is required. Keep the indexes in place because they enforce uniqueness.
 
-`seed` and `bootstrapAdmin` belong in scripts that you start yourself, not in your app. They do not check who calls them, so no route may ever reach them.
-
-- Run **`seed` at each deployment**. It adds what is missing, such as a new feature, and does not change your roles.
-- Run **`bootstrapAdmin` once**, to create the first administrator. Later, it refuses to run when somebody else is a System Admin.
-
-::: warning Do not delete the indexes
-The indexes make sure that two people cannot have the same sign-in name. Without them, MongoDB accepts both.
-:::
+Run `bootstrapAdmin` once to create the first administrator. Keep both setup functions out of request handlers.
 
 ## Step 4: Limit what the app can do
 
-Give your app its own database user with a role of its own. Then nobody can use the app to change the audit log.
+Use separate credentials for deployment and runtime. The deployment script needs permission to create indexes. Limit the running application to these actions.
 
 | Collections | Actions for the app |
 |---|---|
 | `propylon_audit_log` | `find`, `insert` |
 | All other `propylon_` collections | `find`, `insert`, `update`, `remove` |
-
-Run `seed` and `bootstrapAdmin` with another user that has the role `readWrite`, because they create the indexes.
 
 ## Good to know
 

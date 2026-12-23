@@ -1,35 +1,17 @@
-# Prisma
+# Prisma with PostgreSQL
 
-You keep Prisma for your own tables. Propylon uses the same PostgreSQL database, but it reads and writes its own tables itself.
+Keep Prisma for your application tables. Propylon uses the PostgreSQL driver directly for roles, permissions and the audit log. You can use one database without creating ORM models for these tables.
 
-First [create the tables of Propylon](/guide/postgres#step-1-create-the-tables) and install `pg`.
+Start with an existing Prisma project and [install Propylon](/guide/installation). Add the driver and TypeScript types in your app folder.
 
-::: danger Prisma can delete the tables of Propylon
-Prisma removes tables that it does not know. Do [step 2](#step-2-protect-the-tables-of-propylon) **before** you change your database schema again.
-:::
-
-## Step 1: Connect
-
-Share one connection pool:
-
-```ts
-import pg from 'pg';
-import { PrismaPg } from '@prisma/adapter-pg';
-import { createPostgresAdapter } from 'propylon/postgres';
-import { PrismaClient } from './generated/prisma/client';
-
-const pool = new pg.Pool({
-  connectionString: process.env['DATABASE_URL'],
-  connectionTimeoutMillis: 5_000,
-});
-
-export const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
-export const storage = createPostgresAdapter({ pool, statementTimeoutMs: 5_000 });
+```sh
+npm install pg @prisma/adapter-pg
+npm install -D @types/pg
 ```
 
-## Step 2: Protect the tables of Propylon
+## 1. Protect Propylon tables before migrating
 
-Tell Prisma to leave the tables of Propylon alone. Prisma needs the full name of each one:
+Merge these settings into `prisma.config.ts`. The example uses Prisma 7 and the `public` schema. Use the first eight names for a single organization. Add the final four only for multi-tenancy. See [Prisma external tables](https://www.prisma.io/docs/orm/prisma-schema/data-model/externally-managed-tables).
 
 ```ts
 // prisma.config.ts
@@ -49,7 +31,7 @@ export default defineConfig({
       'public.propylon_members',
       'public.propylon_roles',
       'public.propylon_scopes',
-      // Only with several customers:
+      // Remove the next four lines for single tenancy.
       'public.propylon_entitlements',
       'public.propylon_invitations',
       'public.propylon_platform_features',
@@ -59,10 +41,31 @@ export default defineConfig({
 });
 ```
 
-Prisma calls this function experimental, so check the SQL of each migration for `DROP TABLE "propylon_`.
+<!--@include: ../parts/orm-tables.md-->
 
-## Good to know
+## 3. Create the database clients
 
-- **Several customers:** add `tenancy: 'multi'` to `createPostgresAdapter`.
-- **Transactions are separate.** If you change an invoice and a role together, one of them can fail while the other is saved.
-- **Tested versions:** Prisma 7.10.1, with PostgreSQL 17.
+Adjust the generated client import to match your Prisma generator output. Use matching Prisma client and adapter versions. Run `npx prisma generate` if the client is missing.
+
+```ts
+// db.ts
+import pg from 'pg';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { createPostgresAdapter } from 'propylon/postgres';
+import { PrismaClient } from './generated/prisma/client';
+
+export const pool = new pg.Pool({
+  connectionString: process.env['DATABASE_URL'],
+  connectionTimeoutMillis: 5_000,
+});
+
+export const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
+export const storage = createPostgresAdapter({
+  pool,
+  statementTimeoutMs: 5_000,
+});
+```
+
+<!--@include: ../parts/orm-access.md-->
+
+Original integration tested with Prisma 7.10.1, with PostgreSQL 17.

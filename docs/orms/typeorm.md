@@ -1,32 +1,50 @@
-# TypeORM
+# TypeORM with PostgreSQL
 
-You keep TypeORM for your own tables. Propylon uses the same PostgreSQL database, but it reads and writes its own tables itself.
+Keep TypeORM for your application tables. Propylon uses the PostgreSQL driver directly for roles, permissions and the audit log. You can use one database without creating ORM models for these tables.
 
-First [create the tables of Propylon](/guide/postgres#step-1-create-the-tables) and install `pg`.
+Start with an existing TypeORM project and [install Propylon](/guide/installation). Add the driver and TypeScript types in your app folder.
 
-## Connect
+```sh
+npm install pg
+npm install -D @types/pg
+```
 
-Give TypeORM and Propylon their own connections to the same database:
+## 1. Protect Propylon tables before migrating
+
+Keep `synchronize` and `dropSchema` disabled. Register only your own entities. Use reviewed migrations for schema changes. See [TypeORM data source options](https://typeorm.io/docs/data-source/data-source-options/).
+
+<!--@include: ../parts/orm-tables.md-->
+
+## 3. Create the database clients
+
+Call `await dataSource.initialize()` once at server startup. TypeORM and Propylon each manage a pool, so budget connections for both. Close them with `dataSource.destroy()` and `pool.end()` at shutdown.
 
 ```ts
+// db.ts
 import pg from 'pg';
 import { createPostgresAdapter } from 'propylon/postgres';
 import { DataSource } from 'typeorm';
 
 const url = process.env['DATABASE_URL'];
 
-export const dataSource = new DataSource({ type: 'postgres', url, entities: [/* yours */] });
+export const dataSource = new DataSource({
+  type: 'postgres',
+  url,
+  entities: [], // Add your application entities here.
+  synchronize: false,
+  dropSchema: false,
+});
 
-const pool = new pg.Pool({ connectionString: url, connectionTimeoutMillis: 5_000 });
-export const storage = createPostgresAdapter({ pool, statementTimeoutMs: 5_000 });
+export const pool = new pg.Pool({
+  connectionString: url,
+  connectionTimeoutMillis: 5_000,
+});
+export const storage = createPostgresAdapter({
+  pool,
+  statementTimeoutMs: 5_000,
+});
 ```
 
-## Schema changes
+<!--@include: ../parts/orm-access.md-->
 
-`synchronize: true` keeps the tables of Propylon. `dropSchema: true` deletes them, together with your own.
-
-## Good to know
-
-- **Several customers:** add `tenancy: 'multi'` to `createPostgresAdapter`.
-- **Transactions are separate.** If you change an invoice and a role together, one of them can fail while the other is saved.
-- **Tested versions:** TypeORM 1.1.4, with PostgreSQL 17.
+Original integration tested with TypeORM 1.1.4, with PostgreSQL 17.

@@ -1,6 +1,6 @@
 # Store data in PostgreSQL
 
-The memory storage forgets everything when your app stops. For a real app, use PostgreSQL or [MongoDB](/guide/mongodb).
+Use an existing PostgreSQL database and a configured `pg` connection pool. Propylon uses your connection to store roles, permissions and audit entries.
 
 ## Step 1: Create the tables
 
@@ -12,31 +12,19 @@ Propylon comes with SQL files in `node_modules/propylon/migrations`. Run the one
 | [Several customers](/guide/tenants) | `multi/001_init.sql` |
 | Several customers, with [row security](#optional-row-security) | `multi/001_init.sql`, then `multi-rls/001_row_security.sql` |
 
-Use your own migration tool, or `psql`:
+Apply the selected files through your existing migration process. All Propylon table names start with `propylon_`. Make sure the migration and application connections use the same schema.
 
-```sh
-psql my_database -f node_modules/propylon/migrations/single/001_init.sql
-```
+## Step 2: Connect your pool
 
-You can run a file twice. All table names start with `propylon_`.
-
-## Step 2: Connect
-
-Install the PostgreSQL driver:
-
-```sh
-npm install pg
-```
-
-Then use this storage in place of `createMemoryAdapter`:
+Import the pool your application already uses. Replace `./db.js` with the module that exports it.
 
 <<< @/snippets/postgres.ts#adapter{ts}
 
-This example is for several customers. For one organization, leave out `tenancy`.
+Pass `storage` to `createRbac` and `seed` in place of the memory adapter. For the multi-tenant migration, set `tenancy: 'multi'` in both `createPostgresAdapter` and `createRbac`.
 
-Keep both time limits. Without them, a slow database can block a request for ever.
+Reuse the pool across requests. Set `connectionTimeoutMillis` on the pool to limit the wait for a connection. The adapter’s `statementTimeoutMs` limits each SQL statement.
 
-Everything else stays the same. Do you use [Prisma](/orms/prisma), [Drizzle](/orms/drizzle) or [TypeORM](/orms/typeorm)? Then read its page before your next migration.
+Before your next migration, follow the guide for [Prisma](/orms/prisma), [Drizzle](/orms/drizzle) or [TypeORM](/orms/typeorm) if you use one of these tools.
 
 ## Step 3: Prepare the data
 
@@ -47,7 +35,7 @@ Everything else stays the same. Do you use [Prisma](/orms/prisma), [Drizzle](/or
 
 ## Step 4: Limit what the app can do
 
-Connect your app with a database user that does not own the tables. Then nobody can use the app to change the audit log.
+Use a runtime database role that does not own the tables. Grant only the following privileges so the application can append audit entries without editing or deleting previous entries.
 
 | Tables | Rights for the app |
 |---|---|
@@ -58,9 +46,9 @@ Use the owner of the tables only for the migrations.
 
 ## If you run more than one server
 
-Each server remembers access data for up to 30 seconds. So when you take away Ben's role on one server, another server may still let Ben in for that time.
+Each server remembers access data for up to 30 seconds. So when you take away a user’s role on one server, another server may still allow that user in for that time.
 
-Is that too long? Then use `shared`:
+Use shared caching when revocations must take effect across servers immediately.
 
 | Setting | Effect |
 |---|---|

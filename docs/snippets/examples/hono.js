@@ -29,4 +29,7 @@ app.delete(
   },
 );
 
-serve({ fetch: app.fetch, port: Number(process.env.PORT ?? 3000) });
+export const server = serve({
+  fetch: app.fetch,
+  port: Number(process.env.PORT ?? 3000),
+});

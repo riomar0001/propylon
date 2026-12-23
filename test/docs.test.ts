@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import { execFile, spawn } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { once } from 'node:events';
 import { glob, readdir, readFile } from 'node:fs/promises';
-import { createServer, type AddressInfo } from 'node:net';
+import type { Server } from 'node:http';
 import { test } from 'node:test';
-import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
@@ -62,39 +61,32 @@ test('every documentation page has its own search title and description', async 
   assert.ok(seen.size > 60);
 });
 
-async function freePort(): Promise<number> {
-  const server = createServer().listen(0);
-  await once(server, 'listening');
-  const { port } = server.address() as AddressInfo;
-  server.close();
-  await once(server, 'close');
-  return port;
-}
-
-async function fetchWhenReady(url: string): Promise<Response> {
-  const end = performance.now() + 20_000;
-  for (;;) {
-    try {
-      return await fetch(url);
-    } catch (error) {
-      if (performance.now() > end) throw error;
-      await wait(100);
-    }
+async function startExample(name: string): Promise<Server> {
+  // Let the example bind its own ephemeral port. A probe socket cannot reserve it for another process.
+  const previous = process.env.PORT;
+  process.env.PORT = '0';
+  try {
+    const { server }: { server: Server } = await import(new URL(`${name}.js`, EXAMPLES).href);
+    return server;
+  } finally {
+    if (previous === undefined) delete process.env.PORT;
+    else process.env.PORT = previous;
   }
 }
 
 // The examples for Next.js and NestJS need their own projects, so they are not part of this test.
 for (const name of ['express', 'hono', 'fastify', 'node']) {
   test(`the example for ${name} answers as its page says`, async () => {
-    const port = await freePort();
-    const server = spawn(process.execPath, [fileURLToPath(new URL(`${name}.js`, EXAMPLES))], {
-      env: { ...process.env, PORT: String(port) },
-      stdio: ['ignore', 'ignore', 'inherit'],
-    });
-    const url = `http://localhost:${port}/invoices`;
-    const as = (session: string, method = 'GET') => ({ method, headers: { session } });
+    const server = await startExample(name);
     try {
-      assert.equal((await fetchWhenReady(url)).status, 401);
+      const signal = AbortSignal.timeout(20_000);
+      if (!server.listening) await once(server, 'listening', { signal });
+      const address = server.address();
+      assert.ok(address && typeof address !== 'string');
+      const host = address.family === 'IPv6' ? '[::1]' : address.address === '0.0.0.0' ? '127.0.0.1' : address.address;
+      const url = `http://${host}:${address.port}/invoices`;
+      const as = (session: string, method = 'GET') => ({ method, headers: { session }, signal });
+      assert.equal((await fetch(url, { signal })).status, 401);
 
       const list = await fetch(url, as('view-demo'));
       assert.deepEqual([list.status, await list.json()], [200, [{ id: '1', total: 120 }]]);
@@ -115,8 +107,10 @@ for (const name of ['express', 'hono', 'fastify', 'node']) {
       const deleted = await fetch(`${url}/1`, as('admin-demo', 'DELETE'));
       assert.deepEqual([deleted.status, await deleted.json()], [200, { deleted: '1' }]);
     } finally {
-      const exit = once(server, 'exit');
-      if (server.kill()) await exit;
+      await new Promise<void>((resolve, reject) => {
+        server.close((error) => (error ? reject(error) : resolve()));
+        server.closeAllConnections();
+      });
     }
   });
 }

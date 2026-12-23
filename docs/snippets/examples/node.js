@@ -30,7 +30,7 @@ async function handle(req, res) {
   return send(res, 404, { code: 'NOT_FOUND' });
 }
 
-createServer((req, res) => {
+export const server = createServer((req, res) => {
   handle(req, res).catch((error) => {
     const known = toErrorBody(error);
     if (known) return send(res, known.status, known.body);

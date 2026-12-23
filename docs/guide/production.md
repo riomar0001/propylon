@@ -55,7 +55,7 @@ import { recoverAdmin } from 'propylon/setup';
 
 const { notify } = await recoverAdmin({
   storage,
-  userId: 'ada',
+  userId: 'admin-1',
   configuredOwnerId: process.env['OWNER_ID'],
 });
 ```

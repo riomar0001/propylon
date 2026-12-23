@@ -1,6 +1,6 @@
 # Several customers in one app
 
-Does your app serve many companies? Then each one needs its own users and roles, and must not see the others. Propylon calls such a customer a **tenant**.
+A **tenant** is a customer organization with its own users, roles and access rules. In a multi-tenant app, each request runs in the context of one tenant.
 
 If your app is for one organization, skip this page.
 
@@ -8,14 +8,14 @@ If your app is for one organization, skip this page.
 
 | Group | Who they are | In the example |
 |---|---|---|
-| **The platform** | Your own team, which runs the app | Olga, the administrator, and Sam from support |
-| **A tenant** | One customer, with its own users, roles, features and audit log | The company Acme, where Ada is the administrator |
+| **The platform** | Your own team, which runs the app | A platform administrator and a support agent |
+| **A tenant** | One customer, with its own users, roles, features and audit log | A customer organization and its tenant administrator |
 
-The two are separate. Olga can create Acme, but cannot read Acme's invoices.
+The two are separate. A platform administrator can create a tenant without gaining access to its invoices.
 
 ## Step 1: Set up the platform
 
-Set `tenancy: 'multi'`. This makes Olga the first administrator of your own team:
+Set `tenancy: 'multi'`. This creates the first platform administrator.
 
 <<< @/snippets/tenants.ts#setup{ts}
 
@@ -23,7 +23,7 @@ Set `tenancy: 'multi'`. This makes Olga the first administrator of your own team
 
 <<< @/snippets/tenants.ts#create{ts}
 
-This creates Acme, its administrator Ada, and a role "Clerk" for new users.
+This creates the tenant, its administrator and a default Clerk role for new users.
 
 ## Step 3: Let the customer use a feature
 
@@ -37,11 +37,11 @@ Acme can use invoices only when three switches are on:
 
 **1. Release.** This is already done: the catalog says `defaultStatus: 'on'`.
 
-**2. Entitlement.** Olga gives the feature to Acme. `origin` is your own note. For a trial, add a `period`.
+**2. Entitlement.** The platform administrator enables the feature for this tenant. `origin` is your own note. For a trial, add a `period`.
 
 <<< @/snippets/tenants.ts#entitle{ts}
 
-**3. Tenant setting.** Ada switches the feature on for Acme. The tenant ID now comes first in every method:
+**3. Tenant setting.** The tenant administrator switches on the feature. The tenant ID now comes first in every method:
 
 <<< @/snippets/tenants.ts#parse{ts}
 
@@ -65,41 +65,41 @@ In a web app, a [guard](/guide/http#if-you-have-several-customers) does this for
 
 ## Invite people
 
-Ada invites Ben to Acme:
+The tenant administrator invites a new member.
 
 <<< @/snippets/tenants.ts#invite{ts}
 
-Send the `secret` to Ben, for example in an email link. You see it only this once. Do not write it to a log. It is valid for 7 days.
+Send the `secret` to the invitee, for example in an email link. You see it only this once. Do not write it to a log. It is valid for 7 days.
 
-When Ben has opened the link and signed in, call this:
+After the invitee opens the link and signs in, accept the invitation.
 
 <<< @/snippets/tenants.ts#accept{ts}
 
 ::: warning Use a name that your sign-in has proven
-`verifiedSignInName` must come from your sign-in, not from the request. Otherwise somebody who finds the link could say that they are Ben.
+`verifiedSignInName` must come from your sign-in, not from the request. Otherwise somebody who finds the link could impersonate the invitee.
 :::
 
 ## Let your support team help
 
 Your team can look into a customer's account only when the customer agrees.
 
-**1.** Olga adds Sam to your team, with the role "Support" from step 1:
+**1.** The platform administrator adds a support agent, with the role "Support" from step 1:
 
 <<< @/snippets/tenants.ts#support-staff{ts}
 
-**2.** Sam asks for one hour of access, with the permissions of Acme's role "Clerk":
+**2.** The support agent asks for one hour of access, with the permissions of Acme's role "Clerk":
 
 <<< @/snippets/tenants.ts#support-request{ts}
 
-**3.** Ada approves it:
+**3.** The tenant administrator approves the request.
 
 <<< @/snippets/tenants.ts#support-approve{ts}
 
-Now Sam can do what a Clerk of Acme can do, for one hour.
+The support agent now has the tenant’s Clerk permissions for one hour.
 
 - A session lasts 8 hours at most, and it can never have the System Admin role.
-- Sam can look at users and roles if the role allows it, but cannot change them.
-- Ada can end the session at any time with `supportSessions.end`.
+- The support agent can look at users and roles if the role allows it, but cannot change them.
+- The tenant administrator can end the session at any time with `supportSessions.end`.
 - With `supportAccess: 'notify'`, a session starts without an approval. You must then tell the people that the result lists in `notify`.
 
 ## Stop a customer or a person

@@ -64,10 +64,10 @@ for (const name of ['express', 'hono', 'fastify', 'node']) {
     try {
       assert.equal((await fetchWhenReady(url)).status, 401);
 
-      const list = await fetch(url, as('ben-session'));
+      const list = await fetch(url, as('view-demo'));
       assert.deepEqual([list.status, await list.json()], [200, [{ id: '1', total: 120 }]]);
 
-      const refused = await fetch(`${url}/1`, as('ben-session', 'DELETE'));
+      const refused = await fetch(`${url}/1`, as('view-demo', 'DELETE'));
       assert.deepEqual(
         [refused.status, await refused.json()],
         [
@@ -80,7 +80,7 @@ for (const name of ['express', 'hono', 'fastify', 'node']) {
         ],
       );
 
-      const deleted = await fetch(`${url}/1`, as('ada-session', 'DELETE'));
+      const deleted = await fetch(`${url}/1`, as('admin-demo', 'DELETE'));
       assert.deepEqual([deleted.status, await deleted.json()], [200, { deleted: '1' }]);
     } finally {
       const exit = once(server, 'exit');
@@ -93,5 +93,5 @@ test('the example with a web Request answers as its page says', async () => {
   const { listInvoices } = await import(new URL('web.js', EXAMPLES).href);
   const request = (headers: Record<string, string>) => new Request('http://localhost/invoices', { headers });
   assert.equal((await listInvoices(request({}))).status, 401);
-  assert.equal((await listInvoices(request({ session: 'ben-session' }))).status, 200);
+  assert.equal((await listInvoices(request({ session: 'view-demo' }))).status, 200);
 });

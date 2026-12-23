@@ -93,6 +93,7 @@
     "format:check": "prettier --check .",
     "test": "npm run typecheck && node --test \"test/*.test.ts\"",
     "prepack": "npm run build",
+    "demo": "npm run build && node docs/snippets/examples/check.js",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs"

@@ -1,6 +1,6 @@
 # Express
 
-You will build a small server with two routes. Ben may view invoices, but not delete them.
+You will build a small server with two routes. A viewer can read invoices. Only the administrator can delete them in this example.
 
 ## 1. Install
 
@@ -20,7 +20,7 @@ npm install express
 
 <<< @/snippets/examples/express.js
 
-`guard('listInvoices')` runs before your route. If the person may not list invoices, it sends the error and your code does not run.
+`guard(rbac, 'listInvoices', { getUserId })` runs before your route. If the person may not list invoices, it sends the error and your code does not run.
 
 <!--@include: ../parts/sign-in.md-->
 

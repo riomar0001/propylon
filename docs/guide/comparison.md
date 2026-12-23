@@ -37,9 +37,9 @@ We make Propylon, so read this page with that in mind. The [sources](#sources) a
 | You have a few fixed roles and no customers to keep apart | AccessControl |
 | You need a library that many others already use in production | Any of the others |
 
-Propylon has version 0.1.0 and is [not on npm yet](/guide/installation).
+See the [installation guide](/guide/installation) to try Propylon locally.
 
-You can also use two together. Propylon answers "May Ben edit invoices?", and CASL answers "May Ben edit this invoice?".
+You can also use two together. Propylon answers "Can this user edit invoices?", and CASL answers "Can this user edit this invoice?".
 
 ## Good to know
 

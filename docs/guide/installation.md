@@ -1,14 +1,10 @@
 # Installation
 
-You need **Node.js 20 or later**. Check your version:
+Use Node.js 20 or newer for your app. To run the example directly from the repository, skip installation and go to [Quick start](/guide/getting-started).
 
-```sh
-node --version
-```
+## 1. Choose your app folder
 
-## 1. Create a project
-
-Skip this step if you have one. Create the folder `my-app` **next to** the Propylon folder:
+For an existing project, open the folder containing its `package.json`. For a new project, run these commands from the parent folder of the Propylon checkout.
 
 ```sh
 mkdir my-app
@@ -17,43 +13,47 @@ npm init -y
 npm pkg set type=module
 ```
 
-## 2. Build the Propylon package
+The examples use ES modules. If your existing project uses CommonJS, use `.mjs` for the two example files and change the import to `./access.mjs`.
 
-Propylon is not on npm yet, so you build the package yourself. Run this **in the Propylon folder**:
+## 2. Install one copy
+
+### From npm
+
+Once a release is published, run this in your app folder.
 
 ```sh
-npm install
+npm install propylon
+```
+
+### From a local checkout
+
+Before the first release, or to test local changes, open a second terminal in the Propylon repository and run
+
+```sh
+npm ci
 npm pack --pack-destination ../my-app
 ```
 
-This puts the file `propylon-0.1.0.tgz` into `my-app`.
-
-## 3. Install it
-
-Run this **in `my-app`**:
+Replace `../my-app` with your app folder if it lives elsewhere. The pack command builds the library. Back in the app terminal, install the filename npm printed.
 
 ```sh
 npm install ./propylon-0.1.0.tgz
 ```
 
-## 4. Check that it works
+## 3. Verify the import
+
+Run this in your app folder. It should print `function`.
 
 ```sh
-node -e "import('propylon').then(() => console.log('Propylon is installed'))"
+node -e "import('propylon').then(m => console.log(typeof m.createRbac))"
 ```
 
-You should see `Propylon is installed`.
-
-**Next:** [Quick start](/guide/getting-started)
-
-## If something goes wrong
-
-| Message | What to do |
+| Problem | What to check |
 |---|---|
-| `Cannot find package 'propylon'` | You are in the wrong folder, or step 3 is missing |
-| `ENOENT ... propylon-0.1.0.tgz` | The file is not in this folder. Repeat step 2 |
-| `Cannot use import statement outside a module` | Run `npm pkg set type=module` |
+| npm reports E404 | Use the local checkout until the package is available |
+| npm reports ENOENT | Confirm the archive name and folder match the output of `npm pack` |
+| Cannot find package | Run `npm ls propylon` in the app folder and repeat the install there if missing |
 
-## With TypeScript
+TypeScript declarations are included. Use TypeScript 5.4 or newer with strict mode enabled.
 
-Use TypeScript 5.4 or later, with `"strict": true` in your `tsconfig.json`. The types are included.
+[Create your first access rules](/guide/getting-started#set-up-your-own-app)

@@ -2,12 +2,15 @@ import { createRbac, defineCatalog, defineOperations } from 'propylon';
 import { createMemoryAdapter } from 'propylon/memory';
 import { bootstrapAdmin, seed } from 'propylon/setup';
 
-// 1. The parts of your app
+// Turning invoices on makes the feature available for permission checks.
+// A user still needs permission from a role or grant.
 const catalog = defineCatalog({
   invoices: { name: 'Invoices', defaultStatus: 'on' },
 });
 
-// 2. What your server can do, and what a person needs for it
+// Your server asks about an operation by name. Listing needs only view,
+// while deleting needs both view and delete. A Viewer can list
+// invoices without being able to delete them.
 const operations = defineOperations(catalog, {
   listInvoices: {
     access: 'permission',
@@ -19,21 +22,26 @@ const operations = defineOperations(catalog, {
   },
 });
 
-// 3. The first role, for an empty database. New users get it.
-//    Later, an administrator can change it while the app runs
+// A new user gets Viewer when no other role is specified.
+// An admin can use rbac.admin.updateRole() to edit Viewer for everyone
+// who holds it, or make another role the default for future users.
 const viewer = {
   name: 'Viewer',
   permissions: { invoices: ['view'] },
   isDefault: true,
 };
 
-// 4. Two people: Ada is the administrator, Ben is a Viewer
+// Each demo run starts with an empty store, so seed creates Viewer.
+// In a database, seed keeps the changes an admin made to Viewer.
 const storage = createMemoryAdapter();
 await seed({ storage, catalog, operations, starterRoles: [viewer] });
+
+// Someone needs permission to create the first users. This one-time
+// setup gives the first administrator that authority.
 await bootstrapAdmin({
   storage,
-  userId: 'ada',
-  signInName: 'ada@example.com',
+  userId: 'admin-1',
+  signInName: 'admin-1@example.com',
 });
 
 export const rbac = createRbac({
@@ -43,7 +51,10 @@ export const rbac = createRbac({
   storage,
 });
 
-await rbac.admin.createUser('ada', {
-  userId: 'ben',
-  signInName: 'ben@example.com',
+// The first argument tells Propylon whose permissions to check.
+// The administrator creates a separate account for the new user.
+const newUser = await rbac.admin.createUser('admin-1', {
+  userId: 'user-1',
+  signInName: 'user-1@example.com',
 });
+if (!newUser.ok) throw new Error(newUser.code);

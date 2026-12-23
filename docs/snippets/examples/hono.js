@@ -1,25 +1,32 @@
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
-import { honoGuard } from 'propylon/http';
+import { guard } from 'propylon/http/hono';
 import { rbac } from './access.js';
 
-// Demo sign-in. Replace it with your own.
+// These sample sessions let you try both users without a login screen.
+// In your app, get the user ID from a session your server has verified.
 const sessions = new Map([
-  ['ada-session', 'ada'],
-  ['ben-session', 'ben'],
+  ['admin-demo', 'admin-1'],
+  ['view-demo', 'user-1'],
 ]);
 const getUserId = (c) => sessions.get(c.req.header('session'));
 
-const guard = (operation) => honoGuard(rbac, operation, { getUserId });
-
 const app = new Hono();
 
-app.get('/invoices', guard('listInvoices'), (c) => {
-  return c.json([{ id: '1', total: 120 }]);
-});
+app.get(
+  '/invoices',
+  guard(rbac, 'listInvoices', { getUserId }),
+  (c) => {
+    return c.json([{ id: '1', total: 120 }]);
+  },
+);
 
-app.delete('/invoices/:id', guard('deleteInvoice'), (c) => {
-  return c.json({ deleted: c.req.param('id') });
-});
+app.delete(
+  '/invoices/:id',
+  guard(rbac, 'deleteInvoice', { getUserId }),
+  (c) => {
+    return c.json({ deleted: c.req.param('id') });
+  },
+);
 
 serve({ fetch: app.fetch, port: Number(process.env.PORT ?? 3000) });

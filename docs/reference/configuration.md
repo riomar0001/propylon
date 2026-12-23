@@ -62,7 +62,9 @@ An external cache needs three methods: `get`, `set` and `delete`. It must delete
 The actions are `view`, `create`, `edit` and `delete`. If you need others, such as `approve`, pass the full list as the second argument:
 
 ```ts
-defineCatalog(features, { actions: ['view', 'create', 'edit', 'delete', 'approve'] });
+defineCatalog(features, {
+  actions: ['view', 'create', 'edit', 'delete', 'approve'],
+});
 ```
 
 The list must contain `create`, `edit` and `delete`, because managing access uses them. `view` is the **base action**, which every other action needs. You can choose another one with `baseAction`.

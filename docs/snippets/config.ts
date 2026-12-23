@@ -17,7 +17,12 @@ export const rbac = createRbac({
   cacheTtlMs: 30_000,
   cache: { mode: 'shared', maxEntries: 10_000 },
   onError: (error, { operation, scope, userId }) => {
-    logger.error('access check failed', { error, operation, scope, userId });
+    logger.error('access check failed', {
+      error,
+      operation,
+      scope,
+      userId,
+    });
   },
 });
 // #endregion config

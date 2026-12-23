@@ -7,10 +7,11 @@ import {
 import { Reflector } from '@nestjs/core';
 import { rbac } from './access.js';
 
-// Demo sign-in. Replace it with your own.
+// These sample sessions let you try both users without a login screen.
+// In your app, get the user ID from a session your server has verified.
 const sessions = new Map([
-  ['ada-session', 'ada'],
-  ['ben-session', 'ben'],
+  ['admin-demo', 'admin-1'],
+  ['view-demo', 'user-1'],
 ]);
 
 type OperationName = 'listInvoices' | 'deleteInvoice';

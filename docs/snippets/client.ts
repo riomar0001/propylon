@@ -22,13 +22,18 @@ export const after = togglePermission(before, 'invoices', 'edit');
 // #region editor
 import { describeRole } from 'propylon/client';
 
-export function checkboxes(role: RoleView, features: readonly FeatureView[], access: MyAccess) {
-  return describeRole(role, features, access).features.flatMap((feature) =>
-    feature.options.map((option) => ({
-      label: `${feature.name}: ${option.action}`,
-      checked: option.isSelected,
-      disabled: !option.canGive,
-    })),
+export function checkboxes(
+  role: RoleView,
+  features: readonly FeatureView[],
+  access: MyAccess,
+) {
+  return describeRole(role, features, access).features.flatMap(
+    (feature) =>
+      feature.options.map((option) => ({
+        label: `${feature.name}: ${option.action}`,
+        checked: option.isSelected,
+        disabled: !option.canGive,
+      })),
   );
 }
 // #endregion editor

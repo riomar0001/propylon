@@ -4,7 +4,7 @@ There are two ways. Both use the `access.js` from the [Quick start](/guide/getti
 
 ## Frameworks with a web `Request`
 
-SvelteKit, Astro, React Router, Bun and Deno give you a web `Request`. Use `protect`. Create `invoices.js`:
+SvelteKit, Astro, React Router, Bun and Deno give you a web `Request`. Use `guard`. Create `invoices.js`:
 
 <<< @/snippets/examples/web.js
 

@@ -1,31 +1,47 @@
 import { rbac } from './start.ts';
 
 // #region job
-const job = rbac.asJob({ actorId: 'export-worker', onBehalfOf: 'ada' });
+const job = rbac.asJob({
+  actorId: 'export-worker',
+  onBehalfOf: 'admin-1',
+});
 
 await job.assertAllowed('exportInvoices');
-// Ada may still export. Do the work here.
+// The job runs only if the requester can still export invoices.
 // #endregion job
 
 // #region connection
 const guard = rbac.createConnectionGuard({
-  userId: 'ada',
+  userId: 'admin-1',
   operation: 'listInvoices',
-  onDenied: (decision) => console.log('close the socket:', decision.code),
+  onDenied: (decision) =>
+    console.log('close the socket:', decision.code),
 });
 
 // When the connection closes for any other reason:
 guard.stop();
 // #endregion connection
 
-await rbac.admin.createUser('ada', { userId: 'ben', signInName: 'ben@example.com' });
+await rbac.admin.createUser('admin-1', {
+  userId: 'user-1',
+  signInName: 'user-1@example.com',
+});
 
 // #region explain
-const why = await rbac.explain('ben', 'editInvoice', { requestedBy: 'ada' });
+// An administrator checks why a user cannot edit an invoice.
+const why = await rbac.explain('user-1', 'editInvoice', {
+  requestedBy: 'admin-1',
+});
 if (!why.ok) throw new Error(why.code);
 
-for (const { feature, action, granted, gate, sources } of why.data.permissions) {
-  console.log(`${feature}:${action}`, { granted, featureState: gate, sources });
+for (const permission of why.data.permissions) {
+  const { feature, action } = permission;
+  console.log(`${feature}:${action}`, {
+    granted: permission.granted,
+    featureState: permission.gate,
+    sources: permission.sources,
+  });
 }
 // #endregion explain
-if (why.data.permissions.length !== 2) throw new Error('Editing an invoice needs two permissions');
+if (why.data.permissions.length !== 2)
+  throw new Error('Editing an invoice needs two permissions');

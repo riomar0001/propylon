@@ -1,6 +1,6 @@
-Ben views invoices: { allowed: true }
-Ada deletes an invoice: { allowed: true }
-Ben deletes an invoice: {
+Viewer lists invoices: { allowed: true }
+Administrator requests deletion: { allowed: true }
+Viewer requests deletion: {
   allowed: false,
   code: 'MISSING_PERMISSIONS',
   missing: { invoices: [ 'delete' ] },

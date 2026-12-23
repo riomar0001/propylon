@@ -1,6 +1,6 @@
 # NestJS
 
-You will build a small server with two routes. Ben may view invoices, but not delete them.
+You will build a small server with two routes. A viewer can read invoices. Only the administrator can delete them in this example.
 
 ## 1. Create a project
 
@@ -10,7 +10,7 @@ Run this in the folder that contains the Propylon folder. Skip it if you have a 
 npx @nestjs/cli@latest new my-app --package-manager npm
 ```
 
-Then install Propylon in it: do steps [2](/guide/installation#_2-build-the-propylon-package) and [3](/guide/installation#_3-install-it) of the Installation.
+[Install Propylon](/guide/installation#_2-install-one-copy) in the project folder.
 
 Propylon needs a project with ES modules. New projects of NestJS 12 use them already.
 
@@ -52,28 +52,34 @@ npm run start
 
 ## 6. Try it
 
-Open a second terminal. The header `session` says who is asking.
+Open a second terminal. Each request sends a demo session so the server can identify the viewer or administrator.
 
-**Ben views the invoices.** This works:
+### Viewer lists invoices (200 OK)
 
 ```sh
-curl -H "session: ben-session" http://localhost:3000/invoices
+curl -H "session: view-demo" http://localhost:3000/invoices
 ```
 
-**Ben deletes an invoice.** This is refused with status 403:
+### Viewer tries to delete invoice #1 (403 Forbidden)
+
+The Viewer role allows reading invoices but lacks the delete permission, so the invoice stays in the database.
 
 ```sh
-curl -X DELETE -H "session: ben-session" http://localhost:3000/invoices/1
+curl -X DELETE -H "session: view-demo" http://localhost:3000/invoices/1
 ```
 
 ```json
-{"code":"MISSING_PERMISSIONS"}
+{
+  "code": "MISSING_PERMISSIONS"
+}
 ```
 
-**Ada deletes an invoice.** This works:
+### Administrator deletes invoice #1 (200 OK)
+
+Send the same request with the administrator’s session.
 
 ```sh
-curl -X DELETE -H "session: ada-session" http://localhost:3000/invoices/1
+curl -X DELETE -H "session: admin-demo" http://localhost:3000/invoices/1
 ```
 
 In Windows PowerShell 5, write `curl.exe` in place of `curl`.

@@ -1,6 +1,6 @@
 # The basic words
 
-You need seven words. All examples use an app for invoices. **Ada** is the administrator, and **Ben** works with invoices.
+The examples use an invoicing app. An administrator manages access and a viewer reads invoices.
 
 | Word | Meaning | Example |
 |---|---|---|
@@ -8,13 +8,13 @@ You need seven words. All examples use an app for invoices. **Ada** is the admin
 | **Action** | What people do with a feature | `view`, `create`, `edit`, `delete` |
 | **Permission** | One action on one feature | View invoices |
 | **Role** | A set of permissions with a name | "Viewer" may view invoices |
-| **Grant** | One extra permission for one person | Ben may also edit invoices until Friday |
+| **Grant** | One extra permission for one person | A viewer may also edit invoices until Friday |
 | **Operation** | One thing that your server does | `deleteInvoice` |
-| **System Admin** | The built-in role that may do everything | Ada |
+| **System Admin** | The built-in administrator role | An administrator who manages roles |
 
 You write **features** and **operations** in your code. You change **roles** and **people** while the app runs.
 
-## Why not just check the role?
+## Check operations instead of role names
 
 ```ts
 if (user.role === 'admin' || user.role === 'clerk') { /* ... */ }

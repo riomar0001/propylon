@@ -1,6 +1,6 @@
 # Next.js
 
-You will protect two API routes, a page and a server action. Ben may view invoices, but not delete them.
+You will protect two API routes, a page and a server action. A viewer can read invoices. Only the administrator can delete them in this example.
 
 ## 1. Create a project
 
@@ -10,7 +10,7 @@ Run this in the folder that contains the Propylon folder. Skip it if you have a 
 npx create-next-app@latest my-app --yes
 ```
 
-Then install Propylon in it: do steps [2](/guide/installation#_2-build-the-propylon-package) and [3](/guide/installation#_3-install-it) of the Installation.
+[Install Propylon](/guide/installation#_2-install-one-copy) in the project folder.
 
 ## 2. Create `lib/access.ts`
 
@@ -36,7 +36,7 @@ Create `app/invoices/[id]/route.ts`:
 
 <<< @/snippets/examples/next/delete-route.ts
 
-`protect` runs before your code. If the person may not do it, it sends the error and your code does not run.
+`guard` runs before your code. If the person may not do it, it sends the error and your code does not run.
 
 ## 5. Try it
 
@@ -48,22 +48,22 @@ npm run dev
 
 Open a second terminal. The cookie `session` says who is asking.
 
-**Ben views the invoices.** This works:
+**The viewer lists invoices.** This works:
 
 ```sh
-curl -b "session=ben-session" http://localhost:3000/invoices
+curl -b "session=view-demo" http://localhost:3000/invoices
 ```
 
-**Ben deletes an invoice.** This is refused with status 403:
+**Viewer requests deletion.** This is refused with status 403:
 
 ```sh
-curl -X DELETE -b "session=ben-session" http://localhost:3000/invoices/1
+curl -X DELETE -b "session=view-demo" http://localhost:3000/invoices/1
 ```
 
-**Ada deletes an invoice.** This works:
+**Administrator requests deletion.** This works:
 
 ```sh
-curl -X DELETE -b "session=ada-session" http://localhost:3000/invoices/1
+curl -X DELETE -b "session=admin-demo" http://localhost:3000/invoices/1
 ```
 
 In Windows PowerShell 5, write `curl.exe` in place of `curl`.
@@ -75,6 +75,8 @@ Create `app/overview/page.tsx`. The page shows the "Delete" button only to peopl
 <<< @/snippets/examples/next/page.tsx
 
 ## Protect a server action
+
+Import `guard` from `propylon/http/next/action` for Server Actions. A Server Action takes function arguments and returns a result object. Route handlers use `propylon/http/next` and return a web `Response`.
 
 Create `app/actions.ts`. Anybody can call a server action, so each one needs its own check.
 

@@ -1,25 +1,31 @@
 import express from 'express';
-import { expressGuard } from 'propylon/http';
+import { guard } from 'propylon/http/express';
 import { rbac } from './access.js';
 
-// Demo sign-in. Replace it with your own.
+// These sample sessions let you try both users without a login screen.
+// In your app, get the user ID from a session your server has verified.
 const sessions = new Map([
-  ['ada-session', 'ada'],
-  ['ben-session', 'ben'],
+  ['admin-demo', 'admin-1'],
+  ['view-demo', 'user-1'],
 ]);
 const getUserId = (req) => sessions.get(req.headers.session);
 
-const guard = (operation) =>
-  expressGuard(rbac, operation, { getUserId });
-
 const app = express();
 
-app.get('/invoices', guard('listInvoices'), (req, res) => {
-  res.json([{ id: '1', total: 120 }]);
-});
+app.get(
+  '/invoices',
+  guard(rbac, 'listInvoices', { getUserId }),
+  (req, res) => {
+    res.json([{ id: '1', total: 120 }]);
+  },
+);
 
-app.delete('/invoices/:id', guard('deleteInvoice'), (req, res) => {
-  res.json({ deleted: req.params.id });
-});
+app.delete(
+  '/invoices/:id',
+  guard(rbac, 'deleteInvoice', { getUserId }),
+  (req, res) => {
+    res.json({ deleted: req.params.id });
+  },
+);
 
 app.listen(process.env.PORT ?? 3000);

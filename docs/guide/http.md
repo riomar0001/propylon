@@ -2,13 +2,26 @@
 
 First, add guards to your app: [Express](/frameworks/express), [Next.js](/frameworks/nextjs), [Hono](/frameworks/hono), [Fastify](/frameworks/fastify), [NestJS](/frameworks/nestjs) or [another framework](/frameworks/other). This page shows what else you can do.
 
+## Choose your guard
+
+Import `guard` from the module for your framework. The first two arguments are always the RBAC instance and the operation name.
+
+| Where the check runs | Import path | What `guard` returns |
+|---|---|---|
+| Express | `propylon/http/express` | Route middleware |
+| Fastify | `propylon/http/fastify` | A `preHandler` hook |
+| Hono | `propylon/http/hono` | Route middleware |
+| Next.js Route Handler | `propylon/http/next` | A handler returning a `Response` |
+| Next.js Server Action | `propylon/http/next/action` | A function returning a success or error result |
+| Web Request API | `propylon/http/web` | A handler returning a `Response` |
+
 ## Know who is asking
 
 After the guard has said yes, `accessOf` gives you the user ID:
 
 <<< @/snippets/http.ts#express{ts}
 
-It works in Express, Fastify and Hono. With `protect`, the second argument of your function has it: `(request, access) => ...`.
+It works in Express, Fastify and Hono. In a Next.js or Web route, your handler receives access as its second argument `(request, access) => ...`.
 
 ## Find a route that you forgot
 
@@ -37,11 +50,11 @@ Name the extra permission in the operation:
 
 <<< @/snippets/start.ts#conditional{ts}
 
-Then check it in your route when you need it:
+For a Web handler, import `guard` from `propylon/http/web`. Check the extra permission only when the request includes reports.
 
-<<< @/snippets/http.ts#conditional{ts}
+<<< @/snippets/web.ts#conditional{ts}
 
-`assertAllowed` throws an error if the answer is no. `protect` sends that error for you. In Express, Fastify and Hono, send it from your error handler with `toErrorBody(error)`.
+If `assertAllowed` throws a denial, the Web guard sends the error response. In Express, Fastify and Hono, use `toErrorBody(error)` in your error handler.
 
 ## If you have several customers
 

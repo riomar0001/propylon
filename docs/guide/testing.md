@@ -6,7 +6,7 @@ The examples use the test runner of Node.js. They work the same way in Vitest an
 
 ## Test that access ends
 
-Ben gets access for one hour. You do not want to wait an hour to see it end, so move the clock:
+A user gets access for one hour. You do not want to wait an hour to see it end, so move the clock:
 
 <<< @/snippets/testing.ts#clock{ts}
 

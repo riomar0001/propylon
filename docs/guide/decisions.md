@@ -30,7 +30,10 @@ The permissions add up. A role never takes a permission away.
 Give a role or a grant a `period`:
 
 ```ts
-period: { startsAt: '2030-07-01T00:00:00Z', endsAt: '2030-07-15T00:00:00Z' }
+period: {
+  startsAt: '2030-07-01T00:00:00Z',
+  endsAt: '2030-07-15T00:00:00Z',
+}
 ```
 
 - Without `startsAt`, access starts now. Without `endsAt`, it never ends.
@@ -54,7 +57,7 @@ In `require`, `'view'` always comes first. Nobody can work with something that t
 
 ## Find out why
 
-Is the answer no, and you do not know the reason? Ask `explain`. Only a System Admin may ask, here Ada:
+To investigate a denial, call `explain` with the affected user’s ID. In production, `requestedBy` must identify a System Admin.
 
 <<< @/snippets/jobs.ts#explain{ts}
 
@@ -63,6 +66,6 @@ invoices:view { granted: false, featureState: 'on', sources: [] }
 invoices:edit { granted: false, featureState: 'on', sources: [] }
 ```
 
-The feature is on, but `sources` is empty. So no role gives Ben this permission.
+The feature is on, but `sources` is empty. So no role or grant gives the user either permission.
 
 Do not show this result to normal users.

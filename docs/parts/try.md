@@ -1,33 +1,52 @@
-Open a second terminal. The header `session` says who is asking.
+Open a second terminal. Each request sends a demo session so the server can identify the viewer or administrator.
 
-**Ben views the invoices.** This works:
+### Viewer lists invoices (200 OK)
 
 ```sh
-curl -H "session: ben-session" http://localhost:3000/invoices
+curl -H "session: view-demo" http://localhost:3000/invoices
 ```
 
 ```json
-[{"id":"1","total":120}]
+[
+  {
+    "id": "1",
+    "total": 120
+  }
+]
 ```
 
-**Ben deletes an invoice.** This is refused with status 403:
+### Viewer tries to delete invoice #1 (403 Forbidden)
+
+The Viewer role allows reading invoices but lacks the delete permission, so the invoice stays in the database.
 
 ```sh
-curl -X DELETE -H "session: ben-session" http://localhost:3000/invoices/1
+curl -X DELETE -H "session: view-demo" http://localhost:3000/invoices/1
 ```
 
 ```json
-{"code":"MISSING_PERMISSIONS","message":"You do not have the required permission.","missing":{"invoices":["delete"]}}
+{
+  "code": "MISSING_PERMISSIONS",
+  "message": "You do not have the required permission.",
+  "missing": {
+    "invoices": [
+      "delete"
+    ]
+  }
+}
 ```
 
-**Ada deletes an invoice.** This works:
+### Administrator deletes invoice #1 (200 OK)
+
+Send the same request with the administrator’s session.
 
 ```sh
-curl -X DELETE -H "session: ada-session" http://localhost:3000/invoices/1
+curl -X DELETE -H "session: admin-demo" http://localhost:3000/invoices/1
 ```
 
 ```json
-{"deleted":"1"}
+{
+  "deleted": "1"
+}
 ```
 
 Without the header, the answer is `UNAUTHENTICATED` with status 401.

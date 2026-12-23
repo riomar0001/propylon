@@ -1,10 +1,11 @@
 import { cookies } from 'next/headers';
 import { connection } from 'next/server';
 
-// Demo sign-in. Replace it with your own.
+// These sample sessions let you try both users without a login screen.
+// In your app, get the user ID from a session your server has verified.
 const sessions = new Map([
-  ['ada-session', 'ada'],
-  ['ben-session', 'ben'],
+  ['admin-demo', 'admin-1'],
+  ['view-demo', 'user-1'],
 ]);
 
 export async function getUserId() {

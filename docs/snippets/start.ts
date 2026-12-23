@@ -11,10 +11,17 @@ export const catalog = defineCatalog({
 export const operations = defineOperations(catalog, {
   health: { access: 'public' },
   profile: { access: 'signed-in' },
-  // `rbac.admin` checks the permissions for this one.
+  // The admin API checks whether this user can create roles.
   createRole: { access: 'signed-in' },
-  listInvoices: { access: 'permission', require: { invoices: ['view'] } },
-  editInvoice: { access: 'permission', require: { invoices: ['view', 'edit'] } },
+
+  listInvoices: {
+    access: 'permission',
+    require: { invoices: ['view'] },
+  },
+  editInvoice: {
+    access: 'permission',
+    require: { invoices: ['view', 'edit'] },
+  },
   // #region conditional
   exportInvoices: {
     access: 'permission',
@@ -28,6 +35,15 @@ export const operations = defineOperations(catalog, {
 
 const storage = createMemoryAdapter();
 await seed({ storage, catalog, operations });
-await bootstrapAdmin({ storage, userId: 'ada', signInName: 'ada@example.com' });
+await bootstrapAdmin({
+  storage,
+  userId: 'admin-1',
+  signInName: 'admin-1@example.com',
+});
 
-export const rbac = createRbac({ tenancy: 'single', catalog, operations, storage });
+export const rbac = createRbac({
+  tenancy: 'single',
+  catalog,
+  operations,
+  storage,
+});

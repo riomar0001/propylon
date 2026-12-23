@@ -1,10 +1,10 @@
-import { protect } from 'propylon/http';
+import { guard } from 'propylon/http/next';
 import { rbac } from '@/lib/access';
 import { getUserId } from '@/lib/sign-in';
 
 type Context = { params: Promise<{ id: string }> };
 
-export const DELETE = protect(
+export const DELETE = guard(
   rbac,
   'deleteInvoice',
   async (_request, _access, { params }: Context) => {

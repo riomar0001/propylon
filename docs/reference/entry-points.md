@@ -5,6 +5,7 @@ Propylon is split into parts, so that you load only what you need.
 | Import | What you get | Where to use it |
 |---|---|---|
 | `propylon` | `createRbac`, `defineCatalog`, `defineOperations`, `parseTenantId`, `parsePeriod`, `parsePermissionSet`, `RbacDeniedError` and the types | Your server |
+| `propylon/auth/better-auth` | `getUserId` | [Better Auth sessions](/guide/better-auth) |
 | `propylon/auth/supabase` | `getUserId` | [Supabase Auth](/guide/supabase) |
 | `propylon/auth/firebase` | `getUserId` | [Firebase Authentication](/guide/firebase) |
 | `propylon/http` | `accessOf`, `toErrorBody`, `assertAllRoutesDeclared` and route helpers | Shared HTTP utilities |

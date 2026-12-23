@@ -4,7 +4,7 @@ You pass these settings to `createRbac`. It checks them at once and throws an er
 
 Only the first four are required. This example sets a few more:
 
-<<< @/snippets/config.ts#config{ts}
+<<< @/snippets/config.ts#config{ts} [access.ts]
 
 ## Required
 
@@ -61,7 +61,7 @@ An external cache needs three methods: `get`, `set` and `delete`. It must delete
 
 The actions are `view`, `create`, `edit` and `delete`. If you need others, such as `approve`, pass the full list as the second argument:
 
-```ts
+```ts [rules.ts]
 defineCatalog(features, {
   actions: ['view', 'create', 'edit', 'delete', 'approve'],
 });

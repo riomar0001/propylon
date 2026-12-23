@@ -6,7 +6,7 @@ For [multiple tenants](/guide/tenants), use the [multi-tenant migration](/guide/
 
 In the same database, check which tables were created.
 
-```sql
+```sql [SQL console]
 SELECT tablename FROM pg_tables
 WHERE schemaname = 'public' AND starts_with(tablename, 'propylon_')
 ORDER BY tablename;

@@ -1,41 +1,47 @@
 # Fastify
 
-You will build a small server with two routes. A viewer can read invoices. Only the administrator can delete them in this example.
+Fastify runs the `preHandler` hook after parsing the request body. Register the guard there so it can stop an unauthorized request before the handler runs.
 
-## 1. Install
+You’ll add two endpoints. A viewer can call `GET /invoices`, while `DELETE /invoices/1` also requires delete permission. The handlers return sample JSON so you can try both outcomes without a database.
 
-Do the [Installation](/guide/installation) first. Then run this in `my-app`:
+## 1. Install the packages
 
-```sh
-npm install fastify
+Use a new folder with Node.js and npm. If you already have an ES module project, run just the install command from its server directory.
+
+```sh [Terminal]
+npm init -y
+npm pkg set type=module
+npm install propylon fastify
 ```
 
 ## 2. Create `access.js`
 
 <!--@include: ../parts/access.md-->
 
-<<< @/snippets/examples/access.js
+<<< @/snippets/examples/access.js [access.js]
 
 ## 3. Create `server.js`
 
-<<< @/snippets/examples/fastify.js
+Save this file next to `access.js`. Import `guard` from `propylon/http/fastify`. Pass the shared instance, the operation to check and a function that identifies the current account.
 
-`guard(rbac, 'listInvoices', { getUserId })` runs before your route. If the person may not list invoices, it sends the error and your code does not run.
+<<< @/snippets/examples/fastify.js [server.js]
+
+To check route coverage in a test, register `fastifyRoutes(app)` before adding routes. Wait for `app.ready()` before passing the collected routes to `assertAllRoutesDeclared`.
 
 <!--@include: ../parts/sign-in.md-->
 
-## 4. Start it
+## 4. Start the server
 
-```sh
+```sh [Terminal]
 node server.js
 ```
 
-## 5. Try it
+Leave this process running. If you set `PORT`, replace 3000 in the test commands with your chosen port.
+
+## 5. Verify each outcome
 
 <!--@include: ../parts/try.md-->
 
-## Next steps
+## Move to your application
 
-- [Add users and roles](/guide/administration)
-- [More about guards](/guide/http)
-- Store the data in [PostgreSQL](/guide/postgres) or [MongoDB](/guide/mongodb)
+Replace the sample handlers with your own queries. Keep the guard before the query, constrain the query to records the caller may access, and [test route coverage](/guide/http#find-a-route-that-you-forgot). When roles should survive restarts, follow [persistent setup](/guide/setup).

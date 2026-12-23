@@ -2,7 +2,7 @@
 
 Move the catalog and operations from the [quick start](/guide/getting-started) into `rules.ts` and export both constants. Keep database initialization in `db.ts`. Set `DATABASE_URL` before starting the server.
 
-```ts
+```ts [access.ts]
 // access.ts
 import { createRbac } from 'propylon';
 import { storage } from './db.js';
@@ -19,7 +19,7 @@ export const rbac = createRbac({
 
 Run this in a separate setup script with the same storage and rules imports.
 
-```ts
+```ts [setup.ts]
 import { seed, bootstrapAdmin } from 'propylon/setup';
 import { storage } from './db.js';
 import { catalog, operations } from './rules.js';
@@ -39,7 +39,7 @@ Restart your app and check `await rbac.checkOperation('admin-1', 'listInvoices')
 
 ## 5. Check access before an ORM query
 
-```ts
+```ts [invoices.ts]
 // Inside a route that has already authenticated the session
 const decision = await rbac.checkOperation(
   session.userId,

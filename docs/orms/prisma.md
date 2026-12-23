@@ -4,7 +4,7 @@ Keep Prisma for your application tables. Propylon uses the PostgreSQL driver dir
 
 Start with an existing Prisma project and [install Propylon](/guide/installation). Add the driver and TypeScript types in your app folder.
 
-```sh
+```sh [Terminal]
 npm install pg @prisma/adapter-pg
 npm install -D @types/pg
 ```
@@ -13,7 +13,7 @@ npm install -D @types/pg
 
 Merge these settings into `prisma.config.ts`. The example uses Prisma 7 and the `public` schema. Use the first eight names for a single organization. Add the final four only for multi-tenancy. See [Prisma external tables](https://www.prisma.io/docs/orm/prisma-schema/data-model/externally-managed-tables).
 
-```ts
+```ts [prisma.config.ts]
 // prisma.config.ts
 import { defineConfig } from 'prisma/config';
 
@@ -47,7 +47,7 @@ export default defineConfig({
 
 Adjust the generated client import to match your Prisma generator output. Use matching Prisma client and adapter versions. Run `npx prisma generate` if the client is missing.
 
-```ts
+```ts [db.ts]
 // db.ts
 import pg from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';

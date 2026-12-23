@@ -1,5 +1,5 @@
-::: warning Replace the demo sign-in
-`getUserId` must return the ID of the person who is signed in, from **your own** sign-in. Never return an ID that the client can choose.
+::: warning Demo sessions are public
+The fixed strings in the example let anyone impersonate either account. Use them only for local testing. Before deployment, replace the lookup with your server’s session verification. Return the authenticated user ID, or `null` for an anonymous request. Never accept a user ID or role from a request as proof of identity.
 
-For bearer tokens, follow the [Supabase Auth](/guide/supabase) or [Firebase Authentication](/guide/firebase) guide.
+For session cookies, see [Better Auth](/guide/better-auth). For bearer tokens, follow [Supabase Auth](/guide/supabase) or [Firebase Authentication](/guide/firebase).
 :::

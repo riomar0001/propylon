@@ -1,85 +1,65 @@
 # NestJS
 
-You will build a small server with two routes. A viewer can read invoices. Only the administrator can delete them in this example.
+In NestJS, a guard can run before every controller method. This example uses Nest’s own `CanActivate` interface and Propylon’s `checkOperation`. The controller declares the operation name, and one global guard handles identity and denials.
 
-## 1. Create a project
+## 1. Prepare a Nest application
 
-Run this in the folder that contains the Propylon folder. Skip it if you have a project.
+In an existing project, install `propylon` and adapt the examples to your modules. For a new project, run the following commands.
 
-```sh
-npx @nestjs/cli@latest new my-app --package-manager npm
+```sh [Terminal]
+npx @nestjs/cli@latest new invoice-demo --package-manager npm
+cd invoice-demo
+npm install propylon
 ```
 
-[Install Propylon](/guide/installation#_2-install-one-copy) in the project folder.
+These examples assume TypeScript, ES module output and an entry point that supports top-level `await`. Match the relative import extensions to your project. Keep your existing bootstrap code if the project already starts correctly.
 
-Propylon needs a project with ES modules. New projects of NestJS 12 use them already.
+## 2. Configure the invoice policy
 
-## 2. Create `src/access.ts`
+Create `src/access.ts`. For the local exercise, use a fresh memory store with a viewer and an administrator.
 
-<!--@include: ../parts/access.md-->
+<<< @/snippets/examples/access.js{ts} [src/access.ts]
 
-<<< @/snippets/examples/access.js{ts}
+## 3. Resolve the operation before the controller runs
 
-## 3. Create `src/access.guard.ts`
+Create `src/access.guard.ts`. The decorator associates an operation name with a handler. The guard reads it, resolves the current account and checks access. A missing annotation raises a configuration error so an unclassified route cannot run silently.
 
-<<< @/snippets/examples/nest/access.guard.ts
-
-This guard checks **every** route. `@Operation('listInvoices')` says what a route does. A route without it gives an error, so you cannot forget one.
+<<< @/snippets/examples/nest/access.guard.ts [src/access.guard.ts]
 
 <!--@include: ../parts/sign-in.md-->
 
-## 4. Replace three files
+## 4. Register the routes and guard
 
-`src/app.controller.ts`:
+In `src/app.controller.ts`, annotate each endpoint with the corresponding operation. For an intentionally public route, declare a public operation in the policy and add its name to `OperationName`.
 
-<<< @/snippets/examples/nest/app.controller.ts
+<<< @/snippets/examples/nest/app.controller.ts [src/app.controller.ts]
 
-`src/app.module.ts`:
+Register `APP_GUARD` in `src/app.module.ts`. In an existing application, merge this provider into the current module and annotate the existing routes before enabling it globally.
 
-<<< @/snippets/examples/nest/app.module.ts
+<<< @/snippets/examples/nest/app.module.ts [src/app.module.ts]
 
-`src/main.ts`:
+The minimal `src/main.ts` starts the application on port 3000 unless `PORT` is set.
 
-<<< @/snippets/examples/nest/main.ts
+<<< @/snippets/examples/nest/main.ts [src/main.ts]
 
-Delete `src/app.service.ts` and `src/app.controller.spec.ts`. The example does not use them.
+Update starter tests that still expect the generated sample controller. Start the server with `npm run start`.
 
-## 5. Start it
+## 5. Exercise the controller
 
-```sh
-npm run start
-```
+Use a second terminal. The first request lists invoices. The second uses the same identity to attempt deletion. The last changes only the session.
 
-## 6. Try it
-
-Open a second terminal. Each request sends a demo session so the server can identify the viewer or administrator.
-
-### Viewer lists invoices (200 OK)
-
-```sh
+```sh [Terminal]
 curl -H "session: view-demo" http://localhost:3000/invoices
-```
-
-### Viewer tries to delete invoice #1 (403 Forbidden)
-
-The Viewer role allows reading invoices but lacks the delete permission, so the invoice stays in the database.
-
-```sh
 curl -X DELETE -H "session: view-demo" http://localhost:3000/invoices/1
+curl -X DELETE -H "session: admin-demo" http://localhost:3000/invoices/1
 ```
 
-```json
+The viewer receives the list and then a 403. The guard constructs a Nest `HttpException` with only the public error code.
+
+```json [Response]
 {
   "code": "MISSING_PERMISSIONS"
 }
 ```
 
-### Administrator deletes invoice #1 (200 OK)
-
-Send the same request with the administrator’s session.
-
-```sh
-curl -X DELETE -H "session: admin-demo" http://localhost:3000/invoices/1
-```
-
-In Windows PowerShell 5, write `curl.exe` in place of `curl`.
+The administrator reaches the delete handler and receives the invoice ID. Omitting the session produces a 401. If a route throws a configuration error, check its `@Operation` annotation and confirm the operation exists in the catalog’s operation registry.

@@ -1,89 +1,68 @@
-# Next.js
+# Next.js App Router
 
-You will protect two API routes, a page and a server action. A viewer can read invoices. Only the administrator can delete them in this example.
+Protect three different entry points to the same invoice feature. A Route Handler serves HTTP requests, a Server Component controls what appears on the page, and a Server Action can change data. A user can call the write endpoint independently of the page, so each entry point needs its own check.
 
-## 1. Create a project
+## 1. Prepare the project
 
-Run this in the folder that contains the Propylon folder. Skip it if you have a project.
+In an existing App Router project, run `npm install propylon`. For a new TypeScript project, start with the following commands.
 
-```sh
-npx create-next-app@latest my-app --yes
+```sh [Terminal]
+npx create-next-app@latest invoice-demo --ts --app --yes
+cd invoice-demo
+npm install propylon
 ```
 
-[Install Propylon](/guide/installation#_2-install-one-copy) in the project folder.
+The paths below assume `@/` points to the project root. If it points to `src/`, put both `app/` and `lib/` there. Keep access and session modules on the server.
 
-## 2. Create `lib/access.ts`
+## 2. Configure access
 
-<!--@include: ../parts/access.md-->
+Create `lib/access.ts`. The code is valid TypeScript and uses the same two accounts as the quick start.
 
-<<< @/snippets/examples/access.js{ts}
+<<< @/snippets/examples/access.js{ts} [lib/access.ts]
 
-## 3. Create `lib/sign-in.ts`
+## 3. Resolve the signed-in account
 
-This tells Propylon who is asking.
+Create `lib/sign-in.ts`. The cookie is read during each request because two visitors can have different roles. Avoid caching one visitor’s identity or personalized response for another.
 
-<<< @/snippets/examples/next/sign-in.ts
+<<< @/snippets/examples/next/sign-in.ts [lib/sign-in.ts]
 
 <!--@include: ../parts/sign-in.md-->
 
-## 4. Protect the API routes
+## 4. Guard the API routes
 
-Create `app/invoices/route.ts`:
+Create `app/invoices/route.ts`. A request to `GET /invoices` needs the `view` permission. The guard returns a denial before calling the handler when the session is missing or the permission check fails.
 
-<<< @/snippets/examples/next/list-route.ts
+<<< @/snippets/examples/next/list-route.ts [app/invoices/route.ts]
 
-Create `app/invoices/[id]/route.ts`:
+Create `app/invoices/[id]/route.ts`. The dynamic route passes `params` through the third argument. The example returns the ID to show the handler ran. In your application, verify ownership before deleting the record.
 
-<<< @/snippets/examples/next/delete-route.ts
+<<< @/snippets/examples/next/delete-route.ts [app/invoices/[id]/route.ts]
 
-`guard` runs before your code. If the person may not do it, it sends the error and your code does not run.
+## 5. Verify the responses
 
-## 5. Try it
+Run `npm run dev`. In a second terminal, send the demo cookie with `curl -b`. The other framework examples use a header, so their commands are different.
 
-Start the app:
-
-```sh
-npm run dev
-```
-
-Open a second terminal. The cookie `session` says who is asking.
-
-**The viewer lists invoices.** This works:
-
-```sh
+```sh [Terminal]
+curl -i http://localhost:3000/invoices
 curl -b "session=view-demo" http://localhost:3000/invoices
-```
-
-**Viewer requests deletion.** This is refused with status 403:
-
-```sh
 curl -X DELETE -b "session=view-demo" http://localhost:3000/invoices/1
-```
-
-**Administrator requests deletion.** This works:
-
-```sh
 curl -X DELETE -b "session=admin-demo" http://localhost:3000/invoices/1
 ```
 
-In Windows PowerShell 5, write `curl.exe` in place of `curl`.
+Expect an anonymous 401, an invoice list, a viewer denial with `MISSING_PERMISSIONS`, and finally a successful response containing `deleted: "1"`. Use `curl.exe` in Windows PowerShell 5.
 
-## Protect a page
+## Render a page for the current user
 
-Create `app/overview/page.tsx`. The page shows the "Delete" button only to people who may delete.
+Create `app/overview/page.tsx`. The first decision controls access to the list. The second controls the visibility of the delete button. This example only renders the button. It does not submit a deletion.
 
-<<< @/snippets/examples/next/page.tsx
+<<< @/snippets/examples/next/page.tsx [app/overview/page.tsx]
 
-## Protect a server action
+The curl requests above do not set cookies in your browser. A browser without a demo session will see the denial. Test the page with your application’s sign-in flow or a local `session` cookie containing `view-demo` or `admin-demo`.
 
-Import `guard` from `propylon/http/next/action` for Server Actions. A Server Action takes function arguments and returns a result object. Route handlers use `propylon/http/next` and return a web `Response`.
+## Authorize a Server Action
 
-Create `app/actions.ts`. Anybody can call a server action, so each one needs its own check.
+Create `app/actions.ts`. Import `guard` from `propylon/http/next/action` because a Server Action receives function arguments and returns a result object. Read the identity on the server on every invocation.
 
-<<< @/snippets/examples/next/actions.ts
+<<< @/snippets/examples/next/actions.ts [app/actions.ts]
 
-It returns `{ ok: true, data }` or `{ ok: false, error }`.
-
-::: info A message during `next build`
-With Cache Components, `next build` can print `propylon: a guard failed` with "`connection()` rejects". You can ignore it. Next.js tries to run the route in advance, and stops when it sees that the answer depends on the visitor.
-:::
+Check `result.ok` in the caller. A success exposes `result.data` and a denial exposes `result.error`. Keep client-supplied invoice IDs separate from the authenticated identity. Before deployment, replace the in-memory setup with [persistent storage](/guide/setup).

@@ -4,7 +4,7 @@ Keep Drizzle for your application tables. Propylon uses the PostgreSQL driver di
 
 Start with an existing Drizzle project and [install Propylon](/guide/installation). Add the driver and TypeScript types in your app folder.
 
-```sh
+```sh [Terminal]
 npm install pg
 npm install -D @types/pg
 ```
@@ -13,7 +13,7 @@ npm install -D @types/pg
 
 Merge the filter into your existing [Drizzle Kit configuration](https://orm.drizzle.team/docs/drizzle-config-file#tablesfilter). Keep your own schema path. The filter excludes the tables managed by Propylon from Drizzle Kit schema comparisons.
 
-```ts
+```ts [drizzle.config.ts]
 // drizzle.config.ts
 import { defineConfig } from 'drizzle-kit';
 
@@ -31,7 +31,7 @@ export default defineConfig({
 
 This example uses the node-postgres driver. Import `db` for your application queries. Both clients share one pool, so close it once at shutdown.
 
-```ts
+```ts [db.ts]
 // db.ts
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';

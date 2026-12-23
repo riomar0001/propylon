@@ -8,7 +8,7 @@ Signing in alone grants no invoice permissions. For the [quick start](/guide/get
 
 Use the configured `rbac` instance from your server. This example requires the `listInvoices` operation and returns the verified ID so you can check the integration.
 
-```ts
+```ts [route.ts]
 import { guard } from 'propylon/http/web';
 import { identify } from './identity.js';
 import { rbac } from './access.js';

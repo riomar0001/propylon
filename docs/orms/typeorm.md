@@ -4,7 +4,7 @@ Keep TypeORM for your application tables. Propylon uses the PostgreSQL driver di
 
 Start with an existing TypeORM project and [install Propylon](/guide/installation). Add the driver and TypeScript types in your app folder.
 
-```sh
+```sh [Terminal]
 npm install pg
 npm install -D @types/pg
 ```
@@ -19,7 +19,7 @@ Keep `synchronize` and `dropSchema` disabled. Register only your own entities. U
 
 Call `await dataSource.initialize()` once at server startup. TypeORM and Propylon each manage a pool, so budget connections for both. Close them with `dataSource.destroy()` and `pool.end()` at shutdown.
 
-```ts
+```ts [db.ts]
 // db.ts
 import pg from 'pg';
 import { createPostgresAdapter } from 'propylon/postgres';

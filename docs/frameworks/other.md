@@ -1,38 +1,29 @@
-# Another framework
+# Web Request handlers and Node.js
 
-There are two ways. Both use the `access.js` from the [Quick start](/guide/getting-started).
+Choose the integration by the arguments your handler receives. If the framework gives you a standard `Request` and expects a `Response`, use the Web guard. If it uses its own request and response types, call the decision API from the handler.
 
-## Frameworks with a web `Request`
+## Prepare the example
 
-SvelteKit, Astro, React Router, Bun and Deno give you a web `Request`. Use `guard`. Create `invoices.js`:
+In a Node.js ES module project, run `npm install propylon`. Create `access.js` using the [quick-start setup](/guide/getting-started#_2-create-the-access-rules). Both examples below import that same file.
 
-<<< @/snippets/examples/web.js
+## Standard Web handlers
 
-Then call it from your route:
+Save this as `invoices.js`. The exported function receives a Web `Request`. Register it as your framework’s GET handler or call it from the framework’s route function, passing the underlying request.
 
-| Framework | File | Code |
-|---|---|---|
-| SvelteKit | `src/routes/invoices/+server.js` | `export const GET = ({ request }) => listInvoices(request);` |
-| Astro | `src/pages/invoices.js` | `export const GET = ({ request }) => listInvoices(request);` |
-| React Router | A resource route | `export const loader = ({ request }) => listInvoices(request);` |
-| Bun | `server.js` | `Bun.serve({ routes: { '/invoices': { GET: listInvoices } } });` |
-| Deno | `server.js` | `Deno.serve(listInvoices);` |
+<<< @/snippets/examples/web.js [invoices.js]
 
-In Astro, the route must be rendered on demand. Add `export const prerender = false;` to the file.
+The guard looks up the account, checks `listInvoices`, then calls the handler with `(request, access, context)`. When your framework passes a route context, the third argument carries it through. A denial returns a JSON error response. Unexpected application errors still go to your framework’s error handler.
 
-## Every other framework
+## Node.js HTTP server
 
-Two steps are enough:
+The built-in Node HTTP server uses different request objects. This example calls `assertAllowed` inside each matching route. The outer error handler sends a public denial using `toErrorBody` and handles unexpected failures separately.
 
-1. Call `rbac.assertAllowed(userId, operation)` before you do the work. It throws an error if the answer is no.
-2. Catch the error and send what `toErrorBody(error)` returns.
+Create `server.js` alongside `access.js`.
 
-This complete example uses only Node.js. Create `server.js`:
-
-<<< @/snippets/examples/node.js
+<<< @/snippets/examples/node.js [server.js]
 
 <!--@include: ../parts/sign-in.md-->
 
-Start it with `node server.js`. Then try it:
+Run `node server.js`, then try the following requests against the running server.
 
 <!--@include: ../parts/try.md-->

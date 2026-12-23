@@ -2,12 +2,12 @@
 
 Use `rbac.admin` to add people, create roles and take access away.
 
-The first argument is always **the person who makes the change**. Here it is Ada. Propylon checks whether this person may do it.
+The first argument is always **the person who makes the change**. Here, `admin-1` is the administrator’s user ID and `user-1` is the account being managed. Propylon checks whether this person may do it.
 
 Every method returns a result:
 
 ```ts
-const result = await rbac.admin.createRole('ada', input);
+const result = await rbac.admin.createRole('admin-1', input);
 
 if (result.ok) {
   // It worked. See result.data
@@ -45,13 +45,13 @@ To choose another default role later, call `updateRole` with `isDefault: true` f
 The roles that you pass to `seed` are created when they are missing. `seed` never changes a role that exists, so it keeps the choices of your administrators. If you delete a starter role, also remove it from `starterRoles`. Otherwise the next `seed` creates it again.
 :::
 
-Did you already have users before? Then call this each time somebody signs in. It gives the role once:
+For existing accounts, call `ensureDefaultRole` at sign-in. It applies a pending default role once.
 
 <<< @/snippets/admin.ts#sign-in{ts}
 
 ## Give one extra permission
 
-Ben can only view invoices. This week, Ben also has to edit them:
+A user who normally only views invoices needs to edit them for one week.
 
 <<< @/snippets/admin.ts#grant{ts}
 
@@ -70,7 +70,7 @@ The result has a list `givenAccess`. It shows the access that this person gave t
 
 ## When two people edit the same thing
 
-Ada and Carla edit the same role. Carla saves first. Ada must not delete Carla's change by accident.
+Two administrators open the same role. If one saves first, the other must reload the role before saving to avoid overwriting that change.
 
 So each role has a `version`. Send back the version that you loaded:
 
@@ -88,16 +88,15 @@ If somebody else saved first, you get `VERSION_CONFLICT` and nothing changes.
 
 ## See who did what
 
-Propylon writes down every change:
+Read the [audit log](/guide/audit-logs) to see successful changes to access.
 
 <<< @/snippets/admin.ts#audit{ts}
 
 The newest entry comes first:
 
 ```txt
-2026-12-22T20:56:38.063Z ada suspend_user Left the company
-2026-12-22T20:56:38.061Z ada revoke_role null
-2026-12-22T20:56:38.057Z ada grant_permission Covers for Carla during the holidays
+2026-12-22T20:56:38.063Z admin-1 suspend_user Left the company
+2026-12-22T20:56:38.061Z admin-1 revoke_role null
 ```
 
 ::: details Read the next page

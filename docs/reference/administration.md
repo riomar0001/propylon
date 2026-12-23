@@ -48,7 +48,7 @@ A `period` is `{ startsAt?, endsAt? }`. See [Access that ends](/guide/decisions#
 |---|---|---|---|
 | `listFeatures` | Lists all features and their state | | `features:view` |
 | `setFeatureStatus` | Sets a feature to `on`, `internal` or `off` | `key`, `status`, `expectedVersion` | `features:edit` |
-| `readAuditLog` | Reads the changes, newest first. At most 200 at once | `actorId?`, `operation?`, `targetId?`, `limit?`, `beforeSequence?` | `audit-log:view` |
+| `readAuditLog` | [Reads the audit log](/guide/audit-logs), newest first. At most 200 at once | `actorId?`, `operation?`, `targetId?`, `limit?`, `beforeSequence?` | `audit-log:view` |
 
 ## For every signed-in user
 

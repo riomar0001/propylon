@@ -1,4 +1,4 @@
-import { parseInstant } from '../instants.js';
+import { parseInstant } from '../core/instants.js';
 
 export type Row = Record<string, unknown>;
 

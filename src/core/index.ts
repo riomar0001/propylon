@@ -1,5 +1,5 @@
 import { deny, type Decision } from '../errors.js';
-import { isActiveAt, periodBounds, type StoredPeriod } from '../instants.js';
+import { isActiveAt, periodBounds, type StoredPeriod } from './instants.js';
 import {
   actionsOf,
   filterPermissions,
@@ -8,10 +8,10 @@ import {
   listPermissions,
   subtractPermissions,
   type PermissionSet,
-} from '../permissions.js';
+} from './permissions.js';
 
-export { hasNotEnded, isActiveAt, parseInstant, type StoredPeriod } from '../instants.js';
-export type { PermissionSet } from '../permissions.js';
+export { hasNotEnded, isActiveAt, parseInstant, type StoredPeriod } from './instants.js';
+export type { PermissionSet } from './permissions.js';
 export type { Decision, DenialCode } from '../errors.js';
 
 export type GateState = 'off' | 'internal' | 'on';

@@ -1,21 +1,15 @@
-import type { FeatureView, MyAccess, RoleView } from '../administration.js';
-import { actionsOf, hasPermission, listPermissions, sortPermissions, type PermissionSet } from '../permissions.js';
+import type { FeatureView, MyAccess, RoleView } from '../admin/administration.js';
+import { actionsOf, hasPermission, listPermissions, sortPermissions, type PermissionSet } from '../core/permissions.js';
 
-export type { FeatureView, MyAccess, RoleView } from '../administration.js';
-export type { PermissionSet } from '../permissions.js';
+export type { FeatureView, MyAccess, RoleView } from '../admin/administration.js';
+export type { PermissionSet } from '../core/permissions.js';
 
 export interface AccessView<F extends string = string, A extends string = string> {
   /** For showing or hiding controls only. The server checks every operation again. */
   can(feature: F, action: A): boolean;
 }
 
-/**
- * Wraps the answer of `rbac.admin.myAccess` for the user interface.
- *
- * This never protects anything (DEC-6): a user can change every value in the browser. Every operation must be checked on
- * the server. Load `myAccess` again after a denied request, and drop this view when the user switches tenants (UI-3,
- * MT-28).
- */
+/** Refresh after a denial or tenant switch. Always enforce access on the server. */
 export function createAccessView<F extends string, A extends string>(access: MyAccess<F, A>): AccessView<F, A> {
   return Object.freeze({ can: (feature: F, action: A) => hasPermission(access.permissions, feature, action) });
 }

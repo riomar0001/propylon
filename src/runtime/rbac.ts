@@ -1,16 +1,21 @@
-import { bindFirstArgument, createAdministration, type AdminApi, type ScopedAdministration } from './administration.js';
-import { parseActor, type ActorContext } from './change.js';
+import {
+  bindFirstArgument,
+  createAdministration,
+  type AdminApi,
+  type ScopedAdministration,
+} from '../admin/administration.js';
+import { parseActor, type ActorContext } from '../admin/change.js';
 import { parseConfig, type MultiTenantConfig, type Settings, type SingleTenantConfig } from './config.js';
 import { Engine, type Explanation } from './engine.js';
-import { deny, RbacDeniedError, Rejection, type Decision, type MutationResult } from './errors.js';
-import type { Operations } from './operations.js';
-import type { TenantId } from './parse.js';
-import type { PermissionSet } from './permissions.js';
-import { createPlatform, type PlatformApi } from './platform.js';
-import { PLATFORM_REGISTRY } from './platform-catalog.js';
+import { deny, RbacDeniedError, Rejection, type Decision, type MutationResult } from '../errors.js';
+import type { Operations } from '../core/operations.js';
+import type { TenantId } from '../core/parse.js';
+import type { PermissionSet } from '../core/permissions.js';
+import { createPlatform, type PlatformApi } from '../admin/platform.js';
+import { PLATFORM_REGISTRY } from '../core/platform-catalog.js';
 import type { Registry } from './state.js';
-import { APP_SCOPE, type Scope } from './storage.js';
-import { createTenantMembership, type TenantMembershipApi } from './tenant.js';
+import { APP_SCOPE, type Scope } from '../storage.js';
+import { createTenantMembership, type TenantMembershipApi } from '../admin/tenant.js';
 
 const DEFAULT_RECHECK_MS = 30_000;
 

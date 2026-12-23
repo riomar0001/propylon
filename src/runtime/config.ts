@@ -1,7 +1,7 @@
 import type { ExternalCache } from './cache.js';
-import type { Operations } from './operations.js';
-import type { Catalog } from './catalog.js';
-import type { MultiTenantStorageAdapter, Scope, StorageAdapter, Tenancy } from './storage.js';
+import type { Operations } from '../core/operations.js';
+import type { Catalog } from '../core/catalog.js';
+import type { MultiTenantStorageAdapter, Scope, StorageAdapter, Tenancy } from '../storage.js';
 
 export interface Clock {
   now(): Date;

@@ -1,4 +1,4 @@
-import type { PermissionSet } from './permissions.js';
+import type { PermissionSet } from './core/permissions.js';
 
 const ERRORS = {
   UNAUTHENTICATED: [401, 'Sign in to continue.'],

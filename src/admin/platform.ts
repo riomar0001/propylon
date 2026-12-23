@@ -5,11 +5,11 @@ import {
   type AdminApi,
   type ScopedAdministration,
 } from './administration.js';
-import { GATE_STATES, type DefaultActions } from './catalog.js';
+import { GATE_STATES, type DefaultActions } from '../core/catalog.js';
 import { Change, newAuditEntry, parseActor, type Actor, type AuditDetails, type ParsedActor } from './change.js';
-import { isActiveAt, type GateState } from './core/index.js';
-import type { CheckOptions, Engine } from './engine.js';
-import { fail, Rejection, succeed, type Decision, type MutationResult } from './errors.js';
+import { isActiveAt, type GateState } from '../core/index.js';
+import type { CheckOptions, Engine } from '../runtime/engine.js';
+import { fail, Rejection, succeed, type Decision, type MutationResult } from '../errors.js';
 import {
   invalidField,
   parseTenantId,
@@ -23,10 +23,10 @@ import {
   readVersion,
   unwrap,
   type PeriodInput,
-} from './parse.js';
-import { PLATFORM_REGISTRY, type PlatformFeatureKey, type PlatformOperation } from './platform-catalog.js';
-import { installAdmin, parseStarterRoles, seedRoles, type StarterRole } from './seeding.js';
-import type { Registry } from './state.js';
+} from '../core/parse.js';
+import { PLATFORM_REGISTRY, type PlatformFeatureKey, type PlatformOperation } from '../core/platform-catalog.js';
+import { installAdmin, parseStarterRoles, seedRoles, type StarterRole } from '../setup/seeding.js';
+import type { Registry } from '../runtime/state.js';
 import {
   PLATFORM_SCOPE,
   type AccountStatus,
@@ -37,7 +37,7 @@ import {
   type SupportSessionRecord,
   type TenantRecord,
   type TenantStatus,
-} from './storage.js';
+} from '../storage.js';
 
 const MAX_SUPPORT_MS = 8 * 3_600_000;
 const MAX_PREVIEW_TENANTS = 1000;

@@ -1,4 +1,4 @@
-import type { AtomicResult } from './storage.js';
+import type { AtomicResult } from '../storage.js';
 
 const MAX_ATTEMPTS = 3;
 const FIRST_WAIT_MS = 20;

@@ -1,4 +1,4 @@
-import { hasNotEnded, parseInstant } from '../instants.js';
+import { hasNotEnded, parseInstant } from '../core/instants.js';
 import {
   assertScope,
   scopeKey,

@@ -1,5 +1,5 @@
-import { machineActor, newAuditEntry } from '../change.js';
-import { resolveState } from '../state.js';
+import { machineActor, newAuditEntry } from '../admin/change.js';
+import { resolveState } from '../runtime/state.js';
 import type {
   AssignmentRecord,
   AtomicResult,

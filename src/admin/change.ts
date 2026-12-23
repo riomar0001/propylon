@@ -1,4 +1,4 @@
-import type { Settings } from './config.js';
+import type { Settings } from '../runtime/config.js';
 import {
   checkDecision,
   checkDelegation,
@@ -8,13 +8,13 @@ import {
   type AccessState,
   type HeldUntil,
   type StoredPeriod,
-} from './core/index.js';
-import { Rejection, type RbacErrorCode } from './errors.js';
-import { hasNotEnded, periodBounds } from './instants.js';
-import { filterPermissions, isEmptySet, mergePermissions, type PermissionSet } from './permissions.js';
-import { invalidField, readFields, readId, readOneOf } from './parse.js';
-import { isVisible, resolveState, type Registry } from './state.js';
-import type { ActorKind, AssignmentRecord, AuditEntry, RoleRecord, ScopeTx, UserRecord } from './storage.js';
+} from '../core/index.js';
+import { Rejection, type RbacErrorCode } from '../errors.js';
+import { hasNotEnded, periodBounds } from '../core/instants.js';
+import { filterPermissions, isEmptySet, mergePermissions, type PermissionSet } from '../core/permissions.js';
+import { invalidField, readFields, readId, readOneOf } from '../core/parse.js';
+import { isVisible, resolveState, type Registry } from '../runtime/state.js';
+import type { ActorKind, AssignmentRecord, AuditEntry, RoleRecord, ScopeTx, UserRecord } from '../storage.js';
 
 /** Who makes a change. For work that runs later, pass the `actor` of `rbac.asJob(...)`. */
 export interface ActorContext {

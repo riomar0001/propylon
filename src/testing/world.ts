@@ -1,8 +1,8 @@
-import { bindFirstArgument, type AdminApi } from '../administration.js';
-import { defineCatalog } from '../catalog.js';
-import { defineOperations } from '../operations.js';
-import type { PeriodInput, TenantId } from '../parse.js';
-import { createRbac, type MultiTenantRbac, type SingleTenantRbac } from '../rbac.js';
+import { bindFirstArgument, type AdminApi } from '../admin/administration.js';
+import { defineCatalog } from '../core/catalog.js';
+import { defineOperations } from '../core/operations.js';
+import type { PeriodInput, TenantId } from '../core/parse.js';
+import { createRbac, type MultiTenantRbac, type SingleTenantRbac } from '../runtime/rbac.js';
 import { bootstrapAdmin, seed } from '../setup/index.js';
 import {
   APP_SCOPE,

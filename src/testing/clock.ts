@@ -1,5 +1,5 @@
-import type { Clock } from '../config.js';
-import { parseInstant } from '../instants.js';
+import type { Clock } from '../runtime/config.js';
+import { parseInstant } from '../core/instants.js';
 
 export interface FakeClock extends Clock {
   /** Moves the wall time and the monotonic time forward. */

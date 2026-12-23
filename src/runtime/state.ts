@@ -1,4 +1,4 @@
-import type { Catalog } from './catalog.js';
+import type { Catalog } from '../core/catalog.js';
 import {
   evaluateTenantGate,
   isActiveAt,
@@ -6,10 +6,10 @@ import {
   unsupportedPermissions,
   type AccessState,
   type TenantFeatureInput,
-} from './core/index.js';
-import type { Operations } from './operations.js';
-import { filterPermissions, listPermissions, type PermissionSet } from './permissions.js';
-import type { DecisionSnapshot, SupportSessionRecord } from './storage.js';
+} from '../core/index.js';
+import type { Operations } from '../core/operations.js';
+import { filterPermissions, listPermissions, type PermissionSet } from '../core/permissions.js';
+import type { DecisionSnapshot, SupportSessionRecord } from '../storage.js';
 
 /** The code-side half of a decision: the catalog and the actions that the app checks. */
 export interface Registry {

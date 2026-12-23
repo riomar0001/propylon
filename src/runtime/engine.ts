@@ -7,10 +7,10 @@ import {
   type AccessState,
   type EffectiveAccess,
   type StoredPeriod,
-} from './core/index.js';
-import { deny, fail, Rejection, succeed, type Decision, type MutationResult } from './errors.js';
-import { hasNotEnded, periodBounds } from './instants.js';
-import type { Operation } from './operations.js';
+} from '../core/index.js';
+import { deny, fail, Rejection, succeed, type Decision, type MutationResult } from '../errors.js';
+import { hasNotEnded, periodBounds } from '../core/instants.js';
+import type { Operation } from '../core/operations.js';
 import { retryConflicts } from './retry.js';
 import {
   filterPermissions,
@@ -19,9 +19,9 @@ import {
   listPermissions,
   mergePermissions,
   type PermissionSet,
-} from './permissions.js';
+} from '../core/permissions.js';
 import { isVisible, resolveState, unknownPermissions, type Registry } from './state.js';
-import { scopeKey, type AtomicResult, type DecisionSnapshot, type Scope } from './storage.js';
+import { scopeKey, type AtomicResult, type DecisionSnapshot, type Scope } from '../storage.js';
 
 const MAX_REPORTED_PERMISSIONS = 1000;
 

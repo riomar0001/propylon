@@ -1,5 +1,5 @@
 import { Rejection } from '../errors.js';
-import type { TenantId } from '../parse.js';
+import type { TenantId } from '../core/parse.js';
 
 const TENANT_FIELDS = ['tenantId', 'tenant_id'];
 

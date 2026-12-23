@@ -1,4 +1,4 @@
-import { GATE_STATES, type CatalogFeature } from './catalog.js';
+import { GATE_STATES, type CatalogFeature } from '../core/catalog.js';
 import { Change, parseActor, type Actor } from './change.js';
 import {
   evaluateTenantGate,
@@ -7,11 +7,11 @@ import {
   type AccessState,
   type GateState,
   type StoredPeriod,
-} from './core/index.js';
-import type { Engine } from './engine.js';
-import { fail, Rejection, succeed, type MutationResult } from './errors.js';
-import { periodBounds } from './instants.js';
-import { administrationRequirement, type AdministrationOperation } from './operations.js';
+} from '../core/index.js';
+import type { Engine } from '../runtime/engine.js';
+import { fail, Rejection, succeed, type MutationResult } from '../errors.js';
+import { periodBounds } from '../core/instants.js';
+import { administrationRequirement, type AdministrationOperation } from '../core/operations.js';
 import {
   invalidField,
   parsePermissionSet,
@@ -29,7 +29,7 @@ import {
   unwrap,
   type Period,
   type PeriodInput,
-} from './parse.js';
+} from '../core/parse.js';
 import {
   isEmptySet,
   listPermissions,
@@ -37,8 +37,8 @@ import {
   sortPermissions,
   subtractPermissions,
   type PermissionSet,
-} from './permissions.js';
-import { isVisible, splitPermissions, tenantFeature, type Registry } from './state.js';
+} from '../core/permissions.js';
+import { isVisible, splitPermissions, tenantFeature, type Registry } from '../runtime/state.js';
 import type {
   AccountStatus,
   AssignmentRecord,
@@ -48,7 +48,7 @@ import type {
   Scope,
   StoredAuditEntry,
   UserRecord,
-} from './storage.js';
+} from '../storage.js';
 
 export interface MyAccess<F extends string = string, A extends string = string> {
   readonly userId: string;

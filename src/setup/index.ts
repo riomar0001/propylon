@@ -1,16 +1,16 @@
-import type { Catalog } from '../catalog.js';
-import { Change, machineActor } from '../change.js';
-import { SYSTEM_CLOCK, type Clock, type OwnerPolicy, type Settings } from '../config.js';
+import type { Catalog } from '../core/catalog.js';
+import { Change, machineActor } from '../admin/change.js';
+import { SYSTEM_CLOCK, type Clock, type OwnerPolicy, type Settings } from '../runtime/config.js';
 import { Rejection } from '../errors.js';
-import type { Operations } from '../operations.js';
-import { readId } from '../parse.js';
-import { PLATFORM_REGISTRY } from '../platform-catalog.js';
-import { retryConflicts } from '../retry.js';
-import { installAdmin, parseStarterRoles, seedRoles, type StarterRole } from '../seeding.js';
-import type { Registry } from '../state.js';
+import type { Operations } from '../core/operations.js';
+import { readId } from '../core/parse.js';
+import { PLATFORM_REGISTRY } from '../core/platform-catalog.js';
+import { retryConflicts } from '../runtime/retry.js';
+import { installAdmin, parseStarterRoles, seedRoles, type StarterRole } from './seeding.js';
+import type { Registry } from '../runtime/state.js';
 import { APP_SCOPE, PLATFORM_SCOPE, type AtomicResult, type Scope, type StorageAdapter } from '../storage.js';
 
-export type { StarterRole } from '../seeding.js';
+export type { StarterRole } from './seeding.js';
 
 /** Setup runs in a script, so a failure is an exception that ends the script. */
 export class RbacSetupError extends Error {

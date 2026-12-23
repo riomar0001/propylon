@@ -1,6 +1,6 @@
 import { protect } from '../http/index.js';
-import type { TenantId } from '../parse.js';
-import type { MultiTenantRbac } from '../rbac.js';
+import type { TenantId } from '../core/parse.js';
+import type { MultiTenantRbac } from '../runtime/rbac.js';
 import {
   PLATFORM_SCOPE,
   type AssignmentRecord,

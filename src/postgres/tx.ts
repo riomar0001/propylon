@@ -1,5 +1,5 @@
-import { parseInstant } from '../instants.js';
-import type { PermissionSet } from '../permissions.js';
+import { parseInstant } from '../core/instants.js';
+import type { PermissionSet } from '../core/permissions.js';
 import {
   assertScope,
   type AccountStatus,

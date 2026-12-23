@@ -1,4 +1,4 @@
-import type { GateState } from './core/index.js';
+import type { GateState } from './index.js';
 import type { Operations } from './operations.js';
 
 const FEATURE_KEY = /^[a-z][a-z0-9-]*$/;

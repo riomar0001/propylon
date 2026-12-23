@@ -1,5 +1,5 @@
 import { checkDecision, checkDelegation, type AccessState } from '../core/index.js';
-import { resolveState } from '../state.js';
+import { resolveState } from '../runtime/state.js';
 import {
   APP_SCOPE,
   type DecisionSnapshot,

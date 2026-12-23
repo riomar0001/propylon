@@ -1,5 +1,5 @@
 import type { Db } from 'mongodb';
-import type { PermissionSet } from '../permissions.js';
+import type { PermissionSet } from '../core/permissions.js';
 import {
   assertScope,
   type AccountStatus,

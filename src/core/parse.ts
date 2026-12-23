@@ -1,5 +1,5 @@
 import type { Catalog } from './catalog.js';
-import { fail, Rejection, succeed, type MutationResult } from './errors.js';
+import { fail, Rejection, succeed, type MutationResult } from '../errors.js';
 import { parseInstant, periodBounds } from './instants.js';
 import { freezePermissions, sortPermissions, type PermissionSet } from './permissions.js';
 

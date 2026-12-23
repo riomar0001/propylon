@@ -1,8 +1,8 @@
 import { addUser, ensureIdentityIsFree, requirementFor } from './administration.js';
 import { Change, parseActor, type Actor } from './change.js';
-import type { Engine } from './engine.js';
-import { fail, Rejection, succeed, type MutationResult } from './errors.js';
-import { parseInstant } from './instants.js';
+import type { Engine } from '../runtime/engine.js';
+import { fail, Rejection, succeed, type MutationResult } from '../errors.js';
+import { parseInstant } from '../core/instants.js';
 import {
   invalidField,
   readFields,
@@ -11,8 +11,8 @@ import {
   readSignInName,
   type PeriodInput,
   type TenantId,
-} from './parse.js';
-import type { Registry } from './state.js';
+} from '../core/parse.js';
+import type { Registry } from '../runtime/state.js';
 import type {
   InvitationRecord,
   MultiTenantStorageAdapter,
@@ -20,7 +20,7 @@ import type {
   ScopeTx,
   Scope,
   SupportSessionRecord,
-} from './storage.js';
+} from '../storage.js';
 
 const DAY_MS = 86_400_000;
 const DEFAULT_INVITATION_MS = 7 * DAY_MS;

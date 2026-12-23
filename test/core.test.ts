@@ -174,7 +174,10 @@ test('heldUntil merges unordered periods only up to the first gap', () => {
 
 test('heldUntil accepts more simultaneous grants than the argument limit', () => {
   const grant = { feature: 'docs', action: 'view' };
-  const many = state([], Array.from({ length: 150_000 }, () => grant));
+  const many = state(
+    [],
+    Array.from({ length: 150_000 }, () => grant),
+  );
   assert.equal(heldUntil(many, grant, now), 'forever');
 });
 

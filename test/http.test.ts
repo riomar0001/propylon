@@ -22,6 +22,21 @@ import {
 import { createMemoryAdapter } from 'propylon/memory';
 import { bootstrapAdmin, seed } from 'propylon/setup';
 import { catalog, createWorld, data, operations, STARTER_ROLES } from './helpers.ts';
+import { guard as expressHandler } from 'propylon/http/express';
+import { guard as fastifyHandler } from 'propylon/http/fastify';
+import { guard as honoHandler } from 'propylon/http/hono';
+import { guard as webHandler } from 'propylon/http/web';
+import { guard as nextactionHandler } from 'propylon/http/next/action';
+import { guard as nextHandler } from 'propylon/http/next';
+
+test('framework guard imports preserve the original HTTP API', () => {
+  assert.equal(expressHandler, expressGuard);
+  assert.equal(fastifyHandler, fastifyGuard);
+  assert.equal(honoHandler, honoGuard);
+  assert.equal(webHandler, protect);
+  assert.equal(nextactionHandler, protectAction);
+  assert.equal(nextHandler, protect);
+});
 
 const BASE = 'http://app.test';
 

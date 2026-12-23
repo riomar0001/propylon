@@ -38,6 +38,30 @@
       "types": "./dist/http/index.d.ts",
       "default": "./dist/http/index.js"
     },
+    "./http/express": {
+      "types": "./dist/http/express.d.ts",
+      "default": "./dist/http/express.js"
+    },
+    "./http/fastify": {
+      "types": "./dist/http/fastify.d.ts",
+      "default": "./dist/http/fastify.js"
+    },
+    "./http/hono": {
+      "types": "./dist/http/hono.d.ts",
+      "default": "./dist/http/hono.js"
+    },
+    "./http/web": {
+      "types": "./dist/http/web.d.ts",
+      "default": "./dist/http/web.js"
+    },
+    "./http/next": {
+      "types": "./dist/http/next.d.ts",
+      "default": "./dist/http/next.js"
+    },
+    "./http/next/action": {
+      "types": "./dist/http/next/action.d.ts",
+      "default": "./dist/http/next/action.js"
+    },
     "./client": {
       "types": "./dist/client/index.d.ts",
       "default": "./dist/client/index.js"

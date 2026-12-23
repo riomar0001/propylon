@@ -46,6 +46,10 @@ The owner is the first administrator, until they hand over the ownership.
 
 ## Cache modes
 
+Use a separate cache namespace for each application, environment and database. Two databases can have identical account IDs and revision numbers. Only trusted servers should be able to write cache entries. Propylon checks the request key and revisions on a cache hit and reloads mismatched entries from storage.
+
+The `propylon:v2:` key prefix separates these entries from older cache formats. During an upgrade, expect a temporary increase in database reads as the new cache fills.
+
 | Value | How it works | Choose it if |
 |---|---|---|
 | `'local'` | Each server uses its own memory. After a change, another server can use old data until `cacheTtlMs` is over | You run one server, or a short delay is fine |

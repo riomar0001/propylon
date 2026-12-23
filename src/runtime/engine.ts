@@ -222,11 +222,11 @@ export class Engine {
     if (cacheStore === null) return this.#loadLocal(scope, registry, userId, keyParts);
 
     const context = { operation: 'cache', scope, userId };
-    const key = `propylon:${JSON.stringify(keyParts)}`;
+    const key = `propylon:v2:${JSON.stringify(keyParts)}`;
     try {
       const text = await cacheStore.get(key);
       if (text !== null && text !== undefined) {
-        const snapshot = parseCachedSnapshot(text, scopeRevision, platformRevision);
+        const snapshot = parseCachedSnapshot(text, key, scopeRevision, platformRevision);
         if (snapshot !== null) return snapshot;
         this.report(new Error('propylon: a cache entry was damaged and is loaded again'), context);
         await cacheStore.delete(key);
@@ -237,7 +237,7 @@ export class Engine {
     const snapshot = this.#reportUnknown(scope, registry, await storage.loadDecisionSnapshot(scope, userId));
     if (snapshot.scopeRevision === scopeRevision && snapshot.platformRevision === platformRevision) {
       try {
-        await cacheStore.set(key, JSON.stringify(snapshot), cacheTtlMs);
+        await cacheStore.set(key, JSON.stringify({ key, snapshot }), cacheTtlMs);
       } catch (error) {
         this.report(error, context);
       }
@@ -411,6 +411,7 @@ function explainSources(
 /** A cache entry is input too: it must be JSON, whole, and of the expected revisions (BND-10). */
 function parseCachedSnapshot(
   text: string,
+  key: string,
   scopeRevision: number,
   platformRevision: number | null,
 ): DecisionSnapshot | null {
@@ -421,6 +422,9 @@ function parseCachedSnapshot(
     if (error instanceof SyntaxError) return null;
     throw error;
   }
+  if (typeof value !== 'object' || value === null) return null;
+  if (!('key' in value) || value.key !== key || !('snapshot' in value)) return null;
+  value = value.snapshot;
   if (typeof value !== 'object' || value === null) return null;
   const snapshot = value as Partial<Record<keyof DecisionSnapshot, unknown>>;
   const lists = [

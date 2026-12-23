@@ -203,6 +203,36 @@ test('the cache stays within maxEntries (RES-3)', async () => {
   assert.equal(reads(), 4, 'c pushes out b, the least recently used');
 });
 
+test('a shared cache returning another account at the same revision forces a fresh read', async () => {
+  const { storage, clock } = await createWorld();
+  let entry: string | null = null;
+  const store: ExternalCache = {
+    get: async () => entry,
+    set: async (_, value) => {
+      entry = value;
+    },
+    delete: async () => {
+      entry = null;
+    },
+  };
+  const errors: unknown[] = [];
+  const rbac = createRbac({
+    tenancy: 'single',
+    catalog,
+    operations,
+    storage,
+    clock,
+    cache: { mode: 'shared', store },
+    onError: (error) => errors.push(error),
+  });
+  const reads = countReads(storage);
+  assert.equal((await rbac.checkOperation('root', 'readDoc')).allowed, true);
+  assert.equal((await rbac.checkOperation('unknown', 'readDoc')).allowed, false);
+  assert.equal((await rbac.checkOperation('unknown', 'readDoc')).allowed, false);
+  assert.equal(reads(), 2);
+  assert.equal(errors.length, 1);
+});
+
 test('the shared mode sees a change of another instance at once (LIB-36, STO-8)', async () => {
   const { storage, clock, admin, addUser, roleId } = await createWorld();
   await addUser('ann', 'Reader');

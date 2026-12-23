@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { getUserId as betterAuth } from 'propylon/auth/better-auth';
 import { getUserId as firebase } from 'propylon/auth/firebase';
 import { getUserId as supabase } from 'propylon/auth/supabase';
 import { guard } from 'propylon/http/web';
@@ -64,4 +65,34 @@ test('rejected credentials return null while provider outages propagate', async 
     assert.equal(await fromFirebase(code), null);
   }
   await assert.rejects(fromFirebase('auth/internal-error'), { code: 'auth/internal-error' });
+});
+
+test('Better Auth resolves each request independently and keeps provider failures distinct', async () => {
+  const { rbac } = await createWorld();
+  const auth = {
+    api: {
+      async getSession({ headers }: { headers: Headers }) {
+        switch (headers.get('cookie')) {
+          case 'session=active':
+            return { user: { id: 'root' } };
+          case 'session=unregistered':
+            return { user: { id: 'unknown' } };
+          case 'session=outage':
+            throw new Error('session store unavailable');
+          default:
+            return null;
+        }
+      },
+    },
+  };
+  const route = guard(rbac, 'readDoc', (_, access) => new Response(access.userId), {
+    getUserId: (request) => betterAuth(auth, request.headers),
+    onError: () => {},
+  });
+  const request = (cookie: string) => route(new Request('https://example.com', { headers: { cookie } }));
+  assert.equal((await request('')).status, 401);
+  assert.equal(await (await request('session=active')).text(), 'root');
+  assert.equal((await request('session=unregistered')).status, 403);
+  assert.equal((await request('session=outage')).status, 500);
+  assert.equal((await request('')).status, 401);
 });

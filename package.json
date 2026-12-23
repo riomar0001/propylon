@@ -87,6 +87,10 @@
     "./auth/firebase": {
       "types": "./dist/auth/firebase.d.ts",
       "default": "./dist/auth/firebase.js"
+    },
+    "./auth/better-auth": {
+      "types": "./dist/auth/better-auth.d.ts",
+      "default": "./dist/auth/better-auth.js"
     }
   },
   "scripts": {

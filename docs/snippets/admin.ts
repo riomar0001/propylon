@@ -14,8 +14,8 @@ const newUser = await rbac.admin.createUser('admin-1', {
   signInName: 'user-1@example.com',
   roleId: auditor.data.id,
 });
-// #endregion user
 if (!newUser.ok) throw new Error(newUser.code);
+// #endregion user
 
 // #region grant
 const inOneWeek = new Date(
@@ -29,8 +29,8 @@ const grant = await rbac.admin.grantPermission('admin-1', {
   period: { endsAt: inOneWeek },
   reason: 'Temporary holiday coverage',
 });
-// #endregion grant
 if (!grant.ok) throw new Error(grant.code);
+// #endregion grant
 
 // #region update
 const role = await rbac.admin.getRole('admin-1', {
@@ -47,8 +47,8 @@ const saved = await rbac.admin.updateRole('admin-1', {
 if (!saved.ok && saved.code === 'VERSION_CONFLICT') {
   console.log('Somebody else saved this role first. Load it again.');
 }
-// #endregion update
 if (!saved.ok) throw new Error(saved.code);
+// #endregion update
 
 // #region feature
 const features = await rbac.admin.listFeatures('admin-1');
@@ -65,14 +65,16 @@ const opened = await rbac.admin.setFeatureStatus('admin-1', {
   status: 'on',
   expectedVersion: reports.version,
 });
-// #endregion feature
 if (!opened.ok) throw new Error(opened.code);
+// #endregion feature
 
 // #region remove
 const revoked = await rbac.admin.revokeRole('admin-1', {
   userId: 'user-1',
   roleId: auditor.data.id,
 });
+
+if (!revoked.ok) throw new Error(revoked.code);
 
 // Correlate this change with a server request.
 const suspended = await rbac.admin.suspendUser(
@@ -82,9 +84,8 @@ const suspended = await rbac.admin.suspendUser(
     reason: 'Left the company',
   },
 );
-// #endregion remove
-if (!revoked.ok) throw new Error(revoked.code);
 if (!suspended.ok) throw new Error(suspended.code);
+// #endregion remove
 
 // #region audit
 // Filter by the account affected, regardless of who made the change.
@@ -118,11 +119,12 @@ if (page.data.nextBeforeSequence !== null) {
 // #endregion audit-next
 
 // #region default-role
-await rbac.admin.createRole('admin-1', {
+const reader = await rbac.admin.createRole('admin-1', {
   name: 'Reader',
   permissions: { invoices: ['view'] },
   isDefault: true,
 });
+if (!reader.ok) throw new Error(reader.code);
 // #endregion default-role
 
 const member = await rbac.admin.createUser('admin-1', {

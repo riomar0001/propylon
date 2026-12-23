@@ -1,5 +1,5 @@
 import { userIdFromCookie } from './sign-in.ts';
-import { catalog, operations } from './start.ts';
+import { catalog, operations } from './rules.ts';
 // #region setup
 import { createRbac, parseTenantId } from 'propylon';
 import { createMemoryAdapter } from 'propylon/memory';

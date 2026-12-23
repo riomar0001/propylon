@@ -13,8 +13,8 @@ import { guard as actionGuard } from 'propylon/http/next/action';
 import { userIdFromCookie } from './sign-in.ts';
 import { rbac } from './start.ts';
 
-// #region express
 import { guard } from 'propylon/http/express';
+// #region express
 
 const app = express();
 

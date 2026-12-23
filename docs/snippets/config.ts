@@ -1,5 +1,5 @@
 import { createMemoryAdapter } from 'propylon/memory';
-import { catalog, operations } from './start.ts';
+import { catalog, operations } from './rules.ts';
 
 const storage = createMemoryAdapter();
 const logger = { error: (..._details: unknown[]) => {} };

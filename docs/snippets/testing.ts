@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { createRbac } from 'propylon';
 import { createMemoryAdapter } from 'propylon/memory';
 import { bootstrapAdmin, seed } from 'propylon/setup';
-import { catalog, operations } from './start.ts';
+import { catalog, operations } from './rules.ts';
 
 // #region snapshot
 test('the catalog changes only on purpose', () => {

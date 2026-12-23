@@ -6,7 +6,7 @@ Use Supabase to sign users in and Propylon to decide which operations they can p
 
 Start with [Propylon installed](/guide/installation) and an existing Supabase project. Install the SDK in your server project.
 
-```sh
+```sh [Terminal]
 npm install @supabase/supabase-js
 ```
 
@@ -16,7 +16,7 @@ Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from your project settings. Th
 
 Create `identity.ts` on the server. The helper extracts the bearer token and calls [Supabase Auth getUser](https://supabase.com/docs/reference/javascript/auth-getuser). It returns the verified user’s `id`.
 
-```ts
+```ts [identity.ts]
 import { createClient } from '@supabase/supabase-js';
 import { getUserId } from 'propylon/auth/supabase';
 
@@ -33,7 +33,7 @@ export function identify(header: string | null | undefined) {
 
 In your signed-in client, send the session’s `access_token` in the Authorization header. The example assumes your browser already has a signed-in Supabase client called `supabase`.
 
-```ts
+```ts [invoices-client.ts]
 const { data } = await supabase.auth.getSession();
 if (!data.session) throw new Error('Sign in first');
 

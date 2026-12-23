@@ -6,7 +6,7 @@ Use Firebase Authentication for sign-in and Propylon for permissions. The client
 
 Start with [Propylon installed](/guide/installation) and a Firebase project with Authentication enabled. Install the Admin SDK in your Node.js server.
 
-```sh
+```sh [Terminal]
 npm install firebase-admin
 ```
 
@@ -16,7 +16,7 @@ Configure [Application Default Credentials](https://firebase.google.com/docs/adm
 
 Create `identity.ts` on the server. This example uses the default Firebase app. If your server already initializes Firebase, reuse that app.
 
-```ts
+```ts [identity.ts]
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getUserId } from 'propylon/auth/firebase';
@@ -31,7 +31,7 @@ export function identify(header: string | null | undefined) {
 
 The helper calls [verifyIdToken](https://firebase.google.com/docs/auth/admin/verify-id-tokens) with revocation checking enabled. This adds a lookup to Firebase Auth. Send an ID token from a signed-in client. Custom tokens and session cookies use different flows.
 
-```ts
+```ts [invoices-client.ts]
 import { getAuth } from 'firebase/auth';
 
 // Run in the browser after initializing your Firebase client app.

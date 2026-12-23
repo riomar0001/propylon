@@ -54,9 +54,13 @@ export async function startTestServer(): Promise<TestServer> {
   }
 
   const pools: pg.Pool[] = [];
+  const disconnections: Promise<void>[] = [];
   const createPool = (schema: string, user = 'postgres'): pg.Pool => {
     const options = `-c search_path=${schema}`;
     const pool = new pg.Pool({ host: '127.0.0.1', port, user, password, database: 'postgres', options });
+    pool.on('connect', (client) => {
+      disconnections.push(new Promise((resolve) => client.once('end', resolve)));
+    });
     pools.push(pool);
     return pool;
   };
@@ -75,6 +79,9 @@ export async function startTestServer(): Promise<TestServer> {
     },
     stop: async () => {
       await Promise.all(pools.map((pool) => pool.end()));
+      // `pool.end()` resolves before its sockets close. Stopping the server then sends
+      // clients an error that nothing handles.
+      await Promise.all(disconnections);
       await server.stop();
       await rm(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     },

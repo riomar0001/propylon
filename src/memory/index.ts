@@ -240,8 +240,8 @@ class Change {
     this.faults.onRead();
     if (this.scopes.size === 0 && this.accounts.size === 0) return this.base;
     return {
-      scopes: new Map([...this.base.scopes, ...this.scopes]),
-      accounts: new Map([...this.base.accounts, ...this.accounts]),
+      scopes: this.scopes.size === 0 ? this.base.scopes : new Map([...this.base.scopes, ...this.scopes]),
+      accounts: this.accounts.size === 0 ? this.base.accounts : new Map([...this.base.accounts, ...this.accounts]),
     };
   }
 
@@ -609,14 +609,17 @@ class MemoryStore implements Omit<MultiTenantStorageAdapter, 'tenancy'> {
   async readAuditLog(scope: Scope, filter: AuditFilter): Promise<readonly StoredAuditEntry[]> {
     assertScope(scope, this.tenancy);
     this.faults.onRead();
-    const entries = (this.#audit.get(scopeKey(scope)) ?? []).filter(
-      (entry) =>
-        (filter.actorId === undefined || entry.actorId === filter.actorId) &&
-        (filter.operation === undefined || entry.operation === filter.operation) &&
-        (filter.targetId === undefined || entry.target.id === filter.targetId) &&
-        (filter.beforeSequence === undefined || entry.sequence < filter.beforeSequence),
-    );
-    return structuredClone(entries.reverse().slice(0, filter.limit));
+    const log = this.#audit.get(scopeKey(scope)) ?? [];
+    const entries: StoredAuditEntry[] = [];
+    const end = Math.min(log.length, (filter.beforeSequence ?? Infinity) - 1);
+    for (let i = end - 1; i >= 0 && entries.length < filter.limit; i--) {
+      const entry = log[i]!;
+      if (filter.actorId !== undefined && entry.actorId !== filter.actorId) continue;
+      if (filter.operation !== undefined && entry.operation !== filter.operation) continue;
+      if (filter.targetId !== undefined && entry.target.id !== filter.targetId) continue;
+      entries.push(entry);
+    }
+    return structuredClone(entries);
   }
 
   async createTenantAtomically<T>(
@@ -732,7 +735,7 @@ class MemoryStore implements Omit<MultiTenantStorageAdapter, 'tenancy'> {
     );
     this.#db = {
       scopes: new Map([...current.scopes, ...committed]),
-      accounts: new Map([...current.accounts, ...change.accounts]),
+      accounts: change.accounts.size === 0 ? current.accounts : new Map([...current.accounts, ...change.accounts]),
     };
     for (const { key, entry } of change.audit) {
       const log = this.#audit.get(key) ?? [];

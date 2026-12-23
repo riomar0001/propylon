@@ -3,3 +3,5 @@ dist/
 *.tgz
 .pgdata*/
 docs/.vitepress/cache/
+.next/
+next-env.d.ts

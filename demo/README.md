@@ -1,6 +1,6 @@
 # Propylon demos
 
-Five separate demo apps, one for each framework. Every folder is a complete project with its own server, React dashboard and dependencies. You can copy one folder out of this repository and run it alone.
+Six separate demo apps: one for each framework, and one for apps with several customer organizations. Every folder is a complete project with its own server, React dashboard and dependencies. You can copy one folder out of this repository and run it alone.
 
 | Folder | Server | Dashboard | API |
 |---|---|---|---|
@@ -9,6 +9,7 @@ Five separate demo apps, one for each framework. Every folder is a complete proj
 | [hono](hono/README.md) | Hono | [localhost:5183](http://localhost:5183) | 4003 |
 | [next](next/README.md) | Next.js Route Handlers | [localhost:5184](http://localhost:5184) | 4004 |
 | [nest](nest/README.md) | NestJS | [localhost:5185](http://localhost:5185) | 4005 |
+| [multi-tenant](multi-tenant/README.md) | Express, with several organizations | [localhost:5186](http://localhost:5186) | 4006 |
 
 ## Run one
 
@@ -22,7 +23,7 @@ npm run dev
 
 Open the dashboard address from the table and choose an account. Each demo has its own ports, so several can run at the same time.
 
-Each folder has its own README with a walkthrough, an explanation of its guard and the steps to add a protected route.
+Each folder has its own README with a walkthrough, an explanation of its guard and what to replace in a real app. The multi-tenant demo adds an organization menu, plans, feature previews and support access. The tenant code is the same with every framework, so that demo exists only for Express.
 
 ## What every demo contains
 
@@ -37,6 +38,6 @@ Sign-in has no passwords and data lives in memory, so do not deploy a demo as it
 
 ## Change the demos
 
-The dashboard, `access.ts` and `store.ts` are the same in all five folders. Edit them in `express/`, then copy them to the others with `node demo/sync.mjs`.
+The dashboard, `access.ts` and `store.ts` are the same in the five framework folders, and the multi-tenant demo shares part of the dashboard. Edit those files in `express/`, then copy them to the others with `node demo/sync.mjs`.
 
-After you install the packages of all five demos, stop any running demo and test every server with `node --test demo/demos.test.mjs`.
+After you install the packages of all six demos, stop any running demo and test every server with `node --test demo/demos.test.mjs`.

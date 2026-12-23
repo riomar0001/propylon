@@ -1,0 +1,23 @@
+.switcher {
+  padding: 4px 10px 8px;
+}
+
+.switcher > span {
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+
+.switcher select {
+  font-weight: 500;
+}
+
+.previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-top: 4px;
+}
+
+.sign-in > button {
+  margin-top: 20px;
+}

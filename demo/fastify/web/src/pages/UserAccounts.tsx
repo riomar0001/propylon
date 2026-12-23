@@ -142,7 +142,7 @@ function ManageUser({ user, roles, onChanged, onClose }: ManageProps) {
       {can('users', 'edit') && (
         <div className="dialog-actions split">
           <p className="muted">
-            {isActive ? 'Suspending signs this person out at once.' : 'Reactivating brings the same roles back.'}
+            {isActive ? 'Suspending closes this person’s access at once.' : 'Reactivating brings the same roles back.'}
           </p>
           <button
             type="button"

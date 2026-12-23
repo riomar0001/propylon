@@ -52,6 +52,34 @@ The state is the feature gate. Propylon checks it together with the user’s per
 
 Switching a feature off preserves role assignments. Switching it on restores access from sources that are still active. With [multiple tenants](/guide/tenants), the platform release, entitlement and tenant setting also determine availability.
 
+## A feature can require another feature
+
+Some features make no sense alone. A report about invoices needs invoices. List what a feature needs in `requires`:
+
+<<< @/snippets/prerequisites.ts#catalog{ts} [rules.ts]
+
+Reports is now never more open than Invoices and Customers, whatever its own state says:
+
+| Invoices | Customers | Reports | Who can use Reports |
+|---|---|---|---|
+| `on` | `on` | `on` | Everyone with the permission |
+| `on` | `internal` | `on` | System Admins only |
+| `off` | `on` | `on` | Nobody |
+
+Closing Invoices closes Reports in the same moment. The saved state of Reports stays `on`, so Reports returns when Invoices opens again. Requirements can form a chain: if Exports requires Reports, closing Invoices closes Exports too.
+
+An administrator cannot open a feature further than the features it requires. `setFeatureStatus` answers `PREREQUISITE_REQUIRED` with status 409, and `details.requires` lists what to open first:
+
+<<< @/snippets/prerequisites.ts#open{ts} [admin.ts]
+
+To show this in an admin page, read `requires` and `blockedBy` from [`listFeatures`](/reference/administration). `blockedBy` contains the required features that are not `on` now.
+
+With [several customers](/guide/tenants), the required feature must be open for the same customer. Its release, its entitlement and its tenant setting all count.
+
+You can add `requires` to a feature that is already in use. No migration is needed, and the next deployment applies it. Check the state of the required feature first, because closing it now also closes the feature that needs it.
+
+`requires` connects features, not permissions. A user who can view Reports does not need permission to view Invoices. If an operation needs both, list both in its `require`.
+
 ## Access can end by itself
 
 An assignment or grant can include a `period`. Supply an ISO timestamp with a time zone so every server interprets the boundary the same way.

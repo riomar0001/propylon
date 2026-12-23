@@ -51,7 +51,7 @@ A `period` is `{ startsAt?, endsAt? }`. See [Access that ends](/guide/decisions#
 
 | `rbac.admin` | What it does | You pass | Permission |
 |---|---|---|---|
-| `listFeatures` | Lists all features and their state | | `features:view` |
+| `listFeatures` | Lists all features, their state, and what they require or wait for | | `features:view` |
 | `setFeatureStatus` | Sets a feature to `on`, `internal` or `off` | `key`, `status`, `expectedVersion` | `features:edit` |
 | `readAuditLog` | [Reads the audit log](/guide/audit-logs), newest first. At most 200 at once | `actorId?`, `operation?`, `targetId?`, `limit?`, `beforeSequence?` | `audit-log:view` |
 

@@ -16,6 +16,7 @@ Rules to follow when writing code with Propylon:
 - Each framework path exports a function named `guard`. Import it from the path that matches the framework. The older names `expressGuard`, `fastifyGuard`, `honoGuard`, `protect` and `protectAction` still work.
 - With `tenancy: 'multi'`, give both `createRbac` and the database adapter the same setting, and pass a tenant ID that the server has resolved.
 - A feature is `on`, `internal` (System Admins only) or `off` (blocked for everyone, including System Admins). A role alone never opens a closed feature.
+- A feature can list others in `requires`, such as `reports: { name: 'Reports', requires: ['invoices'] }`. It is never more open than they are. Opening it too early fails with `PREREQUISITE_REQUIRED` (409).
 - Database tables and collections start with `rbac_`. Use `rbac.admin` to change them, not direct SQL.
 - Denials use four codes: `UNAUTHENTICATED` (401), `ACCOUNT_SUSPENDED` (403), `MISSING_PERMISSIONS` (403) and `INTERNAL_ERROR` (500).
 

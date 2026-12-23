@@ -34,6 +34,7 @@ The methods of `rbac.admin` and `rbac.platform` can also return the codes below.
 | `LAST_ADMIN` | 409 | This would remove the last System Admin without an end date |
 | `SYSTEM_ROLE_READ_ONLY` | 409 | Nobody can edit or delete the System Admin role |
 | `CORE_FEATURE_LOCKED` | 409 | The features for managing access must stay `on` |
+| `PREREQUISITE_REQUIRED` | 409 | Open the [required features](/guide/decisions#a-feature-can-require-another-feature) first. `details.requires` lists them |
 
 **Something is in the way**
 

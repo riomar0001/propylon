@@ -9,16 +9,15 @@ const features = [
   { key: 'reports', name: 'Reports', supportedActions: ['view', 'edit'] },
 ];
 
-// Ben's own access. Ben cannot delete invoices, so Ben cannot put that in a role.
-const ben = {
+const manager = {
   isSystemAdmin: false,
   permissions: { invoices: ['view', 'create', 'edit'], reports: ['view', 'edit'] },
 };
 
 const permissions = ref<PermissionSet>({ invoices: ['view', 'create'] });
-const role = computed(() => describeRole({ permissions: permissions.value, unusedPermissions: {} }, features, ben));
+const role = computed(() => describeRole({ permissions: permissions.value, unusedPermissions: {} }, features, manager));
 
-const mostBenCanGive = Object.values(ben.permissions).flat().length;
+const availableCount = Object.values(manager.permissions).flat().length;
 
 function toggle(feature: string, action: string): void {
   permissions.value = togglePermission(permissions.value, feature, action);
@@ -26,8 +25,8 @@ function toggle(feature: string, action: string): void {
 </script>
 
 <template>
-  <AppWindow title="Ben edits the role “Clerk”">
-    <Scene3d class="strip" name="scale" :value="role.selectedCount / mostBenCanGive" />
+  <AppWindow title="Edit the Clerk role">
+    <Scene3d class="strip" name="scale" :value="role.selectedCount / availableCount" />
     <form class="body" @submit.prevent>
       <fieldset v-for="feature in role.features" :key="feature.key">
         <legend>{{ feature.name }}</legend>
@@ -42,7 +41,7 @@ function toggle(feature: string, action: string): void {
           <span>{{ option.action }}</span>
         </label>
       </fieldset>
-      <p id="role-hint">Ben may not delete invoices, so Ben cannot give that to anybody.</p>
+      <p id="role-hint">You cannot grant invoice deletion because your own role lacks that permission.</p>
       <div class="total" aria-live="polite">
         <span>Selected permissions</span>
         <strong>{{ role.selectedCount }}</strong>

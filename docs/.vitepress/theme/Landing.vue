@@ -9,12 +9,7 @@ import Scene3d from './Scene3d.vue';
 
 const { theme } = useData();
 
-const tilt = ref({});
-
-function follow({ clientX, clientY, pointerType }: PointerEvent): void {
-  if (pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  tilt.value = { '--x': (clientX / innerWidth) * 2 - 1, '--y': (clientY / innerHeight) * 2 - 1 };
-}
+const invoiceAction = ref<'view' | 'delete'>('delete');
 
 const toolGroups = [
   {
@@ -23,6 +18,13 @@ const toolGroups = [
       { name: 'PostgreSQL', note: 'Built in', logo: 'postgresql', link: '/guide/postgres' },
       { name: 'MongoDB', note: 'Built in', logo: 'mongodb', link: '/guide/mongodb' },
       { name: 'Other database', note: 'Write your own', logo: 'database', link: '/guide/custom-store' },
+    ],
+  },
+  {
+    title: 'Authentication',
+    tools: [
+      { name: 'Supabase', note: 'Supabase Auth', logo: 'supabase', link: '/guide/supabase' },
+      { name: 'Firebase', note: 'Firebase Auth', logo: 'firebase', link: '/guide/firebase' },
     ],
   },
   {
@@ -42,17 +44,17 @@ const periods = [
 ];
 
 const log = [
-  { who: 'ada', did: 'create_user', to: 'ben' },
-  { who: 'ada', did: 'assign_role', to: 'ben' },
-  { who: 'ada', did: 'grant_permission', to: 'ben' },
-  { who: 'ada', did: 'set_feature_status', to: 'reports' },
+  { who: 'admin-1', did: 'create_user', to: 'user-1' },
+  { who: 'admin-1', did: 'assign_role', to: 'user-1' },
+  { who: 'admin-1', did: 'grant_permission', to: 'user-1' },
+  { who: 'admin-1', did: 'set_feature_status', to: 'reports' },
 ];
 </script>
 
 <template>
   <div class="landing">
     <div class="stars" aria-hidden="true" />
-    <section class="hero" aria-labelledby="hero-title" :style="tilt" @pointermove="follow">
+    <section class="hero" aria-labelledby="hero-title">
       <Scene3d class="hall" name="hall" :dot-size="2">
         <div class="column left" />
         <div class="column right" />
@@ -93,18 +95,45 @@ const log = [
         </ul>
       </section>
       <div class="cell">
-        <AppWindow title="Ben deletes an invoice">
+        <AppWindow title="What can a viewer do with invoice #1?">
           <Scene3d class="strip" name="checks" />
-          <ol class="flow">
-            <li><span class="chip violet">DELETE /invoices/1</span></li>
-            <li><span class="chip blue">Is Ben's account active?</span></li>
-            <li><span class="chip orange">Is the invoices feature on?</span></li>
-            <li><span class="chip teal">May Ben delete invoices?</span></li>
-            <li class="ends">
-              <span><b>Yes to all</b><span class="chip green">Your code runs</span></span>
-              <span><b>One no</b><span class="chip red">Refused</span></span>
-            </li>
-          </ol>
+          <div class="flow">
+            <p>Choose a request to see how the server checks a user with the Viewer role.</p>
+            <div class="requests" role="group" aria-label="Invoice request">
+              <button
+                v-for="action in ['view', 'delete'] as const"
+                :key="action"
+                type="button"
+                :aria-pressed="invoiceAction === action"
+                @click="invoiceAction = action"
+              >
+                {{ action === 'view' ? 'View invoice' : 'Delete invoice' }}
+              </button>
+            </div>
+            <div role="status" aria-atomic="true">
+              <code>{{ invoiceAction === 'view' ? 'GET' : 'DELETE' }} /invoices/1</code>
+              <ol>
+                <li><b>Account</b>The user is signed in and the account is active.</li>
+                <li><b>Feature</b>Invoicing is enabled for this organization.</li>
+                <li :class="{ blocked: invoiceAction === 'delete' }">
+                  <b>Permission</b>
+                  {{
+                    invoiceAction === 'view'
+                      ? 'The Viewer role allows reading invoices.'
+                      : 'The Viewer role allows reading invoices but lacks delete permission.'
+                  }}
+                </li>
+              </ol>
+              <p v-if="invoiceAction === 'delete'" class="outcome blocked">
+                <b>403 · Deletion blocked</b>The guard stops the request before the delete handler runs. Invoice #1
+                stays in the database.
+              </p>
+              <p v-else class="outcome">
+                <b>Allowed · The viewer can open invoice #1</b>All three checks pass. The server can now load the
+                invoice and show it to the viewer.
+              </p>
+            </div>
+          </div>
         </AppWindow>
       </div>
 
@@ -148,7 +177,7 @@ const log = [
         </ul>
       </section>
       <div class="cell">
-        <AppWindow title="Example: Ben's access in June">
+        <AppWindow title="How access changes in June">
           <Scene3d class="strip" name="hourglass" />
           <div class="june">
             <ul class="periods">
@@ -473,7 +502,7 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 40px 72px;
+  gap: 40px 32px;
   padding: 0 16px 72px;
   text-align: center;
 }
@@ -575,42 +604,76 @@ h2 {
 }
 
 .flow {
-  display: grid;
-  gap: 32px;
-  justify-items: center;
+  padding: clamp(16px, 3vw, 28px);
+  line-height: 1.5;
+  color: var(--soft);
+}
+
+.flow p,
+.flow ol {
   margin: 0;
-  padding: 36px 16px;
+}
+.requests {
+  display: flex;
+  gap: 6px;
+  margin: 16px 0;
+}
+.requests button {
+  flex: 1;
+  min-height: 44px;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  cursor: pointer;
+}
+.requests button[aria-pressed='true'] {
+  color: var(--page);
+  background: var(--text);
+}
+.flow code {
+  font-size: 0.875rem;
+  color: var(--blue);
+}
+.flow ol {
+  padding: 8px 0 20px;
   list-style: none;
 }
-
 .flow li {
   position: relative;
+  padding: 12px 0 4px 36px;
 }
-
-.flow li + li::before {
-  content: '';
+.flow b {
+  display: block;
+  color: var(--text);
+  font-weight: 550;
+}
+.flow li::before {
   position: absolute;
-  bottom: 100%;
-  left: 50%;
-  height: 32px;
-  border-left: 1px dashed #6b6b6b;
+  left: 0;
+  content: '✓';
+  width: 24px;
+  text-align: center;
+  background: var(--green-dim);
+  color: var(--green);
 }
-
-.ends {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  padding-top: 8px;
+.flow li.blocked::before {
+  content: '×';
+  background: var(--red-dim);
+  color: var(--red);
 }
-
-.ends > span {
-  display: grid;
-  gap: 8px;
-  justify-items: center;
+.outcome {
+  padding: 16px;
+  color: var(--text);
+  background: var(--green-dim);
 }
-
-.ends b {
-  font-weight: 450;
+.outcome b {
+  color: var(--green);
+  margin-bottom: 4px;
+}
+.outcome.blocked {
+  background: var(--red-dim);
+}
+.outcome.blocked b {
+  color: var(--red);
 }
 
 .code,

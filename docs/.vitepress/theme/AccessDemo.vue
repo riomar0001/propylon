@@ -10,24 +10,31 @@ const NOW = new Date('2030-06-01T12:00:00Z');
 const REQUIRED = { reports: ['view', 'edit'] };
 
 const gates: readonly { value: GateState; label: string }[] = [
-  { value: 'off', label: 'Off' },
+  { value: 'off', label: 'Off for everyone' },
   { value: 'internal', label: 'Admins only' },
-  { value: 'on', label: 'On' },
+  { value: 'on', label: 'Use role permissions' },
 ];
 
 const people = [
-  { id: 'admin', name: 'System Admin', status: 'active', role: 'admin', endsAt: null, holds: 'Everything' },
-  { id: 'editor', name: 'Editor', status: 'active', role: 'editor', endsAt: null, holds: 'View, edit' },
-  { id: 'viewer', name: 'Viewer', status: 'active', role: 'viewer', endsAt: null, holds: 'View' },
+  { id: 'admin', detail: 'All enabled actions', name: 'System Admin', status: 'active', role: 'admin', endsAt: null },
+  { id: 'editor', detail: 'View and edit', name: 'Editor', status: 'active', role: 'editor', endsAt: null },
+  { id: 'viewer', detail: 'View only', name: 'Viewer', status: 'active', role: 'viewer', endsAt: null },
   {
     id: 'expired',
+    detail: 'Role expired',
     name: 'Former editor',
     status: 'active',
     role: 'editor',
     endsAt: '2030-05-31T12:00:00Z',
-    holds: 'Ended yesterday',
   },
-  { id: 'suspended', name: 'Suspended editor', status: 'suspended', role: 'editor', endsAt: null, holds: 'View, edit' },
+  {
+    id: 'suspended',
+    detail: 'Account suspended',
+    name: 'Suspended editor',
+    status: 'suspended',
+    role: 'editor',
+    endsAt: null,
+  },
 ] as const;
 
 const roles = [
@@ -51,57 +58,71 @@ const decision = computed(() => {
   return checkDecision(state, REQUIRED, NOW);
 });
 
-const checks = computed(() => {
-  const { status, role, id, holds } = person.value;
-  return [
-    { label: 'Account', value: status === 'active' ? 'Active' : 'Suspended', passes: status === 'active' },
-    {
-      label: 'Reports feature',
-      value: gates.find(({ value }) => value === gate.value)?.label,
-      passes: gate.value === 'on' || (gate.value === 'internal' && role === 'admin'),
-    },
-    { label: 'Role allows', value: holds, passes: role !== 'viewer' && id !== 'expired' },
-  ];
+const explanation = computed(() => {
+  const { id, status } = person.value;
+  if (status === 'suspended') return 'A suspended account cannot use its Editor permissions.';
+  if (gate.value === 'off')
+    return 'Reports is off for everyone. Even a System Admin cannot edit a report while it is off.';
+  if (gate.value === 'internal' && id !== 'admin')
+    return 'Only System Admins can open Reports right now. Other roles cannot use it, even with edit permission.';
+  if (id === 'expired')
+    return 'The account is active, but the Editor assignment ended yesterday. The user has lost edit access.';
+  if (id === 'viewer') return 'The Viewer role allows reading reports. Saving changes also requires edit permission.';
+  if (id === 'admin') return 'System Admins can edit reports even when Reports is set to Admins only.';
+  return 'The account is active and Reports is on. The Editor role allows both viewing and editing.';
 });
 
-const json = computed(() => JSON.stringify(decision.value).replace(/([:,])/g, '$1 '));
+const suggestion = computed(() => {
+  if (gate.value === 'off') return { label: 'Turn Reports on', gate: 'on' } as const;
+  if (gate.value === 'internal' && personId.value !== 'admin')
+    return { label: 'Try the System Admin', person: 'admin' } as const;
+  if (personId.value === 'editor') return { label: 'Try the Viewer', person: 'viewer' } as const;
+  return { label: 'Try the Editor', person: 'editor' } as const;
+});
+
+function compare() {
+  const next = suggestion.value;
+  if (next.gate) gate.value = next.gate;
+  else personId.value = next.person;
+}
 </script>
 
 <template>
   <div class="demo">
-    <AppWindow title="Try it: who may edit a report?">
+    <AppWindow title="Who can edit a report?">
       <template #status>
-        <strong class="chip" :class="decision.allowed ? 'green' : 'red'" aria-live="polite">
+        <strong class="chip" :class="decision.allowed ? 'green' : 'red'">
           {{ decision.allowed ? 'Allowed' : 'Denied' }}
         </strong>
       </template>
       <form class="body" @submit.prevent>
         <fieldset class="people">
-          <legend>Person</legend>
+          <legend>1. Choose an account</legend>
           <label v-for="option in people" :key="option.id">
             <input v-model="personId" type="radio" name="person" :value="option.id" />
-            <span>{{ option.name }}</span>
+            <span
+              ><b>{{ option.name }}</b
+              >{{ option.detail }}</span
+            >
           </label>
         </fieldset>
 
         <div class="main">
           <fieldset class="gates">
-            <legend>The reports feature is</legend>
+            <legend>2. Set who can use Reports</legend>
             <label v-for="option in gates" :key="option.value">
               <input v-model="gate" type="radio" name="gate" :value="option.value" />
               <span>{{ option.label }}</span>
             </label>
           </fieldset>
 
-          <dl class="checks">
-            <div v-for="check in checks" :key="check.label">
-              <dt>{{ check.label }}</dt>
-              <dd class="value">{{ check.value }}</dd>
-              <dd class="verdict" :class="{ fails: !check.passes }">
-                {{ check.passes ? '✓ passes' : '✕ stops here' }}
-              </dd>
+          <div class="result" :class="{ denied: !decision.allowed }">
+            <div role="status" aria-atomic="true">
+              <strong>The {{ person.name }} {{ decision.allowed ? 'can' : 'cannot' }} edit this report.</strong>
+              <p>{{ explanation }}</p>
             </div>
-          </dl>
+            <button type="button" @click="compare">{{ suggestion.label }} <span aria-hidden="true">→</span></button>
+          </div>
 
           <Scene3d class="scene" name="gate" :value="decision.allowed ? 1 : 0">
             <img
@@ -112,18 +133,13 @@ const json = computed(() => JSON.stringify(decision.value).replace(/([:,])/g, '$
             />
           </Scene3d>
 
-          <pre class="answer" tabindex="0" aria-label="The answer of Propylon"><code>{{ json }}</code></pre>
+          <details>
+            <summary>See the response your server receives</summary>
+            <pre class="answer"><code>{{ JSON.stringify(decision, null, 2) }}</code></pre>
+          </details>
         </div>
       </form>
     </AppWindow>
-    <div class="float question" aria-hidden="true">
-      <span>{{ person.name }}</span>
-      <code>wants to edit a report</code>
-    </div>
-    <div class="float reply" aria-hidden="true">
-      <span>Propylon answers</span>
-      <code :class="{ denied: !decision.allowed }">{{ decision.allowed ? 'allowed: true' : decision.code }}</code>
-    </div>
   </div>
 </template>
 
@@ -189,7 +205,7 @@ label span {
   background: var(--raised);
   border: 1px solid var(--line);
   font-size: 0.9375rem;
-  white-space: nowrap;
+  text-align: left;
 }
 
 .gates span {
@@ -218,47 +234,65 @@ input:focus-visible + span {
   min-width: 0;
 }
 
-.checks {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin: 0;
-}
-
-.checks > div {
-  padding: 12px;
-  background: var(--raised);
-  border: 1px solid var(--line);
-}
-
-dt {
-  color: var(--soft);
-  font-size: 0.8125rem;
-}
-
-dd {
-  margin: 0;
-}
-
-.value {
-  min-height: 1.4em;
-  margin: 4px 0;
-  font-size: 1.125rem;
+.people span {
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  padding-block: 8px;
   line-height: 1.4;
-}
-
-.verdict {
-  color: var(--green);
-  font-family: var(--vp-font-family-mono);
   font-size: 0.8125rem;
 }
 
-.verdict.fails {
-  color: var(--red);
+.people b {
+  font-size: 1rem;
+  font-weight: 550;
 }
 
+.result {
+  --accent: var(--green);
+  font-size: 0.875rem;
+  padding: 16px;
+  border-left: 3px solid var(--accent);
+  background: var(--green-dim);
+}
+
+.result.denied {
+  --accent: var(--red);
+  background: var(--red-dim);
+}
+
+.result strong {
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 550;
+}
+
+.result p {
+  margin: 6px 0 12px;
+  line-height: 1.5;
+}
+
+.result button,
+summary {
+  cursor: pointer;
+}
+
+.result button {
+  font-size: 0.8125rem;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+summary {
+  font-size: 0.9rem;
+  color: var(--soft);
+}
+details {
+  min-width: 0;
+}
 .scene {
-  height: 300px;
+  height: clamp(160px, 32vw, 238px);
   overflow: hidden;
   background: var(--page);
   border: 1px solid var(--line);
@@ -270,62 +304,9 @@ dd {
 
 .scene img {
   width: 100%;
-  object-fit: none;
+  height: 100%;
+  object-fit: contain;
   image-rendering: pixelated;
-}
-
-/* Small windows in front of the big one. The hero sets --x and --y from the pointer. */
-.float {
-  display: none;
-}
-
-@media (min-width: 1240px) {
-  .float {
-    position: absolute;
-    display: grid;
-    gap: 6px;
-    width: 230px;
-    padding: 14px 16px;
-    color: var(--text);
-    background: var(--raised);
-    border: 1px solid var(--line-strong);
-    box-shadow: 0 24px 48px #000c;
-    font-size: 0.875rem;
-    line-height: 1.5;
-    pointer-events: none;
-  }
-
-  .float span {
-    color: var(--soft);
-  }
-
-  .float code {
-    color: var(--green);
-    font-family: var(--vp-font-family-mono);
-    font-size: 0.8125rem;
-  }
-
-  .float code.denied {
-    color: var(--red);
-  }
-
-  .question {
-    top: 170px;
-    right: calc(100% - 14px);
-    transform: perspective(900px) translate3d(calc(var(--x, 0) * -22px), calc(var(--y, 0) * -14px), 60px)
-      rotateY(calc(24deg + var(--x, 0) * 14deg)) rotateX(calc(6deg - var(--y, 0) * 10deg)) rotateZ(-5deg);
-  }
-
-  .question code {
-    color: var(--text);
-  }
-
-  .reply {
-    top: 330px;
-    left: calc(100% - 28px);
-    transform: perspective(900px) translate3d(calc(var(--x, 0) * -34px), calc(var(--y, 0) * -20px), 90px)
-      rotateY(calc(-24deg + var(--x, 0) * 14deg)) rotateX(calc(6deg - var(--y, 0) * 10deg)) rotateZ(5deg);
-  }
 }
 
 .answer {
@@ -337,22 +318,6 @@ dd {
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-@media (max-width: 480px) {
-  .checks {
-    grid-template-columns: 1fr;
-  }
-
-  .checks > div {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-  }
-
-  .verdict {
-    grid-area: 1 / 2 / 3;
-  }
 }
 
 @media (min-width: 860px) {
@@ -368,10 +333,6 @@ dd {
 
   .people label {
     flex: none;
-  }
-
-  .answer {
-    min-height: 3.6em;
   }
 }
 </style>

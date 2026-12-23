@@ -1,7 +1,7 @@
 import {
   AmbientLight,
   BoxGeometry,
-  BufferGeometry,
+  type BufferGeometry,
   Color,
   ConeGeometry,
   CylinderGeometry,
